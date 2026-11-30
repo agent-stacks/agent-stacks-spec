@@ -668,6 +668,39 @@ model, in the agent client's own words:
    default model, so that no role falls back to a model the stack does
    not name. For a stack declared for privacy, that fallback is
    usually a cloud model.
+4. A launcher MUST NOT fall back when a role names a model the model
+   gateway does not list, or one the agent client cannot use, such as
+   one with too small a context window. It stops the launch and names
+   the role, the model and the reason. Running that role on the
+   default instead would run a model the stack did not choose.
+
+The spec keeps no serialized declaration, so the roles reach launch
+in the environment, as `AGENT_STACKS_MODEL_ROLES`: `<role>=<model>`
+pairs separated by commas, with no whitespace.
+
+```sh
+AGENT_STACKS_MODEL_ROLES=default=qwen3-8b,haiku=qwen3-0.6b
+```
+
+1. A stack's launcher exports it from the declaration's `modelRoles`.
+   A stack that is an environment sets it beside its packages
+   ([§8](#8-bindings)). A stack that declares no roles sets nothing.
+2. Role and model names MUST NOT contain `,`, `=` or whitespace, and
+   MUST NOT be empty. A builder SHOULD fail on one that does.
+3. A model is named by its directory under `share/agent-models/`, and
+   launch uses the `id` in its `model.json`, or `endpoint.model` for
+   an externally-hosted one. A name with no directory there is taken
+   as the ID the model gateway lists.
+4. A value that is not `<role>=<model>` pairs, or that names a role
+   twice, stops the launch.
+5. Launch reads it only when it has found a model gateway
+   ([Finding the endpoint](#finding-the-endpoint)). On its own, it
+   starts nothing.
+
+No flag sets a role: the roles are the stack's declaration, not an
+option of one launch. `--default-model` and
+`AGENT_STACKS_DEFAULT_MODEL` choose the model to start with, and win
+over the declared `default`.
 
 This amends §6.4, which says a declaration does not name per-agent
 configuration. A stack names one agent client (§5.4), so its
@@ -1105,9 +1138,16 @@ agent-plugin-caveman.pkg-path    = "agent-stacks/agent-plugin-caveman"
 agent-model-qwen3-8b.pkg-path    = "agent-stacks/agent-model-qwen3-8b"
 agent-gateway-llama-cpp.pkg-path = "agent-stacks/agent-gateway-llama-cpp"
 
+[vars]
+AGENT_STACKS_MODEL_ROLES = "default=qwen3-8b"
+
 [services.gateway]
 command = "agent-gateway-llama-cpp serve"
 ```
+
+`mkAgentStack`'s launcher exports `AGENT_STACKS_MODEL_ROLES` from
+`modelRoles`; a manifest sets it in `[vars]`
+([Model roles](#model-roles)).
 
 An externally-hosted model is installed the same way, from a package
 holding only its `model.json`. That is how an organization can
