@@ -287,9 +287,9 @@ stack does not have an `agent-models/` directory, it runs exactly the
 same as it does today.
 
 A borrowed model ([§4](#4-declaration)) has no directory here and no
-`model.json`. It stays in the consumer's Hugging Face cache, and
-launch and the model gateway read that cache directly, as they do
-today.
+`model.json`. It stays in the consumer's Hugging Face cache, which
+the model gateway reads directly, as it does today. Launch knows it
+only by the ID the gateway lists.
 
 #### `model.json`
 
@@ -350,6 +350,10 @@ a request's `model` names, on every model gateway that serves it
    or a section name, and some give both characters a meaning of
    their own.
 3. A `model.json` with no `id` is named by its directory.
+
+These rules are for a model with a `model.json`. A borrowed model has
+none, and its ID is whatever its gateway lists
+([§4](#a-model-is-carried-or-it-is-borrowed)).
 
 ##### `layout`, `format` and `entry`
 
@@ -640,10 +644,25 @@ does in §6.2, and a declaration SHOULD make that explicit:
   it from the cache, and launch finds it by the ID the gateway lists.
   It is declared by the repository it comes from, with no digest.
 
+A borrowed model's ID is whatever its model gateway lists, and launch
+hands it to the agent client verbatim. Gateways derive it differently:
+llama.cpp lists each GGUF file in a cached repository as
+`<owner>/<repo>:<QUANT>`, such as
+`Qwen/Qwen2.5-0.5B-Instruct-GGUF:Q4_K_M`, and oMLX lists an MLX
+repository as `<owner>--<repo>`, such as
+`mlx-community--Qwen3-0.6B-4bit`. Neither is a valid `model.json`
+`id`, and neither needs to be: the rules for `id` ([§2](#id)) apply
+to models with a `model.json`. Launch tells a borrowed model from a
+carried one by that ID: a model a gateway on this machine lists, that
+no `model.json` the stack carries names, is borrowed.
+
 Both are legitimate. Borrowing is how a consumer tries a model before
 anyone packages it. A launcher SHOULD announce every borrowed model it
-offers, on every launch, naming where it found it, as §9.3 asks for an
-agent client resolved from the consumer's environment. An
+offers, on every launch, as §9.3 asks for an agent client resolved
+from the consumer's environment, and SHOULD name where it was found
+when the gateway package's `status` reports it ([§7](#status));
+otherwise it names the gateway, whose `serve` logs the cache it reads
+([§7](#serve)). An
 externally-hosted model is neither carried nor borrowed: it has no
 model files.
 
@@ -989,7 +1008,8 @@ agent-gateway-<name> serve [--listen <addr>] [<models dir>…] \
   skips with a warning every model `check` would skip. When two
   directories hold a model with the same `id`, the first one named
   wins and the other is skipped with a warning. Borrowed models in the
-  Hugging Face cache are served as the server serves them today.
+  Hugging Face cache are served as the server serves them today, under
+  the IDs it gives them, and `serve` SHOULD log which cache it reads.
 - with no `<models dir>`, serves the directories in
   `AGENT_STACKS_MODELS_DIR`, a colon-separated list like `PATH`, and
   without that the `share/agent-models/` of the environment it runs
@@ -1065,6 +1085,12 @@ package knows where its server reports a model's context window.
 
 So the value can change when a model loads, and a caller that needs
 the window a request will get asks again after loading it.
+
+For a borrowed model ([§4](#4-declaration)), `status` MAY add `path`,
+where the server found it, such as its directory in the Hugging Face
+cache. It is the one place launch can learn that from: the ID a
+gateway lists does not always name the repository, and never the
+cache.
 
 #### Codes
 
@@ -1198,11 +1224,17 @@ publish the endpoints its stacks use.
 
    When these land, should `model.json` follow them under a new
    `schemaVersion`, or keep its own shapes and map between them?
-7. **Naming a borrowed model.** A borrowed model is declared by its
-   repository, but launch sees the ID its model gateway lists, and
-   gateways derive that ID differently. Is the repository enough for a
-   launcher to find the model and announce it, or does the declaration
-   also need the ID?
+7. **Naming a borrowed model.** Resolved in part: a borrowed model's
+   ID is whatever its model gateway lists, launch and the agent client
+   take it verbatim, and `model.json`'s rules for `id` do not apply to
+   it ([§4](#a-model-is-carried-or-it-is-borrowed)). What stays open is
+   whether gateways should list borrowed models in one form. Today
+   llama.cpp lists `<owner>/<repo>:<QUANT>` and oMLX
+   `<owner>--<repo>`, so a `modelRoles` entry that names a borrowed
+   model works on one gateway and not the other, and a declaration by
+   repository does not say which ID to expect. Should the spec require
+   a common form, have the declaration carry the ID per gateway, or
+   leave borrowed models out of `modelRoles`?
 8. **Should a launcher ever start the gateway?** This proposal says
    never: the user or a service manager runs `bin/<stack>-gateway`,
    and the launcher connects or names the command. An earlier draft
