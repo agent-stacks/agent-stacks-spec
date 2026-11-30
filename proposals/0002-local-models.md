@@ -650,13 +650,13 @@ model files.
 #### Model roles
 
 Some agent clients use more than one model in a session. Claude Code,
-for one, picks a model by task: its `opus`, `sonnet`, and `haiku`
-aliases, and a model for subagents. `modelRoles` maps each role to a
-model, in the agent client's own words:
+for one, picks a model by task: its `fable`, `opus`, `sonnet`, and
+`haiku` aliases, and a model for subagents. `modelRoles` maps each
+role to a model, in the agent client's own words:
 
 | Agent client | Roles | Set at launch through |
 | --- | --- | --- |
-| Claude Code | `default`, `opus`, `sonnet`, `haiku`, `subagent` | `--model`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL` |
+| Claude Code | `default`, `fable`, `opus`, `sonnet`, `haiku`, `subagent` | `--model`, `ANTHROPIC_DEFAULT_FABLE_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL` |
 | Any other | `default` | the agent client's own model setting |
 
 1. A role names a model in `models`. A builder SHOULD fail when it
