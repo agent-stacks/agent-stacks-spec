@@ -188,8 +188,8 @@ products. These are the names:
 
 | Name | API |
 | --- | --- |
-| `anthropic-messages` | Anthropic Messages API, `POST /v1/messages` |
-| `openai-chat-completions` | OpenAI Chat Completions API, `POST /v1/chat/completions` |
+| `anthropic-messages` | [Anthropic Messages API](https://docs.claude.com/en/api/messages), `POST /v1/messages` |
+| `openai-chat-completions` | [OpenAI Chat Completions API](https://platform.openai.com/docs/api-reference/chat), `POST /v1/chat/completions` |
 | `open-responses` | [Open Responses](https://openresponses.org/), the open specification of OpenAI's Responses API, `POST /v1/responses` |
 
 An endpoint's URL includes the version prefix (e.g. `/v1`), and the
@@ -211,7 +211,8 @@ For a launcher to use it, a model gateway SHOULD:
 
 1. **Serve every model at one endpoint.** One base URL for all the
    models it offers, whichever protocol a request uses.
-2. **List every model at `GET /v1/models`**, in the OpenAI list shape
+2. **List every model at `GET /v1/models`**, in the
+   [OpenAI list shape](https://platform.openai.com/docs/api-reference/models/list)
    (`{"object": "list", "data": [{"id": …}, …]}`), including models it
    has not loaded yet. An entry's `id` is the name a request uses.
 3. **Load a model when a request names it.** A request whose `model`
@@ -383,7 +384,9 @@ none, and its ID is whatever its gateway lists
 store is a new value, not a change to this schema:
 
 - `plain` — the repository snapshot as published.
-- `hf-cache` — a Hugging Face cache tree,
+- `hf-cache` — a
+  [Hugging Face cache](https://huggingface.co/docs/huggingface_hub/guides/manage-cache)
+  tree,
   `models--<org>--<repo>/{refs,blobs,snapshots}`, with `refs/main`.
 - `ollama` — Ollama's manifests and blobs.
 
@@ -447,7 +450,8 @@ cannot serve it.
 A builder SHOULD write `model.json` from the model files when it
 builds the model, never by hand and never from the Hub API:
 
-- GGUF: from the header (`general.architecture`, `general.file_type`,
+- [GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md):
+  from the header (`general.architecture`, `general.file_type`,
   `<arch>.context_length`, `general.size_label`).
 - MLX and safetensors: from `config.json`.
 
@@ -1129,9 +1133,13 @@ endpoints (Proposal 0003), and a router a stack can name.
    specifies `model.json`, and the reference gateway packages feed
    their servers from it with links alone. What stays open is how it
    tracks three efforts it borrows from:
-   - CNCF ModelPack PR #202, a typed `config`, which may give
-     `quantization` and `capabilities` shapes of their own.
-   - CNCF ModelPack PR #240, state artifacts.
+   - CNCF ModelPack
+     [PR #202](https://github.com/modelpack/model-spec/pull/202), a
+     typed `config`, which may give `quantization` and `capabilities`
+     shapes of their own.
+   - CNCF ModelPack
+     [PR #240](https://github.com/modelpack/model-spec/pull/240), state
+     artifacts.
    - Ollama's per-runner manifest list, which records which of its
      runners loads which files: prior art for the `ollama` layout and
      for choosing a gateway by format.
