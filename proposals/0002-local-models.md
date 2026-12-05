@@ -149,6 +149,15 @@ This proposal uses the terms of §3, and these:
 - **Model files** — what is on disk for a model that runs locally, in
   a format such as GGUF or MLX. An externally-hosted model has no
   model files.
+- **Self-contained** and **externally-hosted** — whether a stack's
+  model runs on the consumer's machine from model files, or is served
+  elsewhere and only referenced ([Motivation](#motivation)).
+- **Carried** and **borrowed** — where a self-contained model's files
+  come from: the stack's dependency set, or the consumer's own
+  Hugging Face cache ([§4](#a-model-is-carried-or-it-is-borrowed)).
+- **Gateway package** — a package that carries an inference server and
+  the one command that describes, checks, serves and asks it
+  ([Appendix A](#appendix-a-gateway-contract)).
 - **Weights** — the tensor files among a model's files. The word is
   used only where their size, quantization, or digest matters.
 - **Model gateway** — whatever serves models at an endpoint. Launch
@@ -276,18 +285,18 @@ which agent client to use for the local model.
 caveman-stack/
 ├── bin/
 │   ├── caveman-stack
-│   └── caveman-stack-gateway          agent-gateway-llama-cpp serve
+│   └── caveman-stack-gateway           the gateway package's serve
 └── share/
     ├── agent-plugins/
     │   └── caveman/...
     └── agent-models/
-        ├── qwen3-8b/                  self-contained
+        ├── qwen-qwen3-8b-gguf-q4-k-m/  self-contained
         │   ├── model.json
         │   └── files/
-        │       ├── Qwen3-8B-Q4_K_M.gguf   link to the model file
+        │       ├── Qwen3-8B-Q4_K_M.gguf    link to the model file
         │       └── LICENSE
-        └── team-coder/                externally-hosted
-            └── model.json             with an endpoint, no files/
+        └── team-coder/                 externally-hosted
+            └── model.json              with an endpoint, no files/
 ```
 
 The `agent-models/` directory shows you every model in the stack. If a
@@ -358,6 +367,11 @@ a request's `model` names, on every model gateway that serves it
    or a section name, and some give both characters a meaning of
    their own.
 3. A `model.json` with no `id` is named by its directory.
+
+The reference importer names a model after the repository it comes
+from, lower-cased, `<org>-<repo>`, with the quantization for one file
+of a GGUF repository: `Qwen/Qwen3-8B-GGUF`'s `Q4_K_M` file is
+`qwen-qwen3-8b-gguf-q4-k-m`. The examples use its names.
 
 These rules are for a model with a `model.json`. A borrowed model has
 none, and its ID is whatever its gateway lists
@@ -449,7 +463,7 @@ A GGUF model, `plain` layout:
 ```json
 {
   "schemaVersion": 1,
-  "id": "qwen3-8b",
+  "id": "qwen-qwen3-8b-gguf-q4-k-m",
   "layout": "plain",
   "format": "gguf",
   "entry": "files/Qwen3-8B-Q4_K_M.gguf",
@@ -483,7 +497,7 @@ An MLX model, `plain` layout:
 ```json
 {
   "schemaVersion": 1,
-  "id": "qwen3-coder-30b-a3b-4bit",
+  "id": "mlx-community-qwen3-coder-30b-a3b-instruct-4bit",
   "layout": "plain",
   "format": "mlx",
   "entry": "files/",
@@ -717,7 +731,8 @@ in the environment, as `AGENT_STACKS_MODEL_ROLES`: `<role>=<model>`
 pairs separated by commas, with no whitespace.
 
 ```sh
-AGENT_STACKS_MODEL_ROLES=default=qwen3-8b,haiku=qwen3-0.6b
+AGENT_STACKS_MODEL_ROLES=default=qwen-qwen3-8b-gguf-q8-0,\
+haiku=qwen-qwen3-8b-gguf-q4-k-m
 ```
 
 1. A stack's launcher exports it from the declaration's `modelRoles`.
@@ -979,7 +994,7 @@ mkAgentStack {
   name = "caveman-stack";
   harness = claude-code;
   plugins = [ agent-plugin-caveman ];
-  models = [ agent-model-qwen3-8b ];
+  models = [ agent-model-qwen-qwen3-8b-gguf-q4-k-m ];
   gateway = agent-gateway-llama-cpp;
 }
 ```
@@ -994,11 +1009,14 @@ mkAgentStack {
   name = "caveman-stack";
   harness = claude-code;
   plugins = [ agent-plugin-caveman ];
-  models = [ agent-model-qwen3-8b agent-model-qwen3-0_6b ];
+  models = [
+    agent-model-qwen-qwen3-8b-gguf-q8-0
+    agent-model-qwen-qwen3-8b-gguf-q4-k-m
+  ];
   gateway = agent-gateway-llama-cpp;
   modelRoles = {
-    default = "qwen3-8b";
-    haiku = "qwen3-0.6b";
+    default = "qwen-qwen3-8b-gguf-q8-0";
+    haiku = "qwen-qwen3-8b-gguf-q4-k-m";
   };
 }
 ```
@@ -1007,13 +1025,13 @@ As an environment manifest, where a service runs the gateway:
 
 ```toml
 [install]
-claude-code.pkg-path             = "claude-code"
-agent-plugin-caveman.pkg-path    = "agent-stacks/agent-plugin-caveman"
-agent-model-qwen3-8b.pkg-path    = "agent-stacks/agent-model-qwen3-8b"
-agent-gateway-llama-cpp.pkg-path = "agent-stacks/agent-gateway-llama-cpp"
+claude-code.pkg-path = "claude-code"
+caveman.pkg-path     = "agent-stacks/agent-plugin-caveman"
+qwen3-8b.pkg-path    = "agent-stacks/agent-model-qwen-qwen3-8b-gguf-q4-k-m"
+llama-cpp.pkg-path   = "agent-stacks/agent-gateway-llama-cpp"
 
 [vars]
-AGENT_STACKS_MODEL_ROLES = "default=qwen3-8b"
+AGENT_STACKS_MODEL_ROLES = "default=qwen-qwen3-8b-gguf-q4-k-m"
 
 [services.gateway]
 command = "agent-gateway-llama-cpp serve"
@@ -1302,7 +1320,8 @@ object in the same shape for every server:
 ```json
 {
   "models": [
-    { "id": "qwen3-8b", "loaded": true, "contextLength": 32768 }
+    { "id": "qwen-qwen3-8b-gguf-q4-k-m", "loaded": true,
+      "contextLength": 32768 }
   ]
 }
 ```
