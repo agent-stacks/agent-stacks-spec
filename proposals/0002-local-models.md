@@ -3,8 +3,8 @@
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.3 and related sections
   (§5.1, §6.1, §6.2, §6.4, §7, §8, §9, §10). Its sandbox rule fits
-  [Proposal 0001](0001-host-sandbox.md) if that is adopted, and stands
-  without it.
+  [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)
+  if that is adopted, and stands without it.
 - Scope: A stack can have any number of models. Some models are hosted
   by the stack itself and others are hosted elsewhere and referenced by
   the stack.
@@ -27,18 +27,19 @@ Defining a model in a stack has four unique considerations:
 2. **Build.** For models hosted by the stack, the model file is fetched
    when the stack is built, and digest-pinned for reproducibility. The
    builder resolves the gateway package that serves them, and links it
-   similar to how §8 resolves a plugin's runtimes. The build SHOULD
+   similar to how spec §8 resolves a plugin's runtimes. The build SHOULD
    fail if either of these steps fails.
-3. **Declaration.** The vocabulary in §6.1 defines `models`, either
+3. **Declaration.** The vocabulary in spec §6.1 defines `models`, either
    carried, borrowed, or externally-hosted, and `modelRoles`, the
    model the agent client uses for each of its roles.
-4. **Launch.** A model gateway serves the models, and the launcher
-   never starts one. A stack that carries models ships
-   `bin/<stack>-gateway` to serve them, which the user or a service
-   manager runs beside the launcher. When you launch a stack, the
-   launcher finds the endpoint and gives the agent client access to
+4. **Launch.** A model gateway serves the models, and the launcher never
+   starts one. A stack that carries models and names a gateway package
+   ships `bin/<stack>-gateway` to serve them, which the user or a
+   service manager runs beside the launcher. When you launch a stack,
+   the launcher finds the endpoint and gives the agent client access to
    the models; when the gateway is not up, it says so and names the
-   command. The launch will fail if a declared model can't be served.
+   command. Launch does not offer a declared model it cannot serve or
+   reach, and stops when a role names one.
 
 Underneath all four, a model is reached through a model gateway that
 speaks one of a few named protocols.
@@ -70,18 +71,20 @@ network access at all (e.g. in air-gapped environments).
    be explicit about what model is used. If the model is hosted by the
    stack itself, it must be pinned by digest and downloaded at build
    time, so that it can be launched on a machine with no network access
-   (§5.1). If the model is hosted elsewhere, the stack must be explicit
+   (spec §5.1). If the model is hosted elsewhere, the stack must be explicit
    about where that model is hosted. This allows a third party to
    understand how the models in a stack are configured prior to
    launching the stack.
 2. **The stack carries what serves its models.** If a model is hosted
    by the stack itself, there should be no external dependencies
    outside of the stack at runtime, other than hardware and drivers.
-   The stack carries its model gateway and the command that runs it;
+   The stack carries its model gateway, when it names one, and the
+   command that runs it;
    the user or a service manager decides when it runs.
-3. **Declared models must be available.** If a model can't be served
+3. **Declared models must be available.** A model that can't be served
    (in the self-contained case) or accessed (in the externally-hosted
-   case), the stack will fail to launch.
+   case) is not offered to the agent client, and a launch that needs
+   it, because a role names it, stops.
 4. **Models are not responsible for enforcing the behavior of the agent
    client.** If a stack declares a local model, and the agent client
    uses a cloud model instead, the only way to prevent this behavior is
@@ -140,7 +143,7 @@ that limit what machines it can run on.
 
 ## Terms
 
-This proposal uses the terms of §3, and these:
+This proposal uses the terms of spec §3, and these:
 
 - **Model** — what an agent client selects: an ID that a model gateway
   lists, with a context window and the protocols it is reached by. An
@@ -152,9 +155,11 @@ This proposal uses the terms of §3, and these:
 - **Self-contained** and **externally-hosted** — whether a stack's
   model runs on the consumer's machine from model files, or is served
   elsewhere and only referenced ([Motivation](#motivation)).
-- **Carried** and **borrowed** — where a self-contained model's files
-  come from: the stack's dependency set, or the consumer's own
-  Hugging Face cache ([§4](#a-model-is-carried-or-it-is-borrowed)).
+- **Carried** and **borrowed** — where a local model's files come
+  from: the stack's dependency set, or the consumer's own Hugging Face
+  cache ([§4](#a-model-is-carried-or-it-is-borrowed)). A self-contained
+  model is carried; a borrowed model runs locally but is not part of
+  the stack.
 - **Gateway package** — a package that carries an inference server and
   the one command that describes, checks, serves and asks it
   ([Appendix A](#appendix-a-gateway-contract)).
@@ -276,7 +281,7 @@ which agent client to use for the local model.
 4. An externally-hosted model's directory SHOULD contain only its
    `model.json`, with an `endpoint` and no `files/`.
 5. The model files SHOULD be links into the stack's dependency set,
-   similar to how plugin runtimes work (§8.3).
+   similar to how plugin runtimes work (spec §8.3).
 6. `<model-name>` is how the stack refers to the model.
 7. A stack that carries a model SHOULD also provide
    `<stack root>/bin/<stack-name>-gateway`, the stack's own model
@@ -325,7 +330,7 @@ to check against, the field is ours.
 | Field | Meaning | From |
 | --- | --- | --- |
 | `schemaVersion` | `1` | ours |
-| `id` | the model's ID, which every model gateway serves it as | ours |
+| `id` | how the stack names the model; for a model with files, the ID every model gateway serves it as | ours |
 | `layout` | how `files/` is arranged | ours |
 | `format` | what the model files are | ModelPack's name, at the top level |
 | `entry` | what an inference server loads, relative to the model's directory | ours |
@@ -355,9 +360,11 @@ decided when it runs, by the gateway package and by
 
 ##### `id`
 
-`id` is the model's API ID: the `id` that `GET /v1/models` lists and
-a request's `model` names, on every model gateway that serves it
-([Appendix A](#appendix-a-gateway-contract)). So:
+For a model with files, `id` is the model's API ID: the `id` that
+`GET /v1/models` lists and a request's `model` names, on every model
+gateway that serves it ([Appendix A](#appendix-a-gateway-contract)).
+For an externally-hosted model, the API ID is `endpoint.model`
+([below](#examples)). So:
 
 1. It SHOULD be unique among the models an environment serves, and
    SHOULD equal `<model-name>`, the model's directory name. A gateway
@@ -571,14 +578,14 @@ An externally-hosted model, with no `files/`:
 - `protocols` — the protocols the endpoint speaks (see
   [§1](#1-model-gateways-and-protocols)).
 
-`id` is how the stack and the agent client name the model; `model` is
-what the remote gateway calls it. `endpoint` SHOULD NOT hold a
+`id` is how the stack names the model; `model` is what the remote
+gateway lists, and what the agent client is handed. `endpoint` SHOULD NOT hold a
 credential. Secrets are not yet part of the spec; this remains open
 question 1.
 
 ### 3. Build
 
-A self-contained model's files are a source (§10.1) that should be
+A self-contained model's files are a source (spec §10.1) that should be
 pinned by digest when a stack is built. To minimize the cost of adding
 a large self-contained model to a stack:
 
@@ -615,7 +622,8 @@ and an MLX model on oMLX or mlx-lm.
    `config.json`.
 4. A builder SHOULD NOT fix serving parameters (the context length,
    offload, concurrency) in `bin/<stack-name>-gateway`. The script
-   passes every argument it does not take itself to the server, so the
+   passes every other argument to `serve`, which hands what follows
+   `--` to the server, so the
    user or the service that runs it sets them on the machine they
    apply to (open question 4).
 5. For an externally-hosted model, a builder SHOULD write a
@@ -629,7 +637,7 @@ stack.
 
 ### 4. Declaration
 
-§6.1 gains three optional fields:
+Spec §6.1 gains three optional fields:
 
 - `models` — the models the agent client can use.
 - `gateway` — the gateway package
@@ -664,7 +672,7 @@ model is self-contained or externally-hosted:
 #### A model is carried or it is borrowed
 
 A model that runs locally comes from somewhere, as the agent client
-does in §6.2, and a declaration SHOULD make that explicit:
+does in spec §6.2, and a declaration SHOULD make that explicit:
 
 - **Carried.** The model files are part of the stack's dependency set.
   A self-contained model is carried, and the stack runs the same model
@@ -692,7 +700,7 @@ no `model.json` the stack carries names, is borrowed.
 
 Both are legitimate. Borrowing is how a consumer tries a model before
 anyone packages it. A launcher SHOULD announce every borrowed model it
-offers, on every launch, as §9.3 asks for an agent client resolved
+offers, on every launch, as spec §9.3 asks for an agent client resolved
 from the consumer's environment, and SHOULD name where it was found
 when the gateway package's `status` reports it ([Appendix A](#status));
 otherwise it names the gateway, whose `serve` logs the cache it reads
@@ -758,11 +766,11 @@ option of one launch. `--default-model` and
 `AGENT_STACKS_DEFAULT_MODEL` choose the model to start with, and win
 over the declared `default`.
 
-This amends §6.4, which says a declaration does not name per-agent
-configuration. A stack names one agent client (§5.4), so its
+This amends spec §6.4, which says a declaration does not name per-agent
+configuration. A stack names one agent client (spec §5.4), so its
 declaration MAY say which model that agent uses for each of its roles.
 The role names are the agent client's; the flags and variables that
-set them stay with the launch (§7), as §6.4 intends.
+set them stay with the launch (spec §7), as spec §6.4 intends.
 
 ### 5. Deployment patterns
 
@@ -779,9 +787,11 @@ In every pattern the launcher connects to a model gateway that is
 already running. It never starts one, so the gateway's lifetime is not
 tied to any one launch of the agent client.
 
-One stack can contain multiple models with different deployment
-patterns. For example, a stack can contain a self-contained model and
-reference an externally-hosted model from a team server.
+One stack can declare models with different deployment patterns, such
+as a self-contained model and an externally-hosted one on a team
+server, but one launch reaches one endpoint
+([Finding the endpoint](#finding-the-endpoint)). To offer both to one
+agent client, put a router in front of them.
 
 ### 6. Launch
 
@@ -815,15 +825,18 @@ The stack's own gateway SHOULD have the following properties:
 4. **It listens where the launcher looks.** It takes `--listen <addr>`
    and otherwise listens on loopback at its gateway package's
    `defaultPort` ([Appendix A](#describe)), where the stack's launcher looks.
-   An inference server it starts behind it SHOULD use a
-   dynamically-assigned port, to avoid port conflicts.
+   A server that runs each model in a process of its own SHOULD give
+   those processes dynamically-assigned ports, to avoid port
+   conflicts.
 5. **Server state is per-stack.** Some servers default to writing
    models, cache, and configuration to a user's home directory; this
-   data SHOULD instead be written to a per-stack state directory. This
-   state SHOULD NOT persist between runs of the gateway.
+   data SHOULD instead be written to a per-stack state directory,
+   outside the stack, which is read-only. This state SHOULD NOT
+   persist between runs of the gateway; what stays warm is what the
+   running gateway holds, shared by every launch.
 
 When a stack has a model, the following launch process should be
-followed (this alters the process defined in §7, between the steps of
+followed (this alters the process defined in spec §7, between the steps of
 resolving the agent and executing it):
 
 1. **Find and check the endpoint**, as described in
@@ -854,8 +867,9 @@ When the agent client runs inside a sandbox:
    client or one of its children, and an inference server needs the
    accelerator, the memory, and the model files that a sandbox around
    the agent client has no reason to grant.
-2. The launcher SHOULD tell the sandbox where the gateway listens, and
-   nothing more for the model: not the loopback interface as a whole,
+2. However the launcher hands a sandbox its options, it SHOULD add one
+   key, `modelGateway`, saying where the gateway listens, and nothing
+   more for the model: not the loopback interface as a whole,
    and not the gateway's other ports. It names the host, the port, and
    whether the host is this machine's loopback
    ([Finding the endpoint](#finding-the-endpoint)):
@@ -870,14 +884,16 @@ When the agent client runs inside a sandbox:
    that runs the agent client in a virtual machine cannot reach the
    host's loopback at all. For an externally-hosted endpoint, it is a
    host name and port, the kind of rule a proxying sandbox enforces.
-4. The key is the launcher's. A `modelGateway` in the options a stack
-   or a launch gives the sandbox SHOULD be refused, since it would
-   point the sandbox somewhere other than where the agent client is
-   pointed.
+4. The key is the launcher's. The launcher SHOULD refuse to launch
+   when options it was given for the sandbox already set
+   `modelGateway`, since they would point the sandbox somewhere other
+   than where the agent client is pointed.
 
-If [Proposal 0001](0001-host-sandbox.md) is adopted, `modelGateway` is
-one more key in what the stack implies, the second input of its
-effective configuration. Nothing here depends on it.
+If
+[Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)
+is adopted, `modelGateway` is one more key in what the stack implies,
+the second input of its effective configuration. Nothing here depends on
+it.
 
 #### Finding the endpoint
 
@@ -1036,6 +1052,7 @@ qwen3-8b.pkg-path    = "agent-stacks/agent-model-qwen-qwen3-8b-gguf-q4-k-m"
 llama-cpp.pkg-path   = "agent-stacks/agent-gateway-llama-cpp"
 
 [vars]
+AGENT_STACKS_GATEWAY     = "agent-gateway-llama-cpp"
 AGENT_STACKS_MODEL_ROLES = "default=qwen-qwen3-8b-gguf-q4-k-m"
 
 [services.gateway]
@@ -1056,7 +1073,7 @@ Non-normative. How the reference launcher hands each agent client the
 gateway, in the agent client's own terms
 ([§1](#matching-protocols)):
 
-| Agent client | Protocol | How it is pointed at the gateway |
+| Agent client | Protocol launch uses | How it is pointed at the gateway |
 | --- | --- | --- |
 | Claude Code | `anthropic-messages` | `ANTHROPIC_BASE_URL` and a placeholder token, in its environment and its `--settings` file; every role variable set ([Model roles](#model-roles)); the context window, an output limit of a quarter of the smallest role's window, and auto-compaction on |
 | opencode | `openai-chat-completions` or `anthropic-messages` | a provider in its inline configuration, listing every model with its window |
@@ -1100,8 +1117,8 @@ session.
 - **`serve` and `check` per model.** An earlier draft gave each model
   its own commands. A gateway serves every model at one endpoint
   ([§1](#1-model-gateways-and-protocols)), so the commands belong to
-  the gateway package, one per inference server, as one sandbox
-  package wraps each sandbox in Proposal 0001.
+  the gateway package, one per inference server, as the reference
+  implementation wraps each sandbox in a package of its own.
 - **A separate `endpoint.json`.** An externally-hosted model was first
   described by its own file. Folding it into `model.json` as `endpoint`
   gives local and remote models one schema, and lets a remote model
@@ -1174,9 +1191,12 @@ endpoints (Proposal 0003), and a router a stack can name.
 This appendix is non-normative. It is the reference contract for
 gateway packages: what the reference packages implement, so that a
 builder, a launcher and other tools can drive any inference server
-the same way. Nothing in the Proposal depends on a model gateway
-following it; launch needs only what
-[§1](#what-a-model-gateway-does-for-launch) lists.
+the same way. Reaching a gateway needs only what
+[§1](#what-a-model-gateway-does-for-launch) lists. The `gateway`
+field ([§4](#4-declaration)), `bin/<stack-name>-gateway`
+([§3](#3-build)) and the fourth source of
+[Finding the endpoint](#finding-the-endpoint) assume a package with
+this appendix's `describe` and `serve`.
 
 A model gateway is wrapped for agent stacks by a package named
 `agent-gateway-<name>`, one per inference server:
@@ -1187,7 +1207,8 @@ instead of each server's own endpoints and flags. A new inference
 server is a new package, not a new launcher.
 
 One package per inference server, behind one contract, follows the
-`agent-sandbox-*` packages that carry Proposal 0001's sandboxes.
+reference implementation's `agent-sandbox-*` packages, one per
+sandbox.
 
 1. A gateway package SHOULD provide one executable,
    `bin/agent-gateway-<name>`, with the four commands below.
@@ -1302,7 +1323,7 @@ agent-gateway-<name> serve [--listen <addr>] [<models dir>…] \
   `127.0.0.1:<defaultPort>`, and passes `<server args>` to it
   unchanged.
 - serves every model it kept at that one endpoint, as
-  [§1](#1-model-gateways-and-protocols) requires, and stays in the
+  [§1](#1-model-gateways-and-protocols) asks, and stays in the
   foreground until it receives `SIGTERM`, which it passes on to the
   server. Each model is listed and requested by its `model.json`'s
   `id`.
@@ -1324,7 +1345,7 @@ gets a restart from its service manager instead.
 
 A stack's `bin/<stack-name>-gateway` is its gateway's `serve`, pointed
 at the stack's own `share/agent-models/`, passing every other argument
-through to the server ([§3](#3-build)). In an environment, a service
+to `serve` ([§3](#3-build)). In an environment, a service
 runs `serve` instead.
 
 For llama.cpp, the core of `serve` might look like this: a directory
@@ -1423,7 +1444,7 @@ this proposal, and what running it showed.
 
 What it showed:
 
-- Both inference servers below serve every model at one endpoint and
+- llama.cpp and oMLX serve every model at one endpoint and
   load a model when a request names it, so one gateway serves a whole
   stack.
 - An agent client that is not handed a model's context window assumes
@@ -1465,6 +1486,6 @@ else.
 
 On the agent client side, Claude Code speaks `anthropic-messages`.
 Codex speaks only `open-responses`. opencode and pi speak
-`openai-chat-completions`, and pi also `anthropic-messages`. A
+`openai-chat-completions` and `anthropic-messages`. A
 gateway that speaks only `openai-chat-completions`, such as
 `mlx_lm.server`, needs a router in front for Claude Code or Codex.
