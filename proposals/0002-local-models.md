@@ -242,7 +242,7 @@ What each agent client speaks is a fact about the agent client, and
 lives in the launcher beside the rest of its per-agent code.
 
 Some agent clients are desktop apps, and a launcher cannot always point
-one at a model gateway. A launcher that cannot MUST refuse the model
+one at a model gateway. A launcher that cannot SHOULD refuse the model
 flags (`--model-url`, `--model-api`, `--default-model`) for that agent
 client with an error, rather than ignore them and run the app against
 whatever model it uses on its own.
@@ -349,7 +349,7 @@ a request's `model` names, on every model gateway that serves it
    package's `check` and `serve` name a model by its `id`
    ([Appendix A](#appendix-a-gateway-contract)), so when the two differ,
    the name in their output is not the directory a user looks for.
-2. It MUST NOT contain `/` or `:`. Gateways turn it into a file name
+2. It SHOULD NOT contain `/` or `:`. Gateways turn it into a file name
    or a section name, and some give both characters a meaning of
    their own.
 3. A `model.json` with no `id` is named by its directory.
@@ -691,7 +691,7 @@ role to a model, in the agent client's own words:
    default model, so that no role falls back to a model the stack does
    not name. For a stack declared for privacy, that fallback is
    usually a cloud model.
-4. A launcher MUST NOT fall back when a role names a model the model
+4. A launcher SHOULD NOT fall back when a role names a model the model
    gateway does not list, or one the agent client cannot use, such as
    one with too small a context window. It stops the launch and names
    the role, the model and the reason. Running that role on the
@@ -708,8 +708,8 @@ AGENT_STACKS_MODEL_ROLES=default=qwen3-8b,haiku=qwen3-0.6b
 1. A stack's launcher exports it from the declaration's `modelRoles`.
    A stack that is an environment sets it beside its packages
    ([§7](#7-bindings)). A stack that declares no roles sets nothing.
-2. Role and model names MUST NOT contain `,`, `=` or whitespace, and
-   MUST NOT be empty. A builder SHOULD fail on one that does.
+2. Role and model names SHOULD NOT contain `,`, `=` or whitespace,
+   and SHOULD NOT be empty. A builder SHOULD fail on one that does.
 3. A model is named by its directory under `share/agent-models/`, and
    launch uses the `id` in its `model.json`, or `endpoint.model` for
    an externally-hosted one. A name with no directory there is taken
@@ -886,7 +886,7 @@ know what the endpoint speaks: no model gateway reports it, and `GET
 1. For a loopback endpoint, launch MAY send a test request to each
    protocol's path ([§1](#protocol-names)) and use the protocols that
    answer.
-2. For any other host, launch MUST NOT send test requests. It MUST stop
+2. For any other host, launch SHOULD NOT send test requests. It SHOULD stop
    and ask for the protocol, naming `--model-api` and
    `AGENT_STACKS_MODEL_PROTOCOLS`. A test request to a remote endpoint
    can be logged as an error or billed.
@@ -1100,7 +1100,7 @@ Writes one JSON object, the gateway's profile, and starts nothing:
 
 A gateway package MAY add fields of its own to the profile, such as
 `agent-gateway-omlx`'s `minimumMacOS`, the oldest macOS its server
-runs on. A consumer MUST ignore fields it does not know, so that a
+runs on. A consumer ignores fields it does not know, so that a
 field added later does not break an older launcher or builder.
 
 ### `check`
