@@ -109,7 +109,7 @@ A self-contained model consists of:
 1. The model files (e.g. GGUF, MLX).
 2. The inference server (e.g. llama.cpp, Ollama, oMLX, vLLM) and its
    dependencies (e.g. CUDA), wrapped in a gateway package
-   ([§7](#7-gateway-packages)).
+   ([Appendix A](#appendix-a-gateway-contract)).
 3. A `bin/<stack>-gateway` executable that serves them.
 
 NOTE: A self-contained model MAY have specific hardware requirements
@@ -184,7 +184,7 @@ products. These are the names:
 
 An endpoint's URL includes the version prefix (e.g. `/v1`), and the
 rest of the protocol's path is appended to it. These names are used by
-a gateway package's `describe` ([§7](#7-gateway-packages)),
+a gateway package's `describe` ([Appendix A](#appendix-a-gateway-contract)),
 `AGENT_STACKS_MODEL_PROTOCOLS`, and the `protocols` field of a
 `model.json`'s `endpoint` ([§2](#2-layout)). The list grows with each
 agent client and model gateway tested; a name that is not in it
@@ -211,11 +211,14 @@ For a launcher to use it, a model gateway SHOULD:
    protocol's path under the endpoint.
 
 This is what lets one model gateway serve every model a stack has, and
-launch hand the agent client one URL. Nothing else is assumed. How a
-gateway reports a model's context window, its health, or what it has
-loaded differs between gateways and is not part of the contract (see
-[Open questions](#open-questions)). Appendix A records three inference
-servers that meet it.
+launch hand the agent client one URL. Nothing else is assumed. A gateway
+that also follows the gateway contract
+([Appendix A](#appendix-a-gateway-contract)) lets a builder and launch
+ask it what it loads, what it serves and where it listens, but launch
+does not depend on it. How a gateway reports a model's context window,
+its health, or what it has loaded differs between gateways and is not
+part of the contract (see [Open questions](#open-questions)). Appendix B
+records three inference servers that meet it.
 
 A router meets the contract the same way. Its routing rules are its
 own configuration, as an inference server's flags are its own.
@@ -254,7 +257,7 @@ whatever model it uses on its own.
 3. A self-contained model's directory SHOULD also contain `files/`,
    holding the model files exactly as the model's `layout` arranges
    them. What serves them is the stack's gateway package, not the
-   model ([§7](#7-gateway-packages)).
+   model ([Appendix A](#appendix-a-gateway-contract)).
 4. An externally-hosted model's directory SHOULD contain only its
    `model.json`, with an `endpoint` and no `files/`.
 5. The model files SHOULD be links into the stack's dependency set,
@@ -293,11 +296,11 @@ only by the ID the gateway lists.
 
 #### `model.json`
 
-`model.json` says what a model is and, for a model with files, how
-they are stored. A gateway package reads it to feed its inference
-server with links alone ([§7](#7-gateway-packages)), and launch reads
-it to match the model to the agent client. The same schema describes
-a local and an externally-hosted model.
+`model.json` says what a model is and, for a model with files, how they
+are stored. A gateway package reads it to feed its inference server with
+links alone ([Appendix A](#appendix-a-gateway-contract)), and launch
+reads it to match the model to the agent client. The same schema
+describes a local and an externally-hosted model.
 
 Where CNCF [ModelPack](https://github.com/modelpack/model-spec) has a
 name for a fact, `model.json` uses it, under ModelPack's `descriptor`
@@ -339,13 +342,13 @@ decided when it runs, by the gateway package and by
 
 `id` is the model's API ID: the `id` that `GET /v1/models` lists and
 a request's `model` names, on every model gateway that serves it
-([§7](#7-gateway-packages)). So:
+([Appendix A](#appendix-a-gateway-contract)). So:
 
 1. It SHOULD be unique among the models an environment serves, and
    SHOULD equal `<model-name>`, the model's directory name. A gateway
    package's `check` and `serve` name a model by its `id`
-   ([§7](#7-gateway-packages)), so when the two differ, the name in
-   their output is not the directory a user looks for.
+   ([Appendix A](#appendix-a-gateway-contract)), so when the two differ,
+   the name in their output is not the directory a user looks for.
 2. It MUST NOT contain `/` or `:`. Gateways turn it into a file name
    or a section name, and some give both characters a meaning of
    their own.
@@ -599,9 +602,10 @@ If a serving parameter changes, the stack must be built again.
 §6.1 gains three optional fields:
 
 - `models` — the models the agent client can use.
-- `gateway` — the gateway package ([§7](#7-gateway-packages)) that
-  serves the stack's carried models. A builder SHOULD fail when a
-  stack carries a model and names no gateway.
+- `gateway` — the gateway package
+  ([Appendix A](#appendix-a-gateway-contract)) that serves the stack's
+  carried models. A builder SHOULD fail when a stack carries a model and
+  names no gateway.
 - `modelRoles` — the model the agent client uses for each of its
   roles (see [Model roles](#model-roles)). Every agent client has the
   role `default`, the model it starts with. If only one model is
@@ -660,9 +664,9 @@ Both are legitimate. Borrowing is how a consumer tries a model before
 anyone packages it. A launcher SHOULD announce every borrowed model it
 offers, on every launch, as §9.3 asks for an agent client resolved
 from the consumer's environment, and SHOULD name where it was found
-when the gateway package's `status` reports it ([§7](#status));
+when the gateway package's `status` reports it ([Appendix A](#status));
 otherwise it names the gateway, whose `serve` logs the cache it reads
-([§7](#serve)). An
+([Appendix A](#serve)). An
 externally-hosted model is neither carried nor borrowed: it has no
 model files.
 
@@ -703,7 +707,7 @@ AGENT_STACKS_MODEL_ROLES=default=qwen3-8b,haiku=qwen3-0.6b
 
 1. A stack's launcher exports it from the declaration's `modelRoles`.
    A stack that is an environment sets it beside its packages
-   ([§8](#8-bindings)). A stack that declares no roles sets nothing.
+   ([§7](#7-bindings)). A stack that declares no roles sets nothing.
 2. Role and model names MUST NOT contain `,`, `=` or whitespace, and
    MUST NOT be empty. A builder SHOULD fail on one that does.
 3. A model is named by its directory under `share/agent-models/`, and
@@ -774,7 +778,7 @@ The stack's own gateway SHOULD have the following properties:
    warm, and a launch that exits leaves the gateway running.
 4. **It listens where the launcher looks.** It takes `--listen <addr>`
    and otherwise listens on loopback at its gateway package's
-   `defaultPort` ([§7](#describe)), where the stack's launcher looks.
+   `defaultPort` ([Appendix A](#describe)), where the stack's launcher looks.
    An inference server it starts behind it SHOULD use a
    dynamically-assigned port, to avoid port conflicts.
 5. **Server state is per-stack.** Some servers default to writing
@@ -842,12 +846,13 @@ endpoint wins; a later source is not merged into it:
    - `AGENT_STACKS_MODELS_DIR` — the directories the gateway serves
      model files from, colon-separated, so launch can list models
      without asking it. A gateway package's `serve` reads the same
-     variable ([§7](#serve)).
+     variable ([Appendix A](#serve)).
 3. **The stack's models.** The `endpoint` in the `model.json` of each
    externally-hosted model under `share/agent-models/`.
 4. **The stack's gateway package.** When the stack names a gateway
-   package ([§7](#7-gateway-packages)), launch runs its `describe` and
-   uses loopback at its `defaultPort`, with the `protocols` it reports.
+   package ([Appendix A](#appendix-a-gateway-contract)), launch runs its
+   `describe` and uses loopback at its `defaultPort`, with the
+   `protocols` it reports.
 
 When none of these names an endpoint, launch stops and says how to
 name one: `--model-url`, `AGENT_STACKS_MODEL_URL`, or, for a stack
@@ -872,10 +877,10 @@ endpoint can do and leave the choice to the matching in
 
 When a source names an endpoint but not its protocols, launch asks the
 gateway package's `describe` when it knows the package
-([§7](#7-gateway-packages)). Otherwise launch does not know what the
-endpoint speaks: no model gateway reports it, and `GET /v1/models`
-lists models, not APIs. When nothing declares the protocols (no
-`--model-api`, no `AGENT_STACKS_MODEL_PROTOCOLS`, no
+([Appendix A](#appendix-a-gateway-contract)). Otherwise launch does not
+know what the endpoint speaks: no model gateway reports it, and `GET
+/v1/models` lists models, not APIs. When nothing declares the protocols
+(no `--model-api`, no `AGENT_STACKS_MODEL_PROTOCOLS`, no
 `endpoint.protocols`, no `describe`):
 
 1. For a loopback endpoint, launch MAY send a test request to each
@@ -888,241 +893,14 @@ lists models, not APIs. When nothing declares the protocols (no
 
 See open question 5.
 
-### 7. Gateway packages
-
-A model gateway is wrapped for agent stacks by a package named
-`agent-gateway-<name>`, one per inference server:
-`agent-gateway-llama-cpp`, `agent-gateway-omlx`,
-`agent-gateway-ollama`. The server itself is untouched; the package
-gives a builder, a launcher, and other tools one small interface
-instead of each server's own endpoints and flags. A new inference
-server is a new package, not a new launcher.
-
-This replaces the per-model `serve` and `check` of an earlier draft.
-They move from each model to each gateway, which fits a gateway that
-serves every model at one endpoint
-([§1](#1-model-gateways-and-protocols)) and that the user runs
-([§6](#6-launch)). It follows the `agent-sandbox-*` packages that carry
-Proposal 0001's sandboxes: one package per backend, behind one contract.
-
-1. A gateway package SHOULD provide one executable,
-   `bin/agent-gateway-<name>`, with the four commands below.
-2. It SHOULD pin the version of the server it wraps and carry the
-   server in its dependency set.
-3. It SHOULD run a contract test in its own build that exercises every
-   command against the server it pins, as the `agent-sandbox-*`
-   packages do.
-4. It SHOULD stay thin. Anything the contract does not name is the
-   server's own configuration, and `serve` passes it through.
-
-Each command writes its result to standard output and everything else,
-including the server's logs, to standard error.
-
-#### `describe`
-
-```sh
-agent-gateway-<name> describe
-```
-
-Writes one JSON object, the gateway's profile, and starts nothing:
-
-```json
-{
-  "formats": ["gguf"],
-  "platforms": ["aarch64-darwin", "x86_64-linux", "aarch64-linux"],
-  "version": "<pinned server version>",
-  "protocols": ["anthropic-messages", "openai-chat-completions",
-                "open-responses"],
-  "defaultPort": 9931
-}
-```
-
-- `formats` — the model file formats its inference server loads.
-- `platforms` — the platforms the server runs on.
-- `version` — the version of the server the package pins.
-- `protocols` — the protocols
-  ([§1](#1-model-gateways-and-protocols)) the server speaks. This is
-  how launch learns what a gateway it knows speaks.
-- `defaultPort` — where `serve` listens when not told otherwise. It is
-  the server's own default, so it differs between gateways:
-  `agent-gateway-llama-cpp` uses llama.cpp's 9931, and
-  `agent-gateway-omlx` oMLX's 8000. Nothing in this proposal assumes
-  one port for every gateway.
-
-A gateway package MAY add fields of its own to the profile, such as
-`agent-gateway-omlx`'s `minimumMacOS`, the oldest macOS its server
-runs on. A consumer MUST ignore fields it does not know, so that a
-field added later does not break an older launcher or builder.
-
-#### `check`
-
-```sh
-agent-gateway-<name> check <model.json>…
-```
-
-Each argument is a model's `model.json` ([§2](#modeljson)), or the
-model's directory. For each model, `check` writes one line, without
-loading anything:
-
-- `<id> ok` when this gateway can serve the model on this host.
-- `<id> skip <code> <message>` when it cannot.
-
-`<id>` is the model's `id` ([§2](#id)), the name `serve` lists it by.
-When the `model.json` cannot be read or its `id` is unusable, the line
-names the model's directory instead, with the code `model-json`.
-
-`check` exits 0 once it has written a line for every argument, whether
-those lines say `ok` or `skip`. A skip is an answer, not a failure:
-what it means is the caller's to decide, and a builder fails on some
-codes ([§3](#3-build)) where `serve` only warns. `check` exits
-non-zero only when it cannot check at all, such as when it is called
-with no arguments.
-
-It checks what can be known before a load: that the model has files
-or an endpoint and not both, the model files' format and platform
-against `describe`, whether the gateway can hand the files to its
-server as they are laid out, that `entry` and every file in `files[]`
-exist, and their size against the host's memory. Whether the server
-supports the model's architecture or quantization only shows when it
-loads the model. A model with an endpoint is always skipped: it never
-reaches a local server.
-
-For the size check, `check` SHOULD compare the sum of the `size` of
-the model's `weights` files with the memory the machine's accelerator
-can use, not with a flat share of its RAM. On macOS that is Metal's
-recommended working set (`recommendedMaxWorkingSetSize`), about 80 %
-of memory on a 64 GiB Mac. A model that does not fit is skipped with
-the code `memory`.
-
-#### `serve`
-
-```sh
-agent-gateway-<name> serve [--listen <addr>] [<models dir>…] \
-  [-- <server args>]
-```
-
-`serve`:
-
-- prepares what its server takes from the models in each
-  `<models dir>`, using links only and never copying model files, and
-  skips with a warning every model `check` would skip. When two
-  directories hold a model with the same `id`, the first one named
-  wins and the other is skipped with a warning. Borrowed models in the
-  Hugging Face cache are served as the server serves them today, under
-  the IDs it gives them, and `serve` SHOULD log which cache it reads.
-- with no `<models dir>`, serves the directories in
-  `AGENT_STACKS_MODELS_DIR`, a colon-separated list like `PATH`, and
-  without that the `share/agent-models/` of the environment it runs
-  in (`$FLOX_ENV/share/agent-models` in a Flox environment). A
-  service in an environment can then run `serve` with no arguments.
-- starts the server, listening at `<addr>` or at
-  `127.0.0.1:<defaultPort>`, and passes `<server args>` to it
-  unchanged.
-- serves every model it kept at that one endpoint, as
-  [§1](#1-model-gateways-and-protocols) requires, and stays in the
-  foreground until it receives `SIGTERM`, which it passes on to the
-  server. Each model is listed and requested by its `model.json`'s
-  `id`.
-- writes exactly one line to standard output: `ready` once the server
-  is accepting requests, or `error <code> <message>` if it cannot
-  serve at all, after which it exits non-zero.
-- on `SIGHUP`, once ready, SHOULD read its model directories again and
-  have the running server pick up the models added and drop the ones
-  removed, without a restart. When the reload fails, it warns and
-  keeps serving what it served before.
-
-Reloading is a SHOULD because the gateway is shared
-([§6](#6-launch)): installing a model package into an environment
-changes the directory a long-running `serve` reads, and a restart to
-see it would drop every launch's loaded models and requests in flight.
-Both llama.cpp's router mode and oMLX can re-read their models without
-restarting, so the first two packages do it; a server that cannot
-gets a restart from its service manager instead.
-
-A stack's `bin/<stack-name>-gateway` is its gateway's `serve`, pointed
-at the stack's own `share/agent-models/` with the stack's serving
-parameters ([§3](#3-build)). In an environment, a service runs `serve`
-instead.
-
-For llama.cpp, the core of `serve` might look like this: a directory
-of links to each GGUF file, and `llama-server` in router mode over it.
-
-```sh
-for m in "$@"; do link_gguf "$m" "$state/models"; done
-llama-server --models-dir "$state/models" \
-  --host "$host" --port "$port" "${server_args[@]}" >&2 &
-```
-
-#### `status`
-
-```sh
-agent-gateway-<name> status --url <url>
-```
-
-Asks a running gateway at `<url>` what it serves, and writes one JSON
-object in the same shape for every server:
-
-```json
-{
-  "models": [
-    { "id": "qwen3-8b", "loaded": true, "contextLength": 32768 }
-  ]
-}
-```
-
-This is where the differences in Appendix A's last row end: each
-package knows where its server reports a model's context window.
-
-`contextLength` SHOULD be:
-
-- for a loaded model, the window the server actually runs it with,
-  which a server argument such as llama.cpp's `-c` can make smaller
-  than the model was trained for;
-- for a model not loaded, the context the model was trained for, or
-  the window the server will enforce when it loads the model, when the
-  server already knows it;
-- `null` when the server reports neither.
-
-So the value can change when a model loads, and a caller that needs
-the window a request will get asks again after loading it.
-
-For a borrowed model ([§4](#4-declaration)), `status` MAY add `path`,
-where the server found it, such as its directory in the Hugging Face
-cache. It is the one place launch can learn that from: the ID a
-gateway lists does not always name the repository, and never the
-cache.
-
-#### Codes
-
-`check` and `serve` share one set of codes:
-
-| Code | Meaning |
-| --- | --- |
-| `address` | the address cannot be listened on |
-| `model-json` | the `model.json` is missing, cannot be read, or breaks [§2](#modeljson): an unusable `id`, or both files and an endpoint |
-| `format` | the server does not load the model files' format |
-| `platform` | the server does not run on this platform |
-| `layout` | the gateway cannot hand files in the model's `layout` to its server |
-| `weights` | the model files are missing, do not match `files[]`, or are not what `entry` and `format` say |
-| `memory` | the host does not have enough memory |
-| `host` | the host doesn't meet some other requirement: an accelerator, a driver, an operating system version |
-| `endpoint` | the model has an endpoint, and is not served locally |
-| `other` | catch-all for errors no other code names |
-
-`layout` is about the gateway, not the model: the same files may be
-served by a gateway that takes that layout, and a gateway that learns
-it needs no new model. `weights` is about the files themselves. A
-gateway SHOULD use the most specific code that applies and keep
-`other` for what none of them names, so that a builder can act on the
-code alone ([§3](#3-build)).
-
 #### A gateway the user already runs
 
-`describe`, `check`, and `status` start nothing, so they work against a
-server the user already runs, such as Ollama's app, as well as against
-the stack's own gateway. Only `serve` starts a server.
+A gateway package's `describe`, `check`, and `status`
+([Appendix A](#appendix-a-gateway-contract)) start nothing, so they work
+against a server the user already runs, such as Ollama's app, as well as
+against the stack's own gateway. Only `serve` starts a server.
 
-### 8. Bindings
+### 7. Bindings
 
 As a Nix function argument:
 
@@ -1183,11 +961,11 @@ publish the endpoints its stacks use.
 
 1. **Context length.** The context length is fixed in
    `bin/<stack>-gateway` when the stack is built. Every model gateway
-   reports a model's context window somewhere else (Appendix A), so it
+   reports a model's context window somewhere else (Appendix B), so it
    is not part of the contract in [§1](#1-model-gateways-and-protocols),
    but a gateway package's `status` reads it in one shape: the
    running window of a loaded model, the trained one otherwise
-   ([§7](#status)). Should launch pass that to the agent client, and
+   ([Appendix A](#status)). Should launch pass that to the agent client, and
    should a value the stack declares win over it?
 2. **Lazy loading.** Resolved: a model gateway loads a model when a
    request names it ([§1](#1-model-gateways-and-protocols)), and the
@@ -1201,7 +979,7 @@ publish the endpoints its stacks use.
    single base URL. How do they reach models at different URLs?
 5. **Which protocols does an endpoint speak?** Resolved in part: a
    gateway package's `describe` answers it for a gateway launch knows
-   ([§7](#7-gateway-packages)), launch never scans ports for an
+   ([Appendix A](#appendix-a-gateway-contract)), launch never scans ports for an
    endpoint, and when nothing declares the protocols launch MAY send
    test requests only to a loopback endpoint, and stops and asks for
    any other ([Finding the endpoint](#finding-the-endpoint)). What
@@ -1252,7 +1030,242 @@ publish the endpoints its stacks use.
     `model.json`, in the gateway's own per-model configuration (such
     as a llama.cpp preset file), or in both?
 
-## Appendix A: Model gateways that meet the contract
+## Appendix A: Gateway contract
+
+This appendix is non-normative. It is the reference contract for
+gateway packages: what the reference packages implement, so that a
+builder, a launcher and other tools can drive any inference server
+the same way. Nothing in the Proposal depends on a model gateway
+following it; launch needs only what
+[§1](#what-a-model-gateway-does-for-launch) lists.
+
+A model gateway is wrapped for agent stacks by a package named
+`agent-gateway-<name>`, one per inference server:
+`agent-gateway-llama-cpp`, `agent-gateway-omlx`,
+`agent-gateway-ollama`. The server itself is untouched; the package
+gives a builder, a launcher, and other tools one small interface
+instead of each server's own endpoints and flags. A new inference
+server is a new package, not a new launcher.
+
+This replaces the per-model `serve` and `check` of an earlier draft.
+They move from each model to each gateway, which fits a gateway that
+serves every model at one endpoint
+([§1](#1-model-gateways-and-protocols)) and that the user runs
+([§6](#6-launch)). It follows the `agent-sandbox-*` packages that carry
+Proposal 0001's sandboxes: one package per backend, behind one contract.
+
+1. A gateway package SHOULD provide one executable,
+   `bin/agent-gateway-<name>`, with the four commands below.
+2. It SHOULD pin the version of the server it wraps and carry the
+   server in its dependency set.
+3. It SHOULD run a contract test in its own build that exercises every
+   command against the server it pins, as the `agent-sandbox-*`
+   packages do.
+4. It SHOULD stay thin. Anything the contract does not name is the
+   server's own configuration, and `serve` passes it through.
+
+Each command writes its result to standard output and everything else,
+including the server's logs, to standard error.
+
+### `describe`
+
+```sh
+agent-gateway-<name> describe
+```
+
+Writes one JSON object, the gateway's profile, and starts nothing:
+
+```json
+{
+  "formats": ["gguf"],
+  "platforms": ["aarch64-darwin", "x86_64-linux", "aarch64-linux"],
+  "version": "<pinned server version>",
+  "protocols": ["anthropic-messages", "openai-chat-completions",
+                "open-responses"],
+  "defaultPort": 9931
+}
+```
+
+- `formats` — the model file formats its inference server loads.
+- `platforms` — the platforms the server runs on.
+- `version` — the version of the server the package pins.
+- `protocols` — the protocols
+  ([§1](#1-model-gateways-and-protocols)) the server speaks. This is
+  how launch learns what a gateway it knows speaks.
+- `defaultPort` — where `serve` listens when not told otherwise. It is
+  the server's own default, so it differs between gateways:
+  `agent-gateway-llama-cpp` uses llama.cpp's 9931, and
+  `agent-gateway-omlx` oMLX's 8000. Nothing in this proposal assumes
+  one port for every gateway.
+
+A gateway package MAY add fields of its own to the profile, such as
+`agent-gateway-omlx`'s `minimumMacOS`, the oldest macOS its server
+runs on. A consumer MUST ignore fields it does not know, so that a
+field added later does not break an older launcher or builder.
+
+### `check`
+
+```sh
+agent-gateway-<name> check <model.json>…
+```
+
+Each argument is a model's `model.json` ([§2](#modeljson)), or the
+model's directory. For each model, `check` writes one line, without
+loading anything:
+
+- `<id> ok` when this gateway can serve the model on this host.
+- `<id> skip <code> <message>` when it cannot.
+
+`<id>` is the model's `id` ([§2](#id)), the name `serve` lists it by.
+When the `model.json` cannot be read or its `id` is unusable, the line
+names the model's directory instead, with the code `model-json`.
+
+`check` exits 0 once it has written a line for every argument, whether
+those lines say `ok` or `skip`. A skip is an answer, not a failure:
+what it means is the caller's to decide, and a builder fails on some
+codes ([§3](#3-build)) where `serve` only warns. `check` exits
+non-zero only when it cannot check at all, such as when it is called
+with no arguments.
+
+It checks what can be known before a load: that the model has files
+or an endpoint and not both, the model files' format and platform
+against `describe`, whether the gateway can hand the files to its
+server as they are laid out, that `entry` and every file in `files[]`
+exist, and their size against the host's memory. Whether the server
+supports the model's architecture or quantization only shows when it
+loads the model. A model with an endpoint is always skipped: it never
+reaches a local server.
+
+For the size check, `check` SHOULD compare the sum of the `size` of
+the model's `weights` files with the memory the machine's accelerator
+can use, not with a flat share of its RAM. On macOS that is Metal's
+recommended working set (`recommendedMaxWorkingSetSize`), about 80 %
+of memory on a 64 GiB Mac. A model that does not fit is skipped with
+the code `memory`.
+
+### `serve`
+
+```sh
+agent-gateway-<name> serve [--listen <addr>] [<models dir>…] \
+  [-- <server args>]
+```
+
+`serve`:
+
+- prepares what its server takes from the models in each
+  `<models dir>`, using links only and never copying model files, and
+  skips with a warning every model `check` would skip. When two
+  directories hold a model with the same `id`, the first one named
+  wins and the other is skipped with a warning. Borrowed models in the
+  Hugging Face cache are served as the server serves them today, under
+  the IDs it gives them, and `serve` SHOULD log which cache it reads.
+- with no `<models dir>`, serves the directories in
+  `AGENT_STACKS_MODELS_DIR`, a colon-separated list like `PATH`, and
+  without that the `share/agent-models/` of the environment it runs
+  in (`$FLOX_ENV/share/agent-models` in a Flox environment). A
+  service in an environment can then run `serve` with no arguments.
+- starts the server, listening at `<addr>` or at
+  `127.0.0.1:<defaultPort>`, and passes `<server args>` to it
+  unchanged.
+- serves every model it kept at that one endpoint, as
+  [§1](#1-model-gateways-and-protocols) requires, and stays in the
+  foreground until it receives `SIGTERM`, which it passes on to the
+  server. Each model is listed and requested by its `model.json`'s
+  `id`.
+- writes exactly one line to standard output: `ready` once the server
+  is accepting requests, or `error <code> <message>` if it cannot
+  serve at all, after which it exits non-zero.
+- on `SIGHUP`, once ready, SHOULD read its model directories again and
+  have the running server pick up the models added and drop the ones
+  removed, without a restart. When the reload fails, it warns and
+  keeps serving what it served before.
+
+Reloading is a SHOULD because the gateway is shared
+([§6](#6-launch)): installing a model package into an environment
+changes the directory a long-running `serve` reads, and a restart to
+see it would drop every launch's loaded models and requests in flight.
+Both llama.cpp's router mode and oMLX can re-read their models without
+restarting, so the first two packages do it; a server that cannot
+gets a restart from its service manager instead.
+
+A stack's `bin/<stack-name>-gateway` is its gateway's `serve`, pointed
+at the stack's own `share/agent-models/` with the stack's serving
+parameters ([§3](#3-build)). In an environment, a service runs `serve`
+instead.
+
+For llama.cpp, the core of `serve` might look like this: a directory
+of links to each GGUF file, and `llama-server` in router mode over it.
+
+```sh
+for m in "$@"; do link_gguf "$m" "$state/models"; done
+llama-server --models-dir "$state/models" \
+  --host "$host" --port "$port" "${server_args[@]}" >&2 &
+```
+
+### `status`
+
+```sh
+agent-gateway-<name> status --url <url>
+```
+
+Asks a running gateway at `<url>` what it serves, and writes one JSON
+object in the same shape for every server:
+
+```json
+{
+  "models": [
+    { "id": "qwen3-8b", "loaded": true, "contextLength": 32768 }
+  ]
+}
+```
+
+This is where the differences in Appendix B's last row end: each
+package knows where its server reports a model's context window.
+
+`contextLength` SHOULD be:
+
+- for a loaded model, the window the server actually runs it with,
+  which a server argument such as llama.cpp's `-c` can make smaller
+  than the model was trained for;
+- for a model not loaded, the context the model was trained for, or
+  the window the server will enforce when it loads the model, when the
+  server already knows it;
+- `null` when the server reports neither.
+
+So the value can change when a model loads, and a caller that needs
+the window a request will get asks again after loading it.
+
+For a borrowed model ([§4](#4-declaration)), `status` MAY add `path`,
+where the server found it, such as its directory in the Hugging Face
+cache. It is the one place launch can learn that from: the ID a
+gateway lists does not always name the repository, and never the
+cache.
+
+### Codes
+
+`check` and `serve` share one set of codes:
+
+| Code | Meaning |
+| --- | --- |
+| `address` | the address cannot be listened on |
+| `model-json` | the `model.json` is missing, cannot be read, or breaks [§2](#modeljson): an unusable `id`, or both files and an endpoint |
+| `format` | the server does not load the model files' format |
+| `platform` | the server does not run on this platform |
+| `layout` | the gateway cannot hand files in the model's `layout` to its server |
+| `weights` | the model files are missing, do not match `files[]`, or are not what `entry` and `format` say |
+| `memory` | the host does not have enough memory |
+| `host` | the host doesn't meet some other requirement: an accelerator, a driver, an operating system version |
+| `endpoint` | the model has an endpoint, and is not served locally |
+| `other` | catch-all for errors no other code names |
+
+`layout` is about the gateway, not the model: the same files may be
+served by a gateway that takes that layout, and a gateway that learns
+it needs no new model. `weights` is about the files themselves. A
+gateway SHOULD use the most specific code that applies and keep
+`other` for what none of them names, so that a builder can act on the
+code alone ([§3](#3-build)).
+
+## Appendix B: Model gateways that meet the contract
 
 This appendix is non-normative, and grows with each agent client and
 model gateway tested. Each server below was read from its source at
