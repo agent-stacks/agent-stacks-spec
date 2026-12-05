@@ -583,19 +583,27 @@ and an MLX model on oMLX or mlx-lm.
    stack's own `share/agent-models/`.
 2. A builder that cannot resolve the named gateway package SHOULD fail
    the build, naming the stack and the gateway.
-3. A builder SHOULD run the gateway's `check` on every carried model,
-   and fail the build on a model the gateway skips with `format`,
-   `platform`, `layout`, `weights` or `model-json`
-   ([Codes](#codes)), naming the model, the gateway, and the reason.
-   It reads the codes, not `check`'s exit status, which is 0 when
-   models are skipped.
-4. A builder SHOULD put every serving parameter the stack decides (the
-   context length, offload, concurrency) in `bin/<stack-name>-gateway`,
-   passed through to the server.
+3. A builder SHOULD check every carried model against what the
+   gateway package says it loads, the model file formats and the
+   platforms, and fail on a model it cannot serve, naming the stack,
+   the model, the gateway and the mismatch. It SHOULD do so from what
+   the packages declare, before anything is built, and read a model's
+   `model.json` at build time only when its format is not known before
+   then: safetensors weights are MLX or plain safetensors by their
+   `config.json`.
+4. A builder SHOULD NOT fix serving parameters (the context length,
+   offload, concurrency) in `bin/<stack-name>-gateway`. The script
+   passes every argument it does not take itself to the server, so the
+   user or the service that runs it sets them on the machine they
+   apply to ([Open questions](#open-questions)).
 5. For an externally-hosted model, a builder SHOULD write a
    `model.json` with an `endpoint` from the declaration.
 
-If a serving parameter changes, the stack must be built again.
+A builder does not run the gateway's `check`
+([Appendix A](#check)). What `check` adds over the declared formats
+and platforms, the layout, the files and the host's memory, is a fact
+about the machine that serves the model, not the one that builds the
+stack.
 
 ### 4. Declaration
 
@@ -604,22 +612,22 @@ If a serving parameter changes, the stack must be built again.
 - `models` — the models the agent client can use.
 - `gateway` — the gateway package
   ([Appendix A](#appendix-a-gateway-contract)) that serves the stack's
-  carried models. A builder SHOULD fail when a stack carries a model and
-  names no gateway.
+  carried models. A stack MAY carry models and name no gateway, for an
+  environment that runs a gateway of its own over them; it then ships
+  no `bin/<stack-name>-gateway`.
 - `modelRoles` — the model the agent client uses for each of its
   roles (see [Model roles](#model-roles)). Every agent client has the
-  role `default`, the model it starts with. If only one model is
-  defined, the builder SHOULD make it the default. Otherwise, the
-  builder SHOULD fail if there are multiple models and no default is
-  specified.
+  role `default`, the model it starts with. When the declaration names
+  no `default`, launch starts the agent client on the first model the
+  gateway offers.
 
 Each model has a `name`, which is its directory under
 `share/agent-models/`. A declaration SHOULD be explicit about whether a
 model is self-contained or externally-hosted:
 
 - **Self-contained.** The model is part of the stack's dependency set,
-  and the stack serves the model on launch, with no network access
-  required. A self-contained model is declared by:
+  and the stack's gateway serves it, with no network access required. A
+  self-contained model is declared by:
   - `source` — where the model files come from, pinned by revision and
     content digest. The builder writes the revision to `model.json`'s
     `source`, and each file's digest to its `files[]`.
@@ -682,8 +690,10 @@ role to a model, in the agent client's own words:
 | Claude Code | `default`, `fable`, `opus`, `sonnet`, `haiku`, `subagent` | `--model`, `ANTHROPIC_DEFAULT_FABLE_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL` |
 | Any other | `default` | the agent client's own model setting |
 
-1. A role names a model in `models`. A builder SHOULD fail when it
-   names one that is not there, naming the role and the model.
+1. In a stack that carries models, a role names one of them, and a
+   builder SHOULD fail when it names one that is not there, naming the
+   role and the model. A stack that carries none MAY name a borrowed
+   model by the ID its gateway lists.
 2. An agent client with no roles takes only `default`. A launcher
    SHOULD warn about a role the stack's agent client does not have,
    and otherwise ignore it.
@@ -1122,8 +1132,7 @@ names the model's directory instead, with the code `model-json`.
 
 `check` exits 0 once it has written a line for every argument, whether
 those lines say `ok` or `skip`. A skip is an answer, not a failure:
-what it means is the caller's to decide, and a builder fails on some
-codes ([§3](#3-build)) where `serve` only warns. `check` exits
+what it means is the caller's to decide; `serve` only warns. `check` exits
 non-zero only when it cannot check at all, such as when it is called
 with no arguments.
 
@@ -1189,9 +1198,9 @@ restarting, so the first two packages do it; a server that cannot
 gets a restart from its service manager instead.
 
 A stack's `bin/<stack-name>-gateway` is its gateway's `serve`, pointed
-at the stack's own `share/agent-models/` with the stack's serving
-parameters ([§3](#3-build)). In an environment, a service runs `serve`
-instead.
+at the stack's own `share/agent-models/`, passing every other argument
+through to the server ([§3](#3-build)). In an environment, a service
+runs `serve` instead.
 
 For llama.cpp, the core of `serve` might look like this: a directory
 of links to each GGUF file, and `llama-server` in router mode over it.
@@ -1262,8 +1271,8 @@ cache.
 served by a gateway that takes that layout, and a gateway that learns
 it needs no new model. `weights` is about the files themselves. A
 gateway SHOULD use the most specific code that applies and keep
-`other` for what none of them names, so that a builder can act on the
-code alone ([§3](#3-build)).
+`other` for what none of them names, so that a caller can act on the code
+alone.
 
 ## Appendix B: Model gateways that meet the contract
 
