@@ -14,7 +14,8 @@
 Today, a stack is limited to whatever models are provided by an agent
 client. This proposal makes models a first-class feature of a stack,
 either hosted by the stack itself or hosted elsewhere and referenced by
-the stack.
+the stack. The words it uses for these, such as carried, borrowed and
+model gateway, are defined in [Terms](#terms).
 
 Defining a model in a stack has four unique considerations:
 
@@ -30,8 +31,9 @@ Defining a model in a stack has four unique considerations:
    similar to how spec §8 resolves a plugin's runtimes. The build SHOULD
    fail if either of these steps fails.
 3. **Declaration.** The vocabulary in spec §6.1 defines `models`, either
-   carried, borrowed, or externally-hosted, and `modelRoles`, the
-   model the agent client uses for each of its roles.
+   carried, borrowed, or externally-hosted; `gateway`, the gateway
+   package that serves the carried ones; and `modelRoles`, the model
+   the agent client uses for each of its roles.
 4. **Launch.** A model gateway serves the models, and the launcher never
    starts one. A stack that carries models and names a gateway package
    ships `bin/<stack>-gateway` to serve them, which the user or a
@@ -1008,6 +1010,11 @@ against the stack's own gateway. Only `serve` starts a server.
 
 ### 7. Bindings
 
+This section is informative. It shows how the declaration in
+[§4](#4-declaration) is written in each binding, and how the
+reference launcher points each agent client at the endpoint; it adds
+no requirements.
+
 As a Nix function argument:
 
 ```nix
@@ -1375,8 +1382,11 @@ object in the same shape for every server:
 }
 ```
 
-This is where the differences in Appendix B's last row end: each
-package knows where its server reports a model's context window.
+Each server reports a model's context window in a different place
+(the last row of the table in
+[Appendix B](#appendix-b-reference-implementation)). Each gateway
+package knows where its own server reports it, so a caller of
+`status` does not need to.
 
 `contextLength` SHOULD be:
 
