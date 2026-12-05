@@ -227,7 +227,7 @@ that also follows the gateway contract
 ask it what it loads, what it serves and where it listens, but launch
 does not depend on it. How a gateway reports a model's context window,
 its health, or what it has loaded differs between gateways and is not
-part of the contract (see [Open questions](#open-questions)). Appendix B
+part of the contract (see [the context window](#the-context-window)). Appendix B
 records three inference servers that meet it.
 
 A router meets the contract the same way. Its routing rules are its
@@ -333,7 +333,7 @@ to check against, the field is ours.
 | `config.architecture`, `config.paramSize` | the architecture and the counted parameter size | ModelPack |
 | `config.quantization` | the quantization, as an object | ModelPack's name, our shape |
 | `config.contextLength` | the context window the model was trained for | ours |
-| `config.capabilities` | what the model can do, such as `tool-use` and `vision` | ours (open question 6) |
+| `config.capabilities` | what the model can do, such as `tool-use` and `vision` | ours (open question 2) |
 | `files[]` | each model file: `path`, `role`, `sha256`, `size` | ours, OpenSSF Model Signing digests |
 | `endpoint` | where an externally-hosted model is served: `url`, `model`, `protocols` | ours |
 
@@ -560,8 +560,7 @@ An externally-hosted model, with no `files/`:
 }
 ```
 
-`endpoint` is the `endpoint.json` of an earlier draft, folded in with
-its fields unchanged:
+`endpoint` has three fields:
 
 - `url` — the base URL the model is served at.
 - `model` — the name of the model to request.
@@ -570,8 +569,8 @@ its fields unchanged:
 
 `id` is how the stack and the agent client name the model; `model` is
 what the remote gateway calls it. `endpoint` SHOULD NOT hold a
-credential. Secrets are not yet part of the spec; this remains an open
-question (3).
+credential. Secrets are not yet part of the spec; this remains open
+question 1.
 
 ### 3. Build
 
@@ -614,7 +613,7 @@ and an MLX model on oMLX or mlx-lm.
    offload, concurrency) in `bin/<stack-name>-gateway`. The script
    passes every argument it does not take itself to the server, so the
    user or the service that runs it sets them on the machine they
-   apply to ([Open questions](#open-questions)).
+   apply to (open question 4).
 5. For an externally-hosted model, a builder SHOULD write a
    `model.json` with an `endpoint` from the declaration.
 
@@ -1064,41 +1063,71 @@ A session manager that starts Claude Code sessions of its own, such as
 agent-deck, is handed the same values in a file it passes to each
 session.
 
+## Considered alternatives
+
+- **A model as one more kind of plugin.** A plugin is something the
+  agent client loads; a model is served by a separate process the
+  agent client reaches over HTTP, and brings its own build concerns:
+  size, digests, formats, the hardware it runs on. Models get their own
+  directory, `share/agent-models/`, beside `share/agent-plugins/`.
+- **The launcher starts and stops the gateway.** An earlier draft had
+  the launcher start, share and stop the inference servers itself. It
+  is more convenient for one person on one machine, but it needs a
+  watcher that outlives the agent client, which amends spec §7, and it
+  ties a gateway that holds gigabytes of model in memory to one launch.
+  The user or a service manager runs it instead
+  ([§5](#5-deployment-patterns)).
+- **Probing well-known local ports.** Launch could look for a gateway
+  on the ports inference servers default to. A server that answers
+  there may be the wrong one, so launch never scans
+  ([Finding the endpoint](#finding-the-endpoint)).
+- **Choosing the gateway by format.** A builder could pick the
+  inference server from a model's format. Several servers load one
+  format (GGUF runs on llama.cpp and Ollama), and the right one depends
+  on the platform, so the stack names its gateway.
+- **The builder runs the gateway's `check`.** An earlier draft had the
+  builder run `check` on every carried model. The format and platform
+  are known from what the packages declare, before anything is built,
+  which fails sooner; what else `check` sees, such as the host's
+  memory, belongs to the machine that serves the model
+  ([§3](#3-build)).
+- **`serve` and `check` per model.** An earlier draft gave each model
+  its own commands. A gateway serves every model at one endpoint
+  ([§1](#1-model-gateways-and-protocols)), so the commands belong to
+  the gateway package, one per inference server, as one sandbox
+  package wraps each sandbox in Proposal 0001.
+- **A separate `endpoint.json`.** An externally-hosted model was first
+  described by its own file. Folding it into `model.json` as `endpoint`
+  gives local and remote models one schema, and lets a remote model
+  carry its context window and capabilities.
+
+## Rollout
+
+The reference implementation (Appendix B) is the first slice:
+
+1. macOS on Apple Silicon, with a llama.cpp gateway for GGUF and an
+   oMLX gateway for MLX.
+2. Claude Code first, then opencode, Codex and pi.
+3. Models carried, packaged from Hugging Face by an importer, and
+   borrowed from the consumer's Hugging Face cache.
+4. Sandboxes told where the gateway listens.
+
+A carried model of several gigabytes needs a package store that takes
+files that large; until one does, borrowing is how most models are
+tried. After the first slice: Linux with NVIDIA accelerators, a model
+picker in launch, an Ollama gateway, secrets for externally-hosted
+endpoints (Proposal 0003), and a router a stack can name.
+
 ## Open questions
 
-1. **Context length.** The context length is fixed in
-   `bin/<stack>-gateway` when the stack is built. Every model gateway
-   reports a model's context window somewhere else (Appendix B), so it
-   is not part of the contract in [§1](#1-model-gateways-and-protocols),
-   but a gateway package's `status` reads it in one shape: the
-   running window of a loaded model, the trained one otherwise
-   ([Appendix A](#status)). Should launch pass that to the agent client, and
-   should a value the stack declares win over it?
-2. **Lazy loading.** Resolved: a model gateway loads a model when a
-   request names it ([§1](#1-model-gateways-and-protocols)), and the
-   gateway is already running when a stack launches ([§6](#6-launch)).
-3. **Secrets.** In the current proposal, a `model.json`'s `endpoint`
-   doesn't include secrets, so if the endpoint for an externally-hosted
-   model requires secrets, we have no way of letting the agent client
-   authenticate. How do we let agent clients authenticate without
-   leaking secrets?
-4. **Single base URL.** Some agent clients, such as Claude Code, take a
-   single base URL. How do they reach models at different URLs?
-5. **Which protocols does an endpoint speak?** Resolved in part: a
-   gateway package's `describe` answers it for a gateway launch knows
-   ([Appendix A](#appendix-a-gateway-contract)), launch never scans ports for an
-   endpoint, and when nothing declares the protocols launch MAY send
-   test requests only to a loopback endpoint, and stops and asks for
-   any other ([Finding the endpoint](#finding-the-endpoint)). What
-   stays open is what a test request looks like: one that loads no
-   model and generates nothing, and still tells a path the gateway
-   speaks from one it does not, given that gateways answer a malformed
-   request differently.
-6. **`model.json` and the efforts it borrows from.** Resolved in
-   part: [§2](#modeljson) specifies `model.json`,
-   `agent-gateway-llama-cpp` and `agent-gateway-omlx` feed their
-   servers from it with links alone, and `endpoint.json` is
-   its `endpoint` object, fields unchanged. What stays open is how it
+1. **Secrets.** A `model.json`'s `endpoint` holds no credential, so an
+   externally-hosted endpoint that requires one has no way to receive
+   it. The reference launcher hands the agent client a placeholder
+   token. Proposal 0003, secrets in agent stacks, is where this belongs;
+   how a model's endpoint names its secret follows from it.
+2. **`model.json` and the efforts it borrows from.** [§2](#modeljson)
+   specifies `model.json`, and the reference gateway packages feed
+   their servers from it with links alone. What stays open is how it
    tracks three efforts it borrows from:
    - CNCF ModelPack PR #202, a typed `config`, which may give
      `quantization` and `capabilities` shapes of their own.
@@ -1109,33 +1138,26 @@ session.
 
    When these land, should `model.json` follow them under a new
    `schemaVersion`, or keep its own shapes and map between them?
-7. **Naming a borrowed model.** Resolved in part: a borrowed model's
-   ID is whatever its model gateway lists, launch and the agent client
-   take it verbatim, and `model.json`'s rules for `id` do not apply to
-   it ([§4](#a-model-is-carried-or-it-is-borrowed)). What stays open is
-   whether gateways should list borrowed models in one form. Today
-   llama.cpp lists `<owner>/<repo>:<QUANT>` and oMLX
-   `<owner>--<repo>`, so a `modelRoles` entry that names a borrowed
-   model works on one gateway and not the other, and a declaration by
-   repository does not say which ID to expect. Should the spec require
-   a common form, have the declaration carry the ID per gateway, or
-   leave borrowed models out of `modelRoles`?
-8. **Should a launcher ever start the gateway?** This proposal says
-   never: the user or a service manager runs `bin/<stack>-gateway`,
-   and the launcher connects or names the command. An earlier draft
-   had the launcher start, share, and stop the servers itself, which
-   is more convenient for one person on one machine but needs a
-   watcher that outlives the agent client, amending §7. Is that worth
-   keeping as an option?
-9. **One loopback port through a sandbox.** Both sandboxes in Proposal
-   0001 filter by host name through a proxy. Can each allow
-   `127.0.0.1:<port>` and nothing else on loopback, or does a local
-   gateway open the whole interface?
-10. **Serving parameters per model.** `serve` takes one set of server
-    arguments for all the models it serves, but a context length or
-    an offload setting is often per model. Does that belong in
-    `model.json`, in the gateway's own per-model configuration (such
-    as a llama.cpp preset file), or in both?
+3. **Naming a borrowed model.** A borrowed model's ID is whatever its
+   model gateway lists, and launch takes it verbatim
+   ([§4](#a-model-is-carried-or-it-is-borrowed)). Gateways list them
+   differently: llama.cpp as `<owner>/<repo>:<QUANT>`, oMLX as
+   `<owner>--<repo>`. A `modelRoles` entry that names a borrowed model
+   so works on one gateway and not the other, and a declaration by
+   repository does not say which ID to expect. Should gateways list
+   borrowed models in one form, or should the declaration carry the ID
+   per gateway?
+4. **Serving parameters per model.** `serve` takes one set of server
+   arguments for all the models it serves, but a context length or an
+   offload setting is often per model, and the hardware decides it as
+   much as the model does. Does that belong in `model.json`, in the
+   gateway's own per-model configuration (such as a llama.cpp preset
+   file), or in the stack?
+5. **A model per platform.** A stack that should run everywhere may
+   carry a different model and gateway on each platform: MLX on oMLX
+   on a Mac, GGUF on llama.cpp elsewhere. The reference stack does this
+   in its build expression. Should the declaration say so, so that
+   `modelRoles` can name the model by role rather than by platform?
 
 ## Appendix A: Gateway contract
 
@@ -1154,12 +1176,8 @@ gives a builder, a launcher, and other tools one small interface
 instead of each server's own endpoints and flags. A new inference
 server is a new package, not a new launcher.
 
-This replaces the per-model `serve` and `check` of an earlier draft.
-They move from each model to each gateway, which fits a gateway that
-serves every model at one endpoint
-([§1](#1-model-gateways-and-protocols)) and that the user runs
-([§6](#6-launch)). It follows the `agent-sandbox-*` packages that carry
-Proposal 0001's sandboxes: one package per backend, behind one contract.
+One package per inference server, behind one contract, follows the
+`agent-sandbox-*` packages that carry Proposal 0001's sandboxes.
 
 1. A gateway package SHOULD provide one executable,
    `bin/agent-gateway-<name>`, with the four commands below.
@@ -1372,11 +1390,52 @@ gateway SHOULD use the most specific code that applies and keep
 `other` for what none of them names, so that a caller can act on the code
 alone.
 
-## Appendix B: Model gateways that meet the contract
+## Appendix B: Reference implementation
 
-This appendix is non-normative, and grows with each agent client and
-model gateway tested. Each server below was read from its source at
-the commit named, in November 2026; none was run for this table.
+This appendix is non-normative. It records what was built to check
+this proposal, and what running it showed.
+
+- **The launcher** (the `agent-stacks` command-line tool, not yet
+  public) finds the endpoint as [§6](#6-launch) says, matches
+  protocols, hands each agent client the gateway as
+  [§7](#agent-clients-in-the-reference-launcher) lists, runs model
+  roles, tells a sandbox where the gateway listens, and checks model
+  directories and gateway packages. Its importer writes a model package
+  from a Hugging Face repository, pinned to a commit and every file's
+  digest.
+- **The packages**, in
+  [agent-stacks/agent-pkgs](https://github.com/agent-stacks/agent-pkgs/pull/228):
+  a model builder that writes `model.json` from the files at build
+  time, gateway packages for llama.cpp and oMLX following Appendix A,
+  a stack builder that links models and wraps its gateway's `serve`,
+  sandbox packages that read `modelGateway`, and a demo stack, Claude
+  Code on Qwen3 8B, that runs with one command.
+
+What it showed:
+
+- Both inference servers below serve every model at one endpoint and
+  load a model when a request names it, so one gateway serves a whole
+  stack.
+- An agent client that is not handed a model's context window assumes
+  the window of its vendor's own models, many times larger, and lets a
+  conversation outgrow what a local server holds. Handing the window
+  over ([§6](#the-context-window)) keeps it within bounds.
+- Sandboxes differ in what they can open for a gateway on loopback:
+
+| Sandbox | Gateway on loopback | Remote gateway |
+| --- | --- | --- |
+| none | nothing to open | nothing to open |
+| nono | that one port | the host |
+| srt on macOS | all of loopback, said | the host |
+| srt on Linux | out of reach, said | the host |
+| a virtual machine (Apple's `container`) | out of reach, said | the host name |
+| Kubernetes | out of reach, said | nothing to open |
+
+### Model gateways that meet the contract
+
+This table grows with each agent client and model gateway tested.
+llama.cpp and oMLX are run by the reference gateway packages; Ollama
+was read from its source at the commit named, in November 2026.
 
 | | llama.cpp `llama-server` | oMLX | Ollama |
 | --- | --- | --- | --- |
@@ -1390,8 +1449,9 @@ the commit named, in November 2026; none was run for this table.
 | Default port | 9931 | 8000 | 11434 |
 | Reports context window at | `/props` | `/v1/models/status` | `/api/ps` |
 
-The last row is why context length is still an open question: each
-server reports it somewhere else.
+The last row is why a gateway package's `status` exists
+([Appendix A](#status)): each server reports the window somewhere
+else.
 
 On the agent client side, Claude Code speaks `anthropic-messages`.
 Codex speaks only `open-responses`. opencode and pi speak
