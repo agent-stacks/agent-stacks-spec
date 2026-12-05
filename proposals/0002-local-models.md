@@ -2,8 +2,9 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.3 and related sections
-  (§5.1, §6.1, §6.2, §6.4, §7, §8, §9, §10). Its sandbox rule builds
-  on [Proposal 0001](0001-host-sandbox.md).
+  (§5.1, §6.1, §6.2, §6.4, §7, §8, §9, §10). Its sandbox rule fits
+  [Proposal 0001](0001-host-sandbox.md) if that is adopted, and stands
+  without it.
 - Scope: A stack can have any number of models. Some models are hosted
   by the stack itself and others are hosted elsewhere and referenced by
   the stack.
@@ -245,7 +246,11 @@ Some agent clients are desktop apps, and a launcher cannot always point
 one at a model gateway. A launcher that cannot SHOULD refuse the model
 flags (`--model-url`, `--model-api`, `--default-model`) for that agent
 client with an error, rather than ignore them and run the app against
-whatever model it uses on its own.
+whatever model it uses on its own. A model named by the environment
+or the stack (a model variable, `AGENT_STACKS_GATEWAY`, a declared
+model) holds for every launch there, so refusing it would leave the
+app unable to open at all; the launcher SHOULD warn instead, and say
+which agent client to use for the local model.
 
 ### 2. Layout
 
@@ -775,7 +780,10 @@ The launcher never starts a model gateway, the stack's own or any
 other. It connects to one that is running, or says that none is. A
 launcher whose stack names a gateway package SHOULD record which one
 (for example in `AGENT_STACKS_GATEWAY`), so that launch and other
-tools can call its `describe` and `status`.
+tools can call its `describe` and `status`. That alone is enough for
+launch to look for the gateway
+([Finding the endpoint](#finding-the-endpoint)): a stack that names a
+gateway does not launch while that gateway is down.
 
 The stack's own gateway SHOULD have the following properties:
 
@@ -822,25 +830,48 @@ agent client and gets out of the way.
 
 #### With a sandbox
 
-When the agent client runs inside a sandbox, as
-[Proposal 0001](0001-host-sandbox.md) proposes:
+When the agent client runs inside a sandbox:
 
 1. The model gateway stays outside the sandbox. It is not the agent
    client or one of its children, and an inference server needs the
    accelerator, the memory, and the model files that a sandbox around
    the agent client has no reason to grant.
-2. The launcher SHOULD add the endpoint's host and port to what the
-   stack implies, the second input of Proposal 0001's effective
-   configuration, and nothing more for the model: not the loopback
-   interface as a whole, and not the gateway's other ports.
-3. For an externally-hosted endpoint, that is its host name and port,
-   which is the kind of rule both sandboxes in Proposal 0001 enforce.
+2. The launcher SHOULD tell the sandbox where the gateway listens, and
+   nothing more for the model: not the loopback interface as a whole,
+   and not the gateway's other ports. It names the host, the port, and
+   whether the host is this machine's loopback
+   ([Finding the endpoint](#finding-the-endpoint)):
+
+   ```json
+   {"modelGateway": {"host": "127.0.0.1", "loopback": true, "port": 9931}}
+   ```
+
+3. A sandbox SHOULD open what it can of that, and say on standard
+   error what it cannot. Sandboxes differ: one can open a single
+   loopback port, another only the whole loopback interface, and one
+   that runs the agent client in a virtual machine cannot reach the
+   host's loopback at all. For an externally-hosted endpoint, it is a
+   host name and port, the kind of rule a proxying sandbox enforces.
+4. The key is the launcher's. A `modelGateway` in the options a stack
+   or a launch gives the sandbox SHOULD be refused, since it would
+   point the sandbox somewhere other than where the agent client is
+   pointed.
+
+If [Proposal 0001](0001-host-sandbox.md) is adopted, `modelGateway` is
+one more key in what the stack implies, the second input of its
+effective configuration. Nothing here depends on it.
 
 #### Finding the endpoint
 
-A model the stack does not serve itself is reached at an endpoint.
-Launch looks for one in this order, and the first source that names an
-endpoint wins; a later source is not merged into it:
+Launch looks for a model gateway only when something names a model: a
+model flag, a model variable, the stack's gateway package
+(`AGENT_STACKS_GATEWAY`), or a `model.json` under
+`share/agent-models/`. Otherwise it makes no request and the agent
+client runs as it does today. `AGENT_STACKS_MODEL_ROLES` alone names
+no model ([Model roles](#model-roles)).
+
+It looks in this order, and the first source that names an endpoint
+wins; a later source is not merged into it:
 
 1. **Flags.** `--model-url <url>` names the endpoint,
    `--model-api <protocol>` the protocol to use, and
@@ -853,16 +884,14 @@ endpoint wins; a later source is not merged into it:
      comma-separated list, like `protocols` in a `model.json`'s
      `endpoint`.
    - `AGENT_STACKS_DEFAULT_MODEL` — the model to start with.
-   - `AGENT_STACKS_MODELS_DIR` — the directories the gateway serves
-     model files from, colon-separated, so launch can list models
-     without asking it. A gateway package's `serve` reads the same
-     variable ([Appendix A](#serve)).
-3. **The stack's models.** The `endpoint` in the `model.json` of each
-   externally-hosted model under `share/agent-models/`.
-4. **The stack's gateway package.** When the stack names a gateway
-   package ([Appendix A](#appendix-a-gateway-contract)), launch runs its
-   `describe` and uses loopback at its `defaultPort`, with the
-   `protocols` it reports.
+3. **The stack's models.** The `endpoint` of the first
+   externally-hosted model under `share/agent-models/`, by directory
+   name. A launch reaches one endpoint, so a model the stack declares
+   at another URL is not offered, with a warning.
+4. **The stack's gateway package**, named by `AGENT_STACKS_GATEWAY`.
+   Launch runs its `describe` and uses loopback at its `defaultPort`
+   ([Appendix A](#describe)). It never runs `bin/<stack>-gateway` to
+   ask: that starts the gateway.
 
 When none of these names an endpoint, launch stops and says how to
 name one: `--model-url`, `AGENT_STACKS_MODEL_URL`, or, for a stack
@@ -874,34 +903,65 @@ gateway, another version, an app the user forgot was running. The
 gateway the stack ships, or the URL the user names, is the source of
 truth.
 
+A gateway is on this machine when its host is loopback: `localhost`
+or a name under it, an address in `127.0.0.0/8`, `::1`, or an
+IPv4-mapped address in `127.0.0.0/8`. An unspecified address, as a
+server bound to every address prints it (`0.0.0.0`, `::`), is not
+loopback, and launch SHOULD NOT hand it on: it SHOULD rewrite it to
+`127.0.0.1` or `::1` before it lists models, tests protocols, points
+the agent client, or tells a sandbox. A sandbox told `0.0.0.0` would
+take it for a remote host and open it on every port.
+
 Every source can name several models, which a single model variable
 could not. Every model the endpoint lists is offered to the agent
-client; `--default-model` and `AGENT_STACKS_DEFAULT_MODEL` only choose
-the one to start with. With several models and none chosen, the agent
-client's own model picker decides.
+client; `--default-model` and `AGENT_STACKS_DEFAULT_MODEL` choose the
+one to start with, and win over the declared `default`. With several
+models and none chosen, launch starts the agent client on the first
+one offered, and the agent client's own picker offers the rest.
 
 `--model-api` is singular on purpose. It means "use this one", where
 the lists in the environment and in `model.json` say what the
 endpoint can do and leave the choice to the matching in
-[§1](#1-model-gateways-and-protocols).
+[§1](#matching-protocols).
 
-When a source names an endpoint but not its protocols, launch asks the
-gateway package's `describe` when it knows the package
-([Appendix A](#appendix-a-gateway-contract)). Otherwise launch does not
-know what the endpoint speaks: no model gateway reports it, and `GET
-/v1/models` lists models, not APIs. When nothing declares the protocols
-(no `--model-api`, no `AGENT_STACKS_MODEL_PROTOCOLS`, no
-`endpoint.protocols`, no `describe`):
+When a source names an endpoint but not its protocols, launch uses the
+gateway package's `describe` when the endpoint came from it. Otherwise
+launch does not know what the endpoint speaks: no model gateway
+reports it, and `GET /v1/models` lists models, not APIs. When nothing
+declares the protocols (no `--model-api`, no
+`AGENT_STACKS_MODEL_PROTOCOLS`, no `endpoint.protocols`, no
+`describe`):
 
 1. For a loopback endpoint, launch MAY send a test request to each
    protocol's path ([§1](#protocol-names)) and use the protocols that
-   answer.
-2. For any other host, launch SHOULD NOT send test requests. It SHOULD stop
-   and ask for the protocol, naming `--model-api` and
+   answer. The reference launcher sends `POST` with the body `{}`,
+   which names no model, so nothing loads or runs; a `404` or `405`
+   means the path is not served, and any other answer that it is.
+2. For any other host, launch SHOULD NOT send test requests. It SHOULD
+   stop and ask for the protocol, naming `--model-api` and
    `AGENT_STACKS_MODEL_PROTOCOLS`. A test request to a remote endpoint
    can be logged as an error or billed.
 
-See open question 5.
+#### The context window
+
+An agent client that does not know a model's context window guesses,
+and a guess that is too large lets a conversation outgrow what the
+server holds before the agent client compacts it. Launch SHOULD hand
+the agent client each model's window, from the first source that
+knows it:
+
+1. `config.contextLength` in the model's `model.json`, so a stack can
+   pin it;
+2. what the gateway reports, through its package's `status`
+   ([Appendix A](#status)) or the fields of its `/v1/models` entry;
+3. with neither, a default, with a warning naming the model. The
+   reference launcher uses 32,768 tokens, what the small open-weight
+   models agents run locally are trained for: too small a guess only
+   compacts early.
+
+A window launch knows SHOULD also be checked against what the agent
+client needs to hold its own instructions and tools; a model below
+that is not offered. A default is not checked, since it is a guess.
 
 #### A gateway the user already runs
 
@@ -966,6 +1026,25 @@ command = "agent-gateway-llama-cpp serve"
 An externally-hosted model is installed the same way, from a package
 holding only its `model.json`. That is how an organization can
 publish the endpoints its stacks use.
+
+#### Agent clients in the reference launcher
+
+Non-normative. How the reference launcher hands each agent client the
+gateway, in the agent client's own terms
+([§1](#matching-protocols)):
+
+| Agent client | Protocol | How it is pointed at the gateway |
+| --- | --- | --- |
+| Claude Code | `anthropic-messages` | `ANTHROPIC_BASE_URL` and a placeholder token, in its environment and its `--settings` file; every role variable set ([Model roles](#model-roles)); the context window, an output limit of a quarter of the smallest role's window, and auto-compaction on |
+| opencode | `openai-chat-completions` or `anthropic-messages` | a provider in its inline configuration, listing every model with its window |
+| Codex | `open-responses` | `-c` overrides naming a provider, and a catalog of the models offered |
+| Codex desktop app | `open-responses` | its own `config.toml` |
+| pi | `openai-chat-completions` | a provider an extension registers |
+| Claude desktop app | — | cannot be pointed; refused or warned ([§1](#matching-protocols)) |
+
+A session manager that starts Claude Code sessions of its own, such as
+agent-deck, is handed the same values in a file it passes to each
+session.
 
 ## Open questions
 
