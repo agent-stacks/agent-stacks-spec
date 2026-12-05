@@ -905,7 +905,9 @@ wins; a later source is not merged into it:
 3. **The stack's models.** The `endpoint` of the first
    externally-hosted model under `share/agent-models/`, by directory
    name. A launch reaches one endpoint, so a model the stack declares
-   at another URL is not offered, with a warning.
+   at another URL is not offered, with a warning. Models served at
+   different URLs reach one agent client through a router in front of
+   them ([§1](#1-model-gateways-and-protocols)).
 4. **The stack's gateway package**, named by `AGENT_STACKS_GATEWAY`.
    Launch runs its `describe` and uses loopback at its `defaultPort`
    ([Appendix A](#describe)). It never runs `bin/<stack>-gateway` to
