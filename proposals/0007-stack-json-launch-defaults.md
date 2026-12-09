@@ -113,12 +113,12 @@ are left out.
 3. With no file, a launch does exactly what it does today.
 4. A scalar comes from the last layer that sets it, and lists append,
    except where a rule below says otherwise.
-5. When the file names an agent, an agent argument (the first word
-   that is not one of launch's own options) before any `--` names
-   another agent and the words after it go to that agent, while a
-   launch with no agent argument, or `launch -- <words>`, starts the
-   file's agent with those words; with no agent in the file, the first
-   such word, after `--` or not, names the agent, as today.
+5. When the file names an agent, an agent argument (the first word that
+   is neither one of launch's own options nor an option's value) before
+   any `--` names another agent and the words after it go to that agent,
+   while a launch with no agent argument, or `launch -- <words>`, starts
+   the file's agent with those words; with no agent in the file, the
+   first such word, after `--` or not, names the agent, as today.
 6. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
    items an earlier one lacks, anything else from the later source,
@@ -193,11 +193,11 @@ are left out.
 - Proposal 0002's "Finding the endpoint" counts the file's model keys,
   once rule 4.9 has applied, as naming a model. As rule 4.7 says, the
   file's `model-url` and `model-api` are read only when no flag or
-  variable sets a URL or a protocol;
-  then a file `model-url` comes between **Environment** and **The
-  stack's models**, and a file `model-api` applies to whatever URL is
-  found. A URL with no protocol takes the protocols of the models the
-  stack declares at that URL, as the reference launcher already does.
+  variable sets a URL or a protocol; then a file `model-url` comes
+  between **Environment** and **The stack's models**, and a file
+  `model-api` applies to whatever URL is found. A URL with no protocol
+  takes the protocols of the models the stack declares at that URL, as
+  the reference launcher already does.
 - Proposal 0001's considered alternative "A field in a stack manifest"
   notes that this file's `sandbox` key is a launch default, not that
   manifest.
