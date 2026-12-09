@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://agent-stacks.org/schemas/stack-file/1.0.0/stack-file.schema.json",
   "title": "stack.json",
-  "description": "Default arguments for launching the agent stack of a Flox environment, kept beside its .flox folder. Each key under launch is named after the launch flag that takes the same value, or for agent after launch's argument. Objects are open, so a file written for a newer minor version still validates; its unknown keys are warned about, not refused.",
+  "description": "Default arguments for launching an agent stack, kept in the project folder of the environment the file belongs to. Each key under launch is named after the launch flag that takes the same value, or for agent after the launch's agent argument. Objects are open, so a file written for a newer minor version still validates; a reader warns about its unknown keys rather than refusing them.",
   "type": "object",
   "required": ["$schema"],
   "properties": {
@@ -11,15 +11,15 @@
       "type": "string"
     },
     "launch": {
-      "description": "Default arguments for launch.",
+      "description": "Default arguments for a launch.",
       "type": "object",
       "properties": {
         "agent": {
-          "description": "The agent to launch, such as claude: the name launch takes after its flags.",
+          "description": "The agent to launch, such as claude: the agent argument a launch takes after its flags.",
           "$ref": "#/$defs/text"
         },
         "sandbox": {
-          "description": "As --sandbox: the sandbox to run the agent in, agent-sandbox-<name>.",
+          "description": "As --sandbox: the name of the sandbox to run the agent in, such as nono for agent-sandbox-nono.",
           "$ref": "#/$defs/text"
         },
         "sandbox-options": {
@@ -39,7 +39,7 @@
           "$ref": "#/$defs/text"
         },
         "dir": {
-          "description": "Share folders, each what --dir takes, read for their plugins only: <folder>/agent-plugins/<name>. An entry adds no models. A launcher that joins plugin sources by name (Proposal 0006) reads them after the active environments' own share folders, the later folder winning when two plugins share a name, and --dir or AGENT_STACKS_PLUGIN_DIR replaces them all. A launcher without that reads none of them. A relative path is joined to the folder of the path this file was named by, without following links; ~ and $VARS are not expanded.",
+          "description": "Share folders, each what --dir takes, read for their plugins only: <folder>/agent-plugins/<name>. An entry adds no models. A reader that joins plugin sources by name (Proposal 0006) reads them after every active environment's own share folder, the later folder winning when two plugins share a name, and --dir or its variable replaces them all. A reader without that reads none of them. A relative path is joined to the folder of the path this file was named by, without following links; ~ and $VARS are not expanded.",
           "$ref": "#/$defs/paths"
         }
       }
