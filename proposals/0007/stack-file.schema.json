@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-stacks.org/schemas/stack-file/1.0.0/stack-file.schema.json",
+  "title": "stack.json",
+  "description": "Default arguments for launching the agent stack of a Flox environment, kept beside its .flox folder. Each key under launch is named after the launch flag that takes the same value, or for agent after launch's argument. Objects are open, so a file written for a newer minor version still validates; its unknown keys are warned about, not refused.",
+  "type": "object",
+  "required": ["$schema"],
+  "properties": {
+    "$schema": {
+      "description": "The stack-file schema this file is written for. A reader takes any version with its own major version.",
+      "type": "string"
+    },
+    "launch": {
+      "description": "Default arguments for launch.",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "description": "The agent to launch, such as claude: the name launch takes after its flags.",
+          "$ref": "#/$defs/text"
+        },
+        "sandbox": {
+          "description": "As --sandbox: the sandbox to run the agent in, agent-sandbox-<name>.",
+          "$ref": "#/$defs/text"
+        },
+        "sandbox-options": {
+          "description": "As --sandbox-options: options for the sandbox this file names, an object in the sandbox's own keys.",
+          "type": "object"
+        },
+        "model-url": {
+          "description": "As --model-url: the model gateway's URL, with its version prefix.",
+          "$ref": "#/$defs/text"
+        },
+        "model-api": {
+          "description": "As --model-api: the one protocol to talk to the model gateway in.",
+          "$ref": "#/$defs/text"
+        },
+        "default-model": {
+          "description": "As --default-model: the model the agent starts with.",
+          "$ref": "#/$defs/text"
+        },
+        "dir": {
+          "description": "Share folders, each what --dir takes, read for their plugins only: <folder>/agent-plugins/<name>. An entry adds no models. A launcher that joins plugin sources by name (Proposal 0006) reads them after the active environments' own share folders, the later folder winning when two plugins share a name, and --dir or AGENT_STACKS_PLUGIN_DIR replaces them all. A launcher without that reads none of them. A relative path is joined to the folder of the path this file was named by, without following links; ~ and $VARS are not expanded.",
+          "$ref": "#/$defs/paths"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  }
+}
