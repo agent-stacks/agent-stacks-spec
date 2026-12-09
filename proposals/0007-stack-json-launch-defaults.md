@@ -28,9 +28,12 @@ agent have no variable at all.
 
 ## Out of scope
 
-Layering several stacks, locked values and organization policy, a
-stack record (Proposal 0004), signing, an author field, a parent stack,
-a bill of materials, and generating the file.
+Layering several stacks, where a merge across files must keep the
+move-together rules (4.7 and 4.8) rather than fold key by key; locked
+values and organization policy; a stack record (Proposal 0004);
+signing, an author field, a parent stack and a bill of materials;
+generating the file; a start-fresh option that leaves out plugins
+synced from the cloud; and migrating a file across major versions.
 
 ## Terms
 
@@ -88,9 +91,10 @@ to each.
    overrides that: an absolute path names another file, `none` means
    no file, and an empty value means unset.
 3. A stack's own launcher (`bin/<stack-name>`) SHOULD set
-   `AGENT_STACKS_STACK_FILE=none`, so a built stack, and every launch
-   that inherits its environment, reads no file, even from a project
-   activated inside it.
+   `AGENT_STACKS_STACK_FILE=none` when that variable is unset, so a
+   built stack, and every launch that inherits its environment, reads
+   no file unless the caller names one, even from a project activated
+   inside it.
 4. The file is trusted like the innermost active environment's own
    manifest, whose hooks already run; a file the variable names gets
    the trust of whatever set the variable.
@@ -219,13 +223,13 @@ for local plugins can follow
 
 - §7 step 1, **Read the layout**, gains a first paragraph: "When an
   agent stack client assembles a stack for one launch (§6.5), it first
-  reads the `stack.json` of the consumer's innermost active
-  environment, the one entered last, or the file the consumer names
-  instead, if any; a launch through a stack's own launcher (§5.1), and
-  any launch that inherits its environment, SHOULD read none. A broken
-  `stack.json` stops the launch, unlike an invalid component. Its
-  values sit under the launch's flags and the variables that stand for
-  them."
+  reads the `stack.json` of the consumer's innermost active environment,
+  the one entered last, or the file the consumer names instead, if any;
+  a launch through a stack's own launcher (§5.1), and any launch that
+  inherits its environment, SHOULD read none unless the caller names
+  one. A broken `stack.json` stops the launch, unlike an invalid
+  component. Its values sit under the launch's flags and the variables
+  that stand for them."
 - Proposal 0006's order sentence gains "then each `dir` entry in
   `stack.json`," after "the one activated first first,", and then: "A
   share folder the consumer names in place of the environments' own
@@ -260,7 +264,7 @@ for local plugins can follow
   gain: "The name `stack.json` is used for an author's launch
   defaults." If 0004 rewrites §11.1 first, the note goes with its text.
 - Appendix A stays: its list is for built stacks, which read no file
-  (rule 2.3).
+  unless the caller names one (rule 2.3).
 
 ### 8. Bindings
 
@@ -307,7 +311,8 @@ once it reads the file.
    the values it took from the file, and the file's path, in `doctor`
    (rule 2.5).
 2. The reference packages' stack launchers set
-   `AGENT_STACKS_STACK_FILE=none` (rule 2.3), no later than step 1.
+   `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3), no later
+   than step 1.
 3. The schema is published, and the proposal goes into the
    specification.
 
@@ -324,3 +329,8 @@ once it reads the file.
 5. How do the file's `sandbox` and options meet 0001's carried sandbox,
    disable switch and sandbox names, when a later layer can replace an
    option's value but not delete the key (rule 4.10)?
+6. Should `--dir` add its folder after the file's `dir` entries, as
+   lists append elsewhere, or replace them, as here (rule 5.5), to keep
+   `--dir` as it is today?
+7. Should a built stack's own launcher find and apply the project's
+   file, or read none unless the caller names one, as here (rule 2.3)?
