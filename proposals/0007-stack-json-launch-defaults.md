@@ -150,8 +150,8 @@ are left out.
    environment's share folder, then each `dir` entry, then each local
    source (Proposal 0005), and on a shared name the later one wins.
 2. Without Proposal 0006, a reader checks `dir` as rule 6.1 says,
-   warns once per launch that it does not use it when the file sets
-   it, and reads plugins as today, from the innermost active
+   warns once per launch, when the file sets `dir`, that it does not
+   use it, and reads plugins as today, from the innermost active
    environment's share folder.
 3. Each entry is a share folder, as `--dir` takes, and supplies only
    its `agent-plugins/<name>`.
