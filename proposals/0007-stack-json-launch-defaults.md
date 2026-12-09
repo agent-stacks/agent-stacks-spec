@@ -24,8 +24,8 @@ a built stack.
 Today a stack's launch settings live on a long command line, such as
 `launch --sandbox nono --sandbox-options '{…}' --default-model <id>
 claude`, or in scattered environment variables. The sandbox and the
-agent have no variable at all, and nothing checks the sandbox, its
-options or the default model before a launch.
+agent have no variable at all, and nothing checks the sandbox a launch
+will use, or its options, before the launch.
 
 ## Out of scope
 
@@ -193,8 +193,8 @@ for local plugins can follow
 4. Models come from one share folder: `--dir`, else its variable, else
    the innermost active environment's.
 5. `--dir`, else its variable, replaces the environment share folders
-   that rules 5.1 and 5.2 read and, with Proposal 0006, the `dir`
-   entries.
+   plugins come from (the innermost one's, or with Proposal 0006 every
+   active environment's) and, with Proposal 0006, the `dir` entries.
 6. A relative path is joined to the directory of the file's path, and
    each path is cleaned as text, removing `.` and `..` without
    resolving links.
@@ -202,14 +202,15 @@ for local plugins can follow
 
 ### 6. Errors
 
-1. A broken file stops the launch: a path that exists but is not a
-   readable regular file, bad JSON, a schema violation, a `$schema` that
-   is not a stack-file schema URL, an unsupported or missing version, a
-   known key given twice, a key that differs from a known key only in
-   ASCII case, a `modelGateway` key in `sandbox-options`, a file too
-   large for the reader (which SHOULD accept 1 MiB), a project folder
-   that cannot be inspected, or an `AGENT_STACKS_STACK_FILE` that is
-   relative or names a missing file.
+1. A broken file stops the launch: a path whose folder entry exists (a
+   dangling link included) but is not a readable regular file, bad JSON,
+   a schema violation, a `$schema` that is not a stack-file schema URL,
+   an unsupported or missing version, a known key given twice, a key
+   that differs from a known key only in ASCII case, a top-level
+   `modelGateway` key in the file's `sandbox-options` when those options
+   reach the sandbox, a file too large for the reader (which SHOULD
+   accept 1 MiB), a project folder that cannot be inspected, or an
+   `AGENT_STACKS_STACK_FILE` that is relative or names a missing file.
 2. A reader MAY refuse, or set aside with a warning, a value it cannot
    use, such as an unknown agent name or a sandbox for an agent client
    that cannot run in one; either way it names the value.
@@ -283,11 +284,13 @@ once it reads the file.
 - Unknown keys warn so a newer minor version still reads, and a broken
   file stops the launch because skipping it could pick the wrong
   sandbox.
-- The file is read at each launch, so a checked-out branch can change
-  the sandbox and the model endpoint the agent talks to; the reference
-  launcher hands its agents placeholder credentials for that endpoint,
-  not the consumer's own, and rule 2.5 lets the consumer see the
-  values.
+- The file is read at each launch and trusted as rule 2.4 says, so a
+  checked-out branch can change the sandbox and the model endpoint the
+  agent talks to; at that endpoint the reference launcher gives claude,
+  opencode and pi placeholder credentials, not the consumer's own, and
+  codex none, claude also sends any `ANTHROPIC_CUSTOM_HEADERS` the
+  consumer set, as it does to any endpoint, and rule 2.5 lets the
+  consumer see the values.
 - The invocation sits above the file so the consumer can change the
   author's default, and the file sits above the stack's own model
   sources because it is the author's explicit choice.
