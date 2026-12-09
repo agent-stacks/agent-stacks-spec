@@ -46,9 +46,7 @@ a bill of materials, and generating the file.
 
 Every rule in sections 1 to 6 is a recommendation in §2's sense, and
 a reader SHOULD follow all of them, so one file means the same thing
-to each. The reference launcher follows them once it reads the file,
-except `dir`, which waits for Proposal 0006 as a `plugin` key waits
-for Proposal 0005.
+to each. The reference launcher follows them once it reads the file.
 
 ### 1. The file
 
@@ -58,8 +56,7 @@ for Proposal 0005.
   "launch": {
     "agent": "claude",
     "sandbox": "nono",
-    "sandbox-options": { "allowedDomains": ["github.com"] },
-    "dir": ["./share"]
+    "sandbox-options": { "allowedDomains": ["github.com"] }
   }
 }
 ```
@@ -96,7 +93,7 @@ for Proposal 0005.
 | `model-url` | a URL | `--model-url` | `AGENT_STACKS_MODEL_URL` |
 | `model-api` | one protocol name | `--model-api` | `AGENT_STACKS_MODEL_PROTOCOLS` (a comma-separated list) |
 | `default-model` | a model id | `--default-model` | `AGENT_STACKS_DEFAULT_MODEL` |
-| `dir` | a list of paths (with Proposal 0006) | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
+| `dir` | a list of paths, used with Proposal 0006 | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
 Flags, variables and agent names are the reference launcher's; keys
 inside `sandbox-options` are the sandbox's own, and the model keys
@@ -113,17 +110,18 @@ are left out.
 3. With no file, a launch does exactly what it does today.
 4. A scalar comes from the last layer that sets it, and lists append,
    except where a rule below says otherwise.
-5. When the file names an agent, an agent argument (the first word that
-   is neither one of launch's own options nor an option's value) before
-   any `--` names another agent and the words after it go to that agent,
-   while a launch with no agent argument, or `launch -- <words>`, starts
-   the file's agent with those words; with no agent in the file, the
-   first such word, after `--` or not, names the agent, as today.
+5. When the file names an agent, the first positional word before any
+   `--` names another agent, which gets the words after it less one
+   leading `--`, while a launch with no such word, or
+   `launch -- <words>`, starts the file's agent with those words; with
+   no agent in the file, the first positional word, after `--` or not,
+   names the agent, as today.
 6. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
    items an earlier one lacks, anything else from the later source,
    and a key repeated within one object keeping its last value; a
-   single source reaches the sandbox unmerged.
+   flag's or variable's options alone, with no model gateway, reach
+   the sandbox as written.
 7. `model-url` and `model-api` each come from the flag, else the
    variable; when no flag or variable sets either key, both come from
    the file; and anything still unset is found as Proposal 0002 finds
@@ -151,15 +149,15 @@ are left out.
 1. With Proposal 0006, plugins are read from every active
    environment's share folder, then each `dir` entry, then each local
    source (Proposal 0005), and on a shared name the later one wins.
-2. Without Proposal 0006, a reader ignores `dir` and reads plugins as
-   it does today, from the innermost active environment's share
-   folder.
+2. Without Proposal 0006, a reader checks `dir` as rule 6.1 says,
+   warns once per launch that it does not use it, and reads plugins as
+   today, from the innermost active environment's share folder.
 3. Each entry is a share folder, as `--dir` takes, and supplies only
    its `agent-plugins/<name>`.
 4. Models come from one share folder: `--dir`, else its variable, else
    the innermost active environment's.
-5. `--dir` or its variable replaces the active environments' share
-   folders and the `dir` entries.
+5. `--dir` or its variable replaces the environment share folders that
+   rules 1 and 2 read and, with Proposal 0006, the `dir` entries.
 6. A relative path is joined to the directory of the file's path, and
    each path is cleaned as text, removing `.` and `..` without
    resolving links.
@@ -182,7 +180,8 @@ are left out.
 
 - §7 step 1, **Read the layout**, gains a first paragraph: "First read
   the `stack.json` of the consumer's innermost active environment, or
-  the file the consumer names instead, if any; a stack's own launcher
+  the file the consumer names instead, if any; a launch through a
+  stack's own launcher (§5.1), and any launch started inside it,
   SHOULD read none. A broken `stack.json` stops the launch, unlike an
   invalid component. Its values sit under the launch's flags and the
   variables that stand for them."
@@ -234,15 +233,17 @@ once it reads the file.
   environment is activated inside it or `AGENT_STACKS_STACK_FILE` is
   set and not empty.
 - `agent-stacks check-stack <path>` checks a file with the reader
-  launch uses;
-  `doctor` will show where each value came from.
+  launch uses; `doctor` will show where each value came from.
 - `mkAgentStack` launchers set `AGENT_STACKS_STACK_FILE=none` once the
   reference packages ship that change.
 - A launch started by a launched agent, such as each agent-deck
-  session, reads the file again unless it runs inside a built stack.
-  It inherits none of the outer launch's flags, `--dir` included, so
-  it can start the file's sandbox inside the outer one, and it drops
-  the file's `default-model` when its agent is not the file's.
+  session, reads the file again unless it runs inside a built stack;
+  a built agent-deck stack's sessions still read it when they share
+  an agent-deck server that a plain launch started.
+- Such a launch gets the outer launch's `--config-dir` but none of its
+  other flags, so it can start the file's sandbox inside the outer
+  one, take the file's `model-url` over the outer `--model-url`, and
+  drop the file's `default-model` when its agent is not the file's.
 - `flox push` does not carry `stack.json`; share it through Git.
 
 ## Rationale
@@ -258,7 +259,8 @@ once it reads the file.
   sources because it is the author's explicit choice.
 - `sandbox-options` are dropped with another sandbox because options
   always belong to one sandbox.
-- `dir` adds and `--dir` replaces, which keeps `--dir` as it is.
+- With Proposal 0006, `dir` adds and `--dir` replaces, which keeps
+  `--dir` as it is.
 
 ## Open questions
 
