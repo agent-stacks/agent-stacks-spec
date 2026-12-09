@@ -3,8 +3,8 @@
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.1(4),
   §6.1, §6.5 and §9.2. Defers one question to §11.2 (see Out of scope).
-- Amends: [Proposal 0005](0005-local-plugins.md) §1, §3 and §4, and its
-  definition of a local source. See "Relation to Proposal 0005".
+- Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
+  more than one source. See "Relation to Proposal 0005".
 - Scope: How a launcher combines plugins when they come from more than
   one source. Plugins only.
 
@@ -151,14 +151,14 @@ local sources only.
 
 ## Relation to Proposal 0005
 
-Both proposals amend the same §7 step 1 sentence. This one replaces:
+Both proposals amend the same §7 step 1 sentence. This one covers what
+0005 used to say about more than one source:
 
-- **0005 §1** (the order of local sources). Rule 1 here gives the whole
-  order.
-- **0005 §3** (a local plugin replaces a stack plugin of the same name).
-  Rule 2 here covers it as one case of the general rule.
-- **0005 §4** (reporting local sources). Rule 5 here covers it.
-- **0005's definition of a local source.** It is defined here.
+- **The order of local sources.** Rule 1 here gives the whole order.
+- **A local plugin replacing a stack plugin of the same name.** Rule 2
+  here covers it as one case of the general rule.
+- **Reporting local sources.** Rule 5 here covers it.
+- **The definition of a local source.** It is defined here.
 
 0005 keeps what is only about local sources. A local source is one
 plugin folder, and `plugin.json` is optional. The row for a lone
