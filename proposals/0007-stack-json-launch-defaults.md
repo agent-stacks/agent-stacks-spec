@@ -24,8 +24,7 @@ a built stack.
 Today a stack's launch settings live on a long command line, such as
 `launch --sandbox nono --sandbox-options '{…}' --default-model <id>
 claude`, or in scattered environment variables. The sandbox and the
-agent have no variable at all, and nothing checks the sandbox a launch
-will use, or its options, before the launch.
+agent have no variable at all.
 
 ## Out of scope
 
@@ -284,13 +283,15 @@ once it reads the file.
 - Unknown keys warn so a newer minor version still reads, and a broken
   file stops the launch because skipping it could pick the wrong
   sandbox.
-- The file is read at each launch and trusted as rule 2.4 says, so a
-  checked-out branch can change the sandbox and the model endpoint the
-  agent talks to; at that endpoint the reference launcher gives claude,
-  opencode and pi placeholder credentials, not the consumer's own, and
-  codex none, claude also sends any `ANTHROPIC_CUSTOM_HEADERS` the
-  consumer set, as it does to any endpoint, and rule 2.5 lets the
-  consumer see the values.
+- The file is read at each launch, so a checked-out branch can change
+  the sandbox and the model endpoint the agent talks to. The reference
+  launcher gives the agent none of the consumer's own credentials, at
+  most a placeholder, but agents differ, and one may still add
+  credentials from the consumer's own settings (Claude's `apiKeyHelper`,
+  for one) and any custom headers, and send them to whatever endpoint it
+  is given, the file's included. That is why rule 2.4 trusts the file
+  like the environment's manifest, and rule 2.5 lets the consumer see
+  the values.
 - The invocation sits above the file so the consumer can change the
   author's default, and the file sits above the stack's own model
   sources because it is the author's explicit choice.
