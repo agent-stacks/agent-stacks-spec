@@ -120,9 +120,10 @@ after `--`, variable-only inputs such as `AGENT_STACKS_GATEWAY`, and a
    a key repeated within one object keeping its last value.
 7. `model-url` and `model-api` each come from the flag, else the
    variable; when neither sets either, both come from the file; and
-   anything still unset is found as Proposal 0002 finds it without a
-   file, a URL from the stack's declared endpoint, then its gateway
-   package.
+   anything still unset is found as Proposal 0002 finds it: with no
+   URL, from the stack's declared endpoint, then its gateway package,
+   and for a URL with no protocol, as 0002 says for an endpoint named
+   without its protocols.
 8. `default-model` comes from the flag, else the variable, else the
    file, else as Proposal 0002 finds it without a file.
 9. The file's `default-model` is dropped when the file names an agent
