@@ -96,13 +96,13 @@ for Proposal 0005.
 | `model-url` | a URL | `--model-url` | `AGENT_STACKS_MODEL_URL` |
 | `model-api` | one protocol name | `--model-api` | `AGENT_STACKS_MODEL_PROTOCOLS` (a comma-separated list) |
 | `default-model` | a model id | `--default-model` | `AGENT_STACKS_DEFAULT_MODEL` |
-| `dir` | a list of paths | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
+| `dir` | a list of paths (with Proposal 0006) | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
 Flags, variables and agent names are the reference launcher's; keys
 inside `sandbox-options` are the sandbox's own, and the model keys
-follow Proposal 0002. A `plugin` key for local plugins can follow
-Proposal 0005. `--config-dir`, arguments after `--`, variable-only
-inputs such as `AGENT_STACKS_GATEWAY`, and a `name` key are left out.
+follow Proposal 0002. `--config-dir`, arguments after `--`,
+variable-only inputs such as `AGENT_STACKS_GATEWAY`, and a `name` key
+are left out.
 
 ### 4. Combining with the invocation
 
@@ -113,20 +113,22 @@ inputs such as `AGENT_STACKS_GATEWAY`, and a `name` key are left out.
 3. With no file, a launch does exactly what it does today.
 4. A scalar comes from the last layer that sets it, and lists append,
    except where a rule below says otherwise.
-5. When the file names an agent, only a word before `--` names
-   another, a bare launch starts the file's, and every word after `--`
-   goes to it; with no agent in the file, the first word, after `--` or
-   not, names the agent, as today.
+5. When the file names an agent, a first word before any `--` names
+   another agent and the words after it go to that agent, while a bare
+   launch, or `launch -- <words>`, starts the file's agent with those
+   words; with no agent in the file, the first word, after `--` or not,
+   names the agent, as today.
 6. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
-   items an earlier one lacks, and anything else from the later layer;
-   a single layer reaches the sandbox as written.
+   items an earlier one lacks, and anything else from the later
+   source; a single source reaches the sandbox unmerged.
 7. `model-url` and `model-api` each come from the flag, else the
-   variable; when neither sets either, both come from the file; and
-   anything still unset is found as Proposal 0002 finds it: with no
-   URL, from the stack's declared endpoint, then its gateway package,
-   and for a URL with no protocol, from a model the stack declares at
-   that URL, else as 0002 says for an endpoint named without one.
+   variable; when no flag or variable sets either key, both come from
+   the file; and anything still unset is found as Proposal 0002 finds
+   it: with no URL, from the stack's declared endpoint, then its
+   gateway package, and for a URL with no protocol, from the models
+   the stack declares at that URL, else as 0002 says for an endpoint
+   named without one.
 8. `default-model` comes from the flag, else the variable, else the
    file, else as Proposal 0002 finds it without a file.
 9. The file's `default-model` is dropped when the file names an agent
@@ -138,7 +140,7 @@ inputs such as `AGENT_STACKS_GATEWAY`, and a `name` key are left out.
     options go to it.
 12. With no sandbox from any layer, `--sandbox-options` is an error and
     the variable's options are ignored.
-13. Apart from rules 7, 9 and 10, rule 6.2, and `--dir` or its
+13. Apart from rules 4.7, 4.9, 4.10 and 6.2, and `--dir` or its
     variable replacing `dir`, a later layer cannot clear a value the
     file sets.
 
@@ -176,9 +178,11 @@ inputs such as `AGENT_STACKS_GATEWAY`, and a `name` key are left out.
 
 ### 7. Changes to the spec and other proposals
 
-- §7 step 1, **Read the layout**, gains a first paragraph: "First read
-  the `stack.json` of the consumer's innermost active environment, or
-  the file the consumer names instead, if any. A broken `stack.json`
+- §7 step 1, **Read the layout**, gains a first paragraph: "When a
+  launch assembles a stack from the consumer's environment, first read
+  the `stack.json` of the innermost active environment, or the file
+  the consumer names instead, if any; a stack's own launcher reads
+  none. A broken `stack.json`
   stops the launch, unlike an invalid component. Its values sit under
   the launch's flags and the variables that stand for them."
 - Proposal 0006's order sentence gains "then each `dir` entry in
@@ -186,10 +190,12 @@ inputs such as `AGENT_STACKS_GATEWAY`, and a `name` key are left out.
   share folder the consumer names for this launch replaces the active
   environments' share folders and the `dir` entries."
 - Proposal 0002's "Finding the endpoint" counts the file's model keys,
-  once rule 4.9 has applied, as naming a model. As rule 4.7 says, only
-  when no flag or variable sets a URL or a protocol is a file
-  `model-url` read between **Environment** and **The stack's models**,
-  and a file `model-api` applies to whatever URL is found.
+  once rule 4.9 has applied, as naming a model. As rule 4.7 says, the
+  file is read only when no flag or variable sets a URL or a protocol;
+  then a file `model-url` comes between **Environment** and **The
+  stack's models**, and a file `model-api` applies to whatever URL is
+  found. A URL with no protocol takes the protocols of the models the
+  stack declares at that URL, as the reference launcher already does.
 - Proposal 0001's considered alternative "A field in a stack manifest"
   notes that this file's `sandbox` key is a launch default, not that
   manifest.
@@ -225,14 +231,16 @@ once it reads the file.
   `stack.json` apply to every launch in that shell, unless another
   environment is activated inside it or `AGENT_STACKS_STACK_FILE` is
   set and not empty.
-- `agent-stacks check-stack <path>` checks a file with launch's reader;
+- `agent-stacks check-stack <path>` checks a file with the reader
+  launch uses;
   `doctor` will show where each value came from.
 - `mkAgentStack` launchers set `AGENT_STACKS_STACK_FILE=none` once the
   reference packages ship that change.
 - A launch started by a launched agent, such as each agent-deck
   session, reads the file again unless it runs inside a built stack.
-  It does not inherit the outer launch's flags, so it can start the
-  file's sandbox inside the outer one.
+  It inherits none of the outer launch's flags, `--dir` included, so
+  it can start the file's sandbox inside the outer one, and it drops
+  the file's `default-model` when its agent is not the file's.
 - `flox push` does not carry `stack.json`; share it through Git.
 
 ## Rationale
