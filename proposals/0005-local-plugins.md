@@ -2,21 +2,24 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3.
+- Depends on: [Proposal 0006](0006-plugin-sources-merge-by-name.md),
+  which defines a local source, the order sources are read in, what
+  happens when two share a name, and how a replaced plugin is reported.
 - Scope: A launcher may add plugins from outside the stack, for one
   launch, so someone can write and try a plugin without building and
   installing it first.
 
 ## Summary
 
-Today a plugin reaches an agent only through the stack: it is built,
+Today a plugin reaches an agent only through the stack. It is built,
 installed under `share/agent-plugins/`, and read by the launcher
 (§7). That is right for what a stack ships, and slow for what someone
 is still writing.
 
-This proposal lets the consumer name **local sources** at launch. The
-launcher reads them after the stack's own layout and stages them the
-same way. It never writes to them, and they never become part of the
-stack.
+This proposal lets the consumer name a plugin folder at launch, a
+**local source** (Proposal 0006). The launcher reads it as one plugin
+and stages it the same way as the stack's. Proposal 0006 decides where
+it goes in the order and what it replaces.
 
 ## Motivation
 
@@ -50,54 +53,38 @@ changing.
   are.
 - Whether a launcher audits a local plugin. That is a launcher's
   policy, not part of the layout.
-
-## Terms
-
-- **Local source**: a path the consumer names when launching, outside
-  the stack's `share/agent-plugins/`.
+- The order of sources, a name shared between sources, and reporting
+  replaced plugins. Proposal 0006 covers all three.
 
 ## Proposal
 
-### 1. The launcher reads local sources after the layout
+### 1. A local source is one plugin folder
 
-§7 step 1, "Read the layout", gains a second sentence:
+§7 step 1 gains:
 
-> Then read each local source the consumer names, in order. A local
-> source is never written to and never becomes part of the stack.
+> A local source is one plugin folder, laid out as Agent Plugins
+> defines. Its `plugin.json` is optional. Without one, the plugin's
+> name is the folder's name (Proposal 0006).
 
 How a consumer names a local source is up to the launcher. A launcher
 SHOULD take more than one, and SHOULD NOT replace the stack's own
 layout when one is named.
 
-### 2. What a local source may hold
+### 2. A folder that is not a plugin
 
-A launcher recognises a local source by what it holds:
+§7 step 1 gains:
 
-| The path holds | It is read as |
-| ---------------------------------------------- | ------------------------------------------------------ |
-| `plugin.json` | one plugin, as Agent Plugins defines it |
-| `SKILL.md` | one plugin with one skill, both named after the folder |
-| `skills/<skill>/SKILL.md` and no `plugin.json` | one plugin with those skills, named after the folder |
+> A launcher SHOULD NOT load a local source that has nothing to load,
+> or whose folder name is not a valid plugin name, and SHOULD say why.
+> A `SKILL.md` at the folder's root is not a skill. A launcher SHOULD
+> say to move it to `skills/<skill>/SKILL.md`.
 
-A path that holds none of these is reported and skipped, the way §7
-treats an invalid component: it disables that source, not the launch.
+This keeps §7's boundary. A bad source disables that source, not the
+launch.
 
-### 3. A name shared with a stack plugin
+### 3. §5.3, what a stack is not
 
-When a local plugin has the same name as a plugin in the stack, the
-local plugin replaces it for that launch, and the launcher SHOULD say
-so, naming both. Overriding an installed plugin is the main reason to
-name a local source.
-
-### 4. Reporting
-
-A launcher SHOULD show local sources wherever it reports what a launch
-would do, marked as local, so a local override is never mistaken for
-the plugin the stack ships.
-
-### 5. §5.3, what a stack is not
-
-§5.3 gains one line: a local source named at launch is not part of the
+§5.3 gains one line. A local source named at launch is not part of the
 stack, and nothing about the stack records it.
 
 ## Open questions
