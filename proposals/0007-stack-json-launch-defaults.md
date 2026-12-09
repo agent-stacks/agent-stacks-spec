@@ -94,9 +94,9 @@ to each. The reference launcher follows them once it reads the file.
 | `default-model` | a model id | `--default-model` | `AGENT_STACKS_DEFAULT_MODEL` |
 | `dir` | a list of paths | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
-Flags, variables and agent names are the reference launcher's, and
-keys inside `sandbox-options` are the sandbox's own, and the model
-keys follow Proposal 0002. A `plugin` key for local plugins can follow
+Flags, variables and agent names are the reference launcher's; keys
+inside `sandbox-options` are the sandbox's own, and the model keys
+follow Proposal 0002. A `plugin` key for local plugins can follow
 Proposal 0005. `--config-dir`, arguments
 after `--`, variable-only inputs such as `AGENT_STACKS_GATEWAY`, and a
 `name` key are left out.
@@ -120,8 +120,9 @@ after `--`, variable-only inputs such as `AGENT_STACKS_GATEWAY`, and a
    a key repeated within one object keeping its last value.
 7. `model-url` and `model-api` each come from the flag, else the
    variable; when neither sets either, both come from the file; and
-   anything still unset is found as Proposal 0002 finds it, from the
-   stack's declared endpoint, then its gateway package.
+   anything still unset is found as Proposal 0002 finds it without a
+   file, a URL from the stack's declared endpoint, then its gateway
+   package.
 8. `default-model` comes from the flag, else the variable, else the
    file, else as Proposal 0002 finds it without a file.
 9. The file's `default-model` is dropped when the file names an agent
@@ -174,9 +175,10 @@ after `--`, variable-only inputs such as `AGENT_STACKS_GATEWAY`, and a
   the one `AGENT_STACKS_STACK_FILE` names, if any. A broken
   `stack.json` stops the launch, unlike an invalid component. Its
   values sit under the launch's flags and the variables that stand for
-  them, and its `dir` entries are read after the stack's own plugins.
-  A share folder the consumer names for this launch replaces both."
-- Proposal 0006's order sentence replaces the clause "its `dir`
+  them. Its `dir` entries are read after the stack's own plugins. A
+  share folder the consumer names for this launch replaces the active
+  environments' share folders and the `dir` entries."
+- Proposal 0006's order sentence replaces the sentence "Its `dir`
   entries are read after the stack's own plugins" and becomes the one
   order: "the stack of each active environment, the one activated
   first first, then each `dir` entry in `stack.json`, then each local
