@@ -113,15 +113,17 @@ are left out.
 3. With no file, a launch does exactly what it does today.
 4. A scalar comes from the last layer that sets it, and lists append,
    except where a rule below says otherwise.
-5. When the file names an agent, a first word before any `--` names
-   another agent and the words after it go to that agent, while a bare
-   launch, or `launch -- <words>`, starts the file's agent with those
-   words; with no agent in the file, the first word, after `--` or not,
-   names the agent, as today.
+5. When the file names an agent, an agent argument (the first word
+   that is not one of launch's own options) before any `--` names
+   another agent and the words after it go to that agent, while a
+   launch with no agent argument, or `launch -- <words>`, starts the
+   file's agent with those words; with no agent in the file, the first
+   such word, after `--` or not, names the agent, as today.
 6. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
-   items an earlier one lacks, and anything else from the later
-   source; a single source reaches the sandbox unmerged.
+   items an earlier one lacks, anything else from the later source,
+   and a key repeated within one object keeping its last value; a
+   single source reaches the sandbox unmerged.
 7. `model-url` and `model-api` each come from the flag, else the
    variable; when no flag or variable sets either key, both come from
    the file; and anything still unset is found as Proposal 0002 finds
@@ -178,20 +180,20 @@ are left out.
 
 ### 7. Changes to the spec and other proposals
 
-- §7 step 1, **Read the layout**, gains a first paragraph: "When a
-  launch assembles a stack from the consumer's environment, first read
-  the `stack.json` of the innermost active environment, or the file
-  the consumer names instead, if any; a stack's own launcher reads
-  none. A broken `stack.json`
-  stops the launch, unlike an invalid component. Its values sit under
-  the launch's flags and the variables that stand for them."
+- §7 step 1, **Read the layout**, gains a first paragraph: "First read
+  the `stack.json` of the consumer's innermost active environment, or
+  the file the consumer names instead, if any; a stack's own launcher
+  SHOULD read none. A broken `stack.json` stops the launch, unlike an
+  invalid component. Its values sit under the launch's flags and the
+  variables that stand for them."
 - Proposal 0006's order sentence gains "then each `dir` entry in
   `stack.json`," after "the one activated first first,", and then: "A
   share folder the consumer names for this launch replaces the active
   environments' share folders and the `dir` entries."
 - Proposal 0002's "Finding the endpoint" counts the file's model keys,
   once rule 4.9 has applied, as naming a model. As rule 4.7 says, the
-  file is read only when no flag or variable sets a URL or a protocol;
+  file's `model-url` and `model-api` are read only when no flag or
+  variable sets a URL or a protocol;
   then a file `model-url` comes between **Environment** and **The
   stack's models**, and a file `model-api` applies to whatever URL is
   found. A URL with no protocol takes the protocols of the models the
