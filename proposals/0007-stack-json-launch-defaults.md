@@ -36,11 +36,13 @@ a bill of materials, and generating the file.
   when it is kept in a project.
 - **Share folder**: a folder laid out like a stack's `share/` (§5.1).
 - **Invocation**: a launch's flags and environment variables.
+- **Active environment**: an environment the consumer has entered; the
+  innermost is the one entered last.
 
 ## Proposal
 
-Each rule is a recommendation in §2's sense: a reader SHOULD follow
-them all, so one file means the same thing to each. The reference
+Every rule below is a recommendation in §2's sense, and a reader
+SHOULD follow all of them, so one file means the same thing to each. The reference
 implementation's launch follows them once it reads the file.
 
 ### 1. The file
@@ -67,13 +69,13 @@ implementation's launch follows them once it reads the file.
 ### 2. Finding the file
 
 1. A reader reads `stack.json` only from the project folder of the
-   innermost activated environment, and never from the working
+   innermost active environment, and never from the working
    directory.
 2. In any environment, `AGENT_STACKS_STACK_FILE` overrides that: an
-   absolute path names another file, `none` means no file, an empty
-   value means unset, and a relative path is an error.
+   absolute path names another file, `none` means no file, and an
+   empty value means unset.
 3. A stack's own launcher (`bin/<stack-name>`) does not read the file.
-4. The file gets the same trust as the activated environment's own
+4. The file gets the same trust as the active environment's own
    definition.
 
 ### 3. The keys
@@ -104,44 +106,41 @@ waits for `launch --plugin` (agent-stacks-cli #401; open question 2).
 3. With no file, a launch does exactly what it does today.
 4. A scalar comes from the last layer that sets it, and lists append,
    except where a rule below says otherwise.
-5. `agent`: the agent named at launch, else the file's.
-6. When the file names an agent, a bare launch starts it and
-   `launch -- <args>` passes the arguments to it; without `--`, the
-   first word is still the agent.
-7. `sandbox`: the flag, else the file.
-8. `sandbox-options`: the file's, then the variable's, then the flag's,
+5. When the file names an agent, a bare launch starts it and
+   `launch -- <args>` passes the arguments to it; otherwise the first
+   word, after `--` or not, is the agent, as today.
+6. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, lists joined without
    repeats, anything else from the later layer.
-9. `model-url`, `model-api` and `default-model`: the flag, else the
-   variable, else the file, else what the reader finds without a file,
-   subject to rules 10 and 11.
-10. `model-url` and `model-api` come as a pair from the last layer that
+7. `model-url`, `model-api` and `default-model` fall back to what the
+   reader finds without a file, subject to rules 8 and 9.
+8. `model-url` and `model-api` come as a pair from the last layer that
     sets either; if that layer sets only one, the other is found as if
     there were no file.
-11. The file's `default-model` is dropped when the file names an agent
+9. The file's `default-model` is dropped when the file names an agent
     and the launch uses a different one; with no `agent` in the file,
     it applies to whatever agent launches.
-12. The file's `sandbox-options` are dropped when the sandbox in use is
+10. The file's `sandbox-options` are dropped when the sandbox in use is
     not the file's, including when the file names no sandbox.
-13. When the sandbox comes from the file, the variable's and the flag's
+11. When the sandbox comes from the file, the variable's and the flag's
     options go to it.
-14. With no sandbox from any layer, `--sandbox-options` is an error and
+12. With no sandbox from any layer, `--sandbox-options` is an error and
     the variable's options are ignored.
-15. Apart from rules 10 to 12, a later layer cannot clear a value the
+13. Apart from rules 8 to 10, a later layer cannot clear a value the
     file sets.
 
 ### 5. `dir` and paths
 
-1. Plugins are read from the environment's own share folder, then each
-   `dir` entry, then any local source (Proposal 0005), and on a shared
-   name the later one wins, as in
+1. Plugins are read from every active environment's share folder,
+   then each `dir` entry, then any local source (Proposal 0005), and on
+   a shared name the later one wins, as in
    [Proposal 0006](https://github.com/agent-stacks/agent-stacks-spec/pull/16).
 2. Each entry is a share folder, as `--dir` takes, and supplies only
    its `agent-plugins/<name>`.
 3. Models come from one share folder: `--dir`, else its variable, else
-   the environment's own.
-4. `--dir` or its variable replaces the environment's share folder and
-   the `dir` entries.
+   the innermost active environment's.
+4. `--dir` or its variable replaces every active environment's share
+   folder and the `dir` entries.
 5. A relative path is joined to the folder in the file's path as given,
    and each path is cleaned as text, removing `.` and `..` without
    resolving links.
@@ -152,7 +151,7 @@ waits for `launch --plugin` (agent-stacks-cli #401; open question 2).
 1. A broken file stops the launch: bad JSON, a schema violation, an
    unsupported or missing version, a known key given twice, a key that
    differs from a known key only in case, or an
-   `AGENT_STACKS_STACK_FILE` that names a missing file.
+   `AGENT_STACKS_STACK_FILE` that is relative or names a missing file.
 2. A reader MAY refuse a value it cannot use, such as an unknown agent
    client, and says which.
 3. An unknown key warns once per launch.
@@ -161,12 +160,13 @@ waits for `launch --plugin` (agent-stacks-cli #401; open question 2).
 
 - §7 step 1, **Read the layout**, gains a first paragraph, before the
   sentences Proposals 0005 and 0006 add: "When a launch assembles a
-  stack from the consumer's environment (§6.5), first read that
-  environment's `stack.json`, if it has one. A broken `stack.json`
+  stack from the consumer's active environments, first read the
+  innermost one's `stack.json`, if it has one. A broken `stack.json`
   stops the launch, unlike an invalid component. Its values sit under
   the command line's and the environment variables', and its `dir`
-  adds share folders, read after the environment's, unless the
-  consumer names a share folder for this launch."
+  adds share folders, read after every active environment's and before
+  any local source, unless the consumer names a share folder for this
+  launch."
 - §5.4 gains, after its first paragraph: "A default agent client for a
   launch, overridden on the command line, does not widen a stack: a
   stack assembled for one launch has one agent client, the one named
@@ -175,9 +175,9 @@ waits for `launch --plugin` (agent-stacks-cli #401; open question 2).
   environment can keep a `stack.json` of launch defaults in its
   project folder. It is not a declaration."
 - Unless open question 3 gives the name to 0004's record, §11.1 and
-  "Why a stack has no manifest yet" gain: "The name `stack.json` is
-  used for an author's launch defaults, not for a description of a
-  built stack."
+  "Why a stack has no manifest yet" call their sketch "a stack-level
+  manifest file" instead of "a `stack.json`", and gain: "The name
+  `stack.json` is used for an author's launch defaults."
 
 ### 8. Bindings
 
@@ -186,9 +186,9 @@ This subsection is non-normative.
 - In Flox, the project folder is `$FLOX_ENV_PROJECT`, read only when
   `$FLOX_ENV_PROJECT/.flox` is a folder and `$FLOX_ENV` is inside it,
   so `flox activate -r` and plain Nix read no file.
-- `agent-stacks check` validates the file (agent-stacks-cli #408) with
-  the reader launch will use, and `doctor` will show where each value
-  came from.
+- `agent-stacks check` will validate the file once agent-stacks-cli
+  #408 lands, with the reader launch will use, and `doctor` will show
+  where each value came from.
 - `mkAgentStack` launchers will set `AGENT_STACKS_STACK_FILE=none` to
   follow rule 2.3.
 - `flox push` does not carry `stack.json`; share it through Git.
