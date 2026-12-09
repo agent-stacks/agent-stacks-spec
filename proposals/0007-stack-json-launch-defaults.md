@@ -32,10 +32,9 @@ a bill of materials, and generating the file.
 ## Terms
 
 - **Client**: an agent stack client (§3) that reads `stack.json`.
-- **Project folder**: the folder that holds an environment's
-  definition, when the environment is kept in a project.
-- **Invocation**: the flags and environment variables a launch is
-  given.
+- **Project folder**: the folder holding an environment's definition,
+  when it is kept in a project.
+- **Invocation**: a launch's flags and environment variables.
 
 ## Proposal
 
@@ -88,15 +87,10 @@ them all, so one file means the same thing to each.
 | `default-model` | `--default-model` | `AGENT_STACKS_DEFAULT_MODEL` |
 | `dir` | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
-Flags and variables are the reference implementation's. Keys are the
-exact flag names; keys inside `sandbox-options` are the sandbox's own.
-The sandbox keys follow
-[Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)
-and the model keys
-[Proposal 0002](https://github.com/agent-stacks/agent-stacks-spec/pull/7).
-A `plugin` key waits for `launch --plugin`
-([agent-stacks-cli #401](https://github.com/agent-stacks/agent-stacks-cli/pull/401),
-[Proposal 0005](https://github.com/agent-stacks/agent-stacks-spec/pull/15)).
+Flags and variables are the reference implementation's; keys inside
+`sandbox-options` are the sandbox's own. The sandbox keys follow
+Proposal 0001 and the model keys Proposal 0002. A `plugin` key waits
+for `launch --plugin` (agent-stacks-cli #401, Proposal 0005).
 `--config-dir`, arguments after `--`, variable-only inputs such as
 `AGENT_STACKS_GATEWAY`, and `name` are left out.
 
@@ -185,31 +179,22 @@ This subsection is non-normative.
 
 ## Rationale
 
-- **Its own version**, so that a change elsewhere in the spec breaks no
-  file; `stack-file` keeps its schema apart from 0004's
-  `stack.schema.json`.
-- **Unknown keys warn** rather than fail, so a file for a newer minor
-  version still reads; a broken file stops the launch, because
-  skipping it could pick the wrong sandbox.
-- **Variables sit above the file**: file, then environment, then
-  flags, so the consumer can change the author's default.
-- **The file sits above a client's own fallbacks**, because it is the
-  author's explicit choice.
-- **`dir` adds and `--dir` replaces**, which keeps `--dir` as it is
-  and keeps installed plugins when a project adds its own.
-- **`agent`, not `harness`**: keys follow the command line.
-- **No `--no-stack-file` flag** yet; `none` is enough, and a flag can
-  be added later.
-- **A separate proposal from 0004**: the two files have different
-  authors, places and readers.
+- Its own version, so a change elsewhere in the spec breaks no file.
+  `stack-file` keeps its schema apart from 0004's `stack.schema.json`.
+- Unknown keys warn so a newer minor version still reads. A broken
+  file stops the launch, since skipping it could pick the wrong
+  sandbox.
+- The invocation sits above the file, and the file above a client's
+  own fallbacks: the consumer can change the author's default, and the
+  author's choice beats a guess.
+- `dir` adds and `--dir` replaces, which keeps `--dir` as it is.
 
 ## Open questions
 
-1. The design meeting said the file carries "the spec version"; this
-   reads it as the file's own version. Rok, Daniel and James to
-   confirm.
-2. `plugin`: expected to be the file's, then `AGENT_STACKS_LOCAL_PLUGINS`,
-   then each flag, never replacing anything.
+1. The design meeting said "the spec version"; this reads it as the
+   file's own. Rok, Daniel and James to confirm.
+2. `plugin`: the file's, then `AGENT_STACKS_LOCAL_PLUGINS`, then each
+   flag, never replacing anything?
 3. A review of 0004 wants its record named `stack.json`; which file
    keeps the name?
 4. Outside an activated project, should a client look up the folder
