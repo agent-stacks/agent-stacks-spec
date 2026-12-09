@@ -285,13 +285,14 @@ once it reads the file.
   sandbox.
 - The file is read at each launch, so a checked-out branch can change
   the sandbox and the model endpoint the agent talks to. The reference
-  launcher gives the agent none of the consumer's own credentials, at
-  most a placeholder, but agents differ, and one may still add
-  credentials from the consumer's own settings (Claude's `apiKeyHelper`,
-  for one) and any custom headers, and send them to whatever endpoint it
-  is given, the file's included. That is why rule 2.4 trusts the file
-  like the environment's manifest, and rule 2.5 lets the consumer see
-  the values.
+  launcher writes none of the consumer's own credentials for that
+  endpoint, at most a placeholder, but the agent still inherits the
+  consumer's environment, and agents differ: one may send credentials
+  from that environment, such as custom headers, or from its own
+  settings (Claude's `apiKeyHelper`, for one) to whatever endpoint it is
+  given, the file's included. That is why rule 2.4 trusts the file like
+  the environment's manifest, and rule 2.5 lets the consumer see the
+  values.
 - The invocation sits above the file so the consumer can change the
   author's default, and the file sits above the stack's own model
   sources because it is the author's explicit choice.
