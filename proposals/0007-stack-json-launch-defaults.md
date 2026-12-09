@@ -42,8 +42,9 @@ a bill of materials, and generating the file.
 ## Proposal
 
 Every rule below is a recommendation in §2's sense, and a reader
-SHOULD follow all of them, so one file means the same thing to each. The reference
-implementation's launch follows them once it reads the file.
+SHOULD follow all of them, so one file means the same thing to each.
+The reference implementation's launch follows them once it reads the
+file.
 
 ### 1. The file
 
@@ -75,8 +76,8 @@ implementation's launch follows them once it reads the file.
    absolute path names another file, `none` means no file, and an
    empty value means unset.
 3. A stack's own launcher (`bin/<stack-name>`) does not read the file.
-4. The file gets the same trust as the active environment's own
-   definition.
+4. The file gets the same trust as the innermost active environment's
+   own definition.
 
 ### 3. The keys
 
@@ -126,8 +127,8 @@ waits for `launch --plugin` (agent-stacks-cli #401; open question 2).
     options go to it.
 12. With no sandbox from any layer, `--sandbox-options` is an error and
     the variable's options are ignored.
-13. Apart from rules 8 to 10, a later layer cannot clear a value the
-    file sets.
+13. Apart from rules 8 to 10 and rule 5.4, a later layer cannot clear
+    a value the file sets.
 
 ### 5. `dir` and paths
 
@@ -174,10 +175,11 @@ waits for `launch --plugin` (agent-stacks-cli #401; open question 2).
 - §6.5 gains, after the environment-manifest binding: "Such an
   environment can keep a `stack.json` of launch defaults in its
   project folder. It is not a declaration."
-- Unless open question 3 gives the name to 0004's record, §11.1 and
-  "Why a stack has no manifest yet" call their sketch "a stack-level
-  manifest file" instead of "a `stack.json`", and gain: "The name
-  `stack.json` is used for an author's launch defaults."
+- Unless open question 3 gives the name to 0004's record, §11.1 drops
+  "a `stack.json`" from its sketch, "Why a stack has no manifest yet"
+  says "a stack-level manifest" instead of "a `stack.json`", and both
+  gain: "The name `stack.json` is used for an author's launch
+  defaults."
 
 ### 8. Bindings
 
