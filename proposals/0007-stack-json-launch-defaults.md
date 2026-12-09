@@ -78,7 +78,7 @@ to each. The reference launcher follows them once it reads the file.
    no file, and an empty value means unset.
 3. A stack's own launcher (`bin/<stack-name>`) SHOULD set
    `AGENT_STACKS_STACK_FILE=none`, so a built stack, and every launch
-   started inside it, reads no file.
+   that inherits its environment, reads no file.
 4. The file gets the same trust as the innermost active environment's
    own definition; a file the variable names gets the trust of whatever
    set the variable.
@@ -110,9 +110,9 @@ are left out.
 3. With no file, a launch does exactly what it does today.
 4. A scalar comes from the last layer that sets it, and lists append,
    except where a rule below says otherwise.
-5. When the file names an agent, the first positional word before any
-   `--` names another agent, which gets the words after it less one
-   leading `--`, while a launch with no such word, or
+5. When the file names an agent, the first positional word (the agent
+   argument) before any `--` names another agent, which gets the words
+   after it less one leading `--`, while a launch with no such word, or
    `launch -- <words>`, starts the file's agent with those words; with
    no agent in the file, the first positional word, after `--` or not,
    names the agent, as today.
@@ -120,8 +120,8 @@ are left out.
    laid over each other: objects key by key, a later list adding the
    items an earlier one lacks, anything else from the later source,
    and a key repeated within one object keeping its last value; a
-   flag's or variable's options alone, with no model gateway, reach
-   the sandbox as written.
+   flag's or variable's options alone reach the sandbox as written,
+   unless the launch hands the agent a model gateway (Proposal 0002).
 7. `model-url` and `model-api` each come from the flag, else the
    variable; when no flag or variable sets either key, both come from
    the file; and anything still unset is found as Proposal 0002 finds
@@ -150,8 +150,9 @@ are left out.
    environment's share folder, then each `dir` entry, then each local
    source (Proposal 0005), and on a shared name the later one wins.
 2. Without Proposal 0006, a reader checks `dir` as rule 6.1 says,
-   warns once per launch that it does not use it, and reads plugins as
-   today, from the innermost active environment's share folder.
+   warns once per launch that it does not use it when the file sets
+   it, and reads plugins as today, from the innermost active
+   environment's share folder.
 3. Each entry is a share folder, as `--dir` takes, and supplies only
    its `agent-plugins/<name>`.
 4. Models come from one share folder: `--dir`, else its variable, else
@@ -181,10 +182,10 @@ are left out.
 - §7 step 1, **Read the layout**, gains a first paragraph: "First read
   the `stack.json` of the consumer's innermost active environment, or
   the file the consumer names instead, if any; a launch through a
-  stack's own launcher (§5.1), and any launch started inside it,
-  SHOULD read none. A broken `stack.json` stops the launch, unlike an
-  invalid component. Its values sit under the launch's flags and the
-  variables that stand for them."
+  stack's own launcher (§5.1), and any launch that inherits its
+  environment, SHOULD read none. A broken `stack.json` stops the launch,
+  unlike an invalid component. Its values sit under the launch's flags
+  and the variables that stand for them."
 - Proposal 0006's order sentence gains "then each `dir` entry in
   `stack.json`," after "the one activated first first,", and then: "A
   share folder the consumer names for this launch replaces the active
@@ -236,14 +237,9 @@ once it reads the file.
   launch uses; `doctor` will show where each value came from.
 - `mkAgentStack` launchers set `AGENT_STACKS_STACK_FILE=none` once the
   reference packages ship that change.
-- A launch started by a launched agent, such as each agent-deck
-  session, reads the file again unless it runs inside a built stack;
-  a built agent-deck stack's sessions still read it when they share
-  an agent-deck server that a plain launch started.
-- Such a launch gets the outer launch's `--config-dir` but none of its
-  other flags, so it can start the file's sandbox inside the outer
-  one, take the file's `model-url` over the outer `--model-url`, and
-  drop the file's `default-model` when its agent is not the file's.
+- A launch started inside a launched agent is a new launch: it
+  inherits the environment, not the flags, and reads the file by the
+  same rules.
 - `flox push` does not carry `stack.json`; share it through Git.
 
 ## Rationale
