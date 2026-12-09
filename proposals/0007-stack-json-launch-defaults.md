@@ -86,7 +86,7 @@ The reference launcher follows them once it reads the file.
 | Key | Holds | Flag | Variable |
 | --- | --- | --- | --- |
 | `agent` | an agent name | the agent argument (`launch claude`) | none |
-| `sandbox` | a sandbox name | `--sandbox` | none |
+| `sandbox` | a sandbox package's name | `--sandbox` | none |
 | `sandbox-options` | an object | `--sandbox-options` | `AGENT_STACKS_SANDBOX_OPTIONS` |
 | `model-url` | a URL | `--model-url` | `AGENT_STACKS_MODEL_URL` |
 | `model-api` | one protocol name | `--model-api` | `AGENT_STACKS_MODEL_PROTOCOLS` (a comma-separated list) |
@@ -94,8 +94,9 @@ The reference launcher follows them once it reads the file.
 | `dir` | a list of paths | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
 Flags, variables and agent names are the reference launcher's, and
-keys inside `sandbox-options` are the sandbox's own. `sandbox` follows
-Proposal 0001, and the model keys follow Proposal 0002. A `plugin` key
+keys inside `sandbox-options` are the sandbox's own. `sandbox` names
+a sandbox package, as the reference launcher's `--sandbox` does, and
+the model keys follow Proposal 0002. A `plugin` key
 for local plugins comes with Proposal 0005. `--config-dir`, arguments
 after `--`, variable-only inputs such as `AGENT_STACKS_GATEWAY`, and a
 `name` key are left out.
@@ -243,3 +244,6 @@ once it reads the file.
    should it, once stacks layer?
 4. The schema URL assumes the agent-stacks.org namespace, which 0004's
    open question 8 leaves open.
+5. How does the file's `sandbox` relate to a sandbox the stack carries
+   (0001's `share/agent-sandboxes/`) and to 0001's disable switch?
+   Today only `AGENT_STACKS_STACK_FILE=none` launches without it.
