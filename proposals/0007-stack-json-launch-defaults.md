@@ -132,8 +132,10 @@ are left out.
 8. `default-model` comes from the flag, else the variable, else the
    file, else as Proposal 0002 finds it without a file.
 9. The file's `default-model` is dropped when the file names an agent
-    and the launch uses a different one; with no `agent` in the file,
-    it applies to whatever agent launches, at whatever endpoint.
+    and the launch uses a different one, or when the file names a
+    `model-url` and the endpoint in use comes from a flag or variable;
+    with no `agent` or `model-url` in the file, it applies to whatever
+    agent and endpoint the launch uses.
 10. The file's `sandbox-options` are dropped when the sandbox in use is
     not the file's, including when the file names no sandbox.
 11. When the sandbox comes from the file, the variable's and the flag's
@@ -254,7 +256,8 @@ once it reads the file.
   author's default, and the file sits above the stack's own model
   sources because it is the author's explicit choice.
 - `sandbox-options` are dropped with another sandbox because options
-  always belong to one sandbox.
+  always belong to one sandbox, and the file's `default-model` with
+  another endpoint than the file's own because the id belonged to it.
 - With Proposal 0006, `dir` adds and `--dir` replaces, which keeps
   `--dir` as it is.
 
