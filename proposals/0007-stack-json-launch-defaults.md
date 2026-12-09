@@ -140,8 +140,8 @@ A `plugin` key for local plugins can follow
    last, so later proposals can add layers between them.
 2. Flags and variables together are one layer, an empty flag or variable
    is unset, and they combine as rules 4.6 to 4.8, 5.4 and 5.5 say.
-3. With no file, a launch does what it does today, except that a
-   project folder that cannot be inspected stops it (rule 6.1).
+3. With no file, a launch does what it does today, except that rule
+   6.1's project-folder and `AGENT_STACKS_STACK_FILE` errors stop it.
 4. A value comes from the last layer that sets it, except where a rule
    below says otherwise.
 5. When the file names an agent, the first positional word (the agent
