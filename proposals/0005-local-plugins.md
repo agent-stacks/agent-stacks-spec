@@ -1,0 +1,95 @@
+# Proposal 0005: Local plugins
+
+- Status: Draft
+- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3.
+- Depends on: [Proposal 0006](0006-plugin-sources-merge-by-name.md),
+  which defines a local source, the order sources are read in, what
+  happens when two share a name, and how a replaced plugin is reported.
+- Scope: A launcher may add plugins from outside the stack, for one
+  launch, so someone can write and try a plugin without building and
+  installing it first.
+
+## Summary
+
+Today a plugin reaches an agent only through the stack. It is built,
+installed under `share/agent-plugins/`, and read by the launcher
+(§7). That is right for what a stack ships, and slow for what someone
+is still writing.
+
+This proposal lets the consumer name a plugin folder at launch, a
+**local source** (Proposal 0006). The launcher reads it as one plugin
+and stages it the same way as the stack's. Proposal 0006 decides where
+it goes in the order and what it replaces.
+
+## Motivation
+
+### Use cases
+
+**Writing a skill.** Someone edits a `SKILL.md` and wants to see what
+the agent does with it. Today each edit means a build and an install.
+With a local source, they edit and relaunch.
+
+**A skill kept beside its code.** A team keeps a skill in the
+repository it describes, such as a guide to a service's secrets in
+that service's repository. It should work from a checkout, before or
+without a published package.
+
+**Trying an upstream plugin.** Someone wants to see what an upstream
+repository's plugin does in their agent before importing it. Today
+that takes an import and a build first.
+
+### Why §7 already allows it
+
+§7 makes the layout an interchange form, never what an agent reads,
+and has the launcher stage a fresh tree outside the stack on every
+launch. A source outside the stack can be staged the same way, and an
+edit to it reaches the agent on the next launch with nothing else
+changing.
+
+## Out of scope
+
+- Publishing a local plugin, or turning one into a package.
+- A stack declaring a local source. §6.3's plugin fields stay as they
+  are.
+- Whether a launcher audits a local plugin. That is a launcher's
+  policy, not part of the layout.
+- The order of sources, a name shared between sources, and reporting
+  replaced plugins. Proposal 0006 covers all three.
+
+## Proposal
+
+### 1. A local source is one plugin folder
+
+§7 step 1 gains:
+
+> A local source is one plugin folder, laid out as Agent Plugins
+> defines. Its `plugin.json` is optional. Without one, the plugin's
+> name is the folder's name (Proposal 0006).
+
+How a consumer names a local source is up to the launcher. A launcher
+SHOULD take more than one, and SHOULD NOT replace the stack's own
+layout when one is named.
+
+### 2. A folder that is not a plugin
+
+§7 step 1 gains:
+
+> A launcher SHOULD NOT load a local source that has nothing to load,
+> or whose folder name is not a valid plugin name, and SHOULD say why.
+> A `SKILL.md` at the folder's root is not a skill. A launcher SHOULD
+> say to move it to `skills/<skill>/SKILL.md`.
+
+This keeps §7's boundary. A bad source disables that source, not the
+launch.
+
+### 3. §5.3, what a stack is not
+
+§5.3 gains one line. A local source named at launch is not part of the
+stack, and nothing about the stack records it.
+
+## Open questions
+
+- Should a stack be able to declare a local source, for the skill kept
+  beside its code? That would touch §6.3, and is left for a later
+  proposal.
+- How does a local plugin become a published package?
