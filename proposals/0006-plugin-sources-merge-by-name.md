@@ -1,0 +1,186 @@
+# Proposal 0006: Plugin sources join by name
+
+- Status: Draft
+- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.1(4),
+  §6.1, §6.5 and §9.2. Defers one question to §11.2 (see Out of scope).
+- Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
+  more than one source. See "Relation to Proposal 0005".
+- Scope: How a launcher combines plugins when they come from more than
+  one source. Plugins only.
+
+## Summary
+
+Today a launch reads one source of plugins, the stack's
+`share/agent-plugins/` (§7). Two cases need more than one. A consumer
+activates a project environment over their default one and expects the
+default's plugins to stay. And a consumer names a local folder to try a
+plugin they are writing (Proposal 0005).
+
+This proposal gives a launcher one rule for both. It reads the sources
+in order, from the most general to the most specific, and joins their
+plugins by name. When two share a name, the later source's plugin is
+used, whole, and the launcher says so.
+
+## Motivation
+
+### Use cases
+
+**Layered environments.** A consumer has a stack in their default
+environment and activates a project environment with its own stack on
+top. Today the project's stack replaces the default's, so its plugins
+disappear. They should both load.
+
+**The same plugin in two environments.** The default environment and
+the project environment both carry a `secrets` plugin. The project's
+copy should win, because the project environment is the more specific
+one.
+
+**A local folder.** A consumer passes a folder holding their own copy of
+`secrets`. Their copy should win over both stacks, for that launch.
+
+### Why one rule
+
+Each case is the same question. Two sources hold one name. Answering it
+once keeps layered environments and local plugins from growing two
+rules that disagree.
+
+## Out of scope
+
+- Locks, where a source stops a later one from replacing a plugin. That
+  belongs with the rules for combining stacks (§11.2).
+- Which agent client runs when the sources are two stacks, for example a
+  default environment's stack with Claude Code under a project's with
+  Codex. §7 step 3 still needs one answer, and §5.4 still holds. This
+  proposal leaves that answer to §11.2.
+- The sandbox and secrets when stacks combine.
+- How a consumer names a source. That is up to the launcher.
+
+## Terms
+
+- **Plugin source**: one place a launcher reads plugins from, such as a
+  stack's `share/agent-plugins/` or a local source.
+- **Local source**: a plugin folder the consumer names when launching,
+  outside any stack. This replaces the definition in Proposal 0005.
+- **Plugin name**: for a stack plugin, its directory name (§6.1). For a
+  local source, the folder's name.
+
+## Proposal
+
+### 1. Sources are read in order
+
+§7 step 1, "Read the layout", gains:
+
+> When a launch has more than one plugin source, read them from the
+> most general to the most specific. The running stack comes first.
+> Then come any other stacks the launcher reads, general before
+> specific (for example a default environment's stack before a
+> project's). Then each local source, in the order the consumer names
+> them.
+>
+> A source named more than once is read once, at its first place.
+>
+> Several stacks merged into one environment share one
+> `share/agent-plugins/` and count as one source. Their clashes are
+> settled when that environment is built, under §6.1, not by this
+> rule.
+
+Whether a launcher reads stacks other than its own is up to the
+launcher. A built stack's launcher (`bin/<stack-name>`) SHOULD read only
+its own stack and the local sources the consumer names, so running it
+inside an environment does not quietly pick up that environment's
+plugins. A launcher that assembles a stack at launch, as in §6.5, reads
+the stacks it finds.
+
+### 2. Plugins are joined by name
+
+§7 step 1 gains:
+
+> Plugins with different names all load. When two sources hold a plugin
+> with the same name, a launcher SHOULD use the plugin from the later
+> source and not the other, and SHOULD say so, naming both sources.
+>
+> When two local sources hold a plugin with the same name, a launcher
+> SHOULD refuse the launch, naming both.
+>
+> A plugin that does not load replaces nothing.
+>
+> A launcher MAY warn when a local source's folder name differs from
+> the `name` in its `plugin.json`.
+
+### 3. Whole plugins, never parts
+
+§7 step 1 gains:
+
+> A launcher uses one whole plugin for each name, and SHOULD NOT combine
+> the components of two plugins that share a name.
+
+A plugin's skills, `mcp.json`, hooks, agents and commands refer to each
+other. A plugin made from two plugins' components is one nobody wrote.
+
+### 4. Sources are never written to
+
+§7 step 1 gains:
+
+> No plugin source is written to by a launch, and none becomes part of
+> another.
+
+### 5. Replaced plugins are reported
+
+§9 gains:
+
+> A launcher SHOULD show a replaced plugin, marked as replaced and
+> naming the source that replaced it, wherever it reports what a launch
+> would do.
+
+This takes the place of Proposal 0005 §4, which asked the same for
+local sources only.
+
+### 6. Sections that assume one source
+
+- **§5.1(4)** reads "with the stack's plugins available to it". It gains:
+  "and the plugins of any other sources §7 reads".
+- **§6.1** says two plugins in one stack SHOULD NOT share a name. That
+  stays. It gains: "Two sources sharing a name is not a collision; §7
+  says which one a launch uses."
+- **§6.5** describes `agent-stacks launch` taking plugins from "the
+  active environment's `share/agent-plugins/`". It gains: "With
+  layered environments it reads each one's stack as a source, in the
+  order §7 gives."
+- **§9.2** reads "scan a stack's plugins once per launch". It becomes
+  "scan each plugin source once per launch".
+
+## Relation to Proposal 0005
+
+Both proposals amend the same §7 step 1 sentence. This one covers what
+0005 used to say about more than one source:
+
+- **The order of local sources.** Rule 1 here gives the whole order.
+- **A local plugin replacing a stack plugin of the same name.** Rule 2
+  here covers it as one case of the general rule.
+- **Reporting local sources.** Rule 5 here covers it.
+- **The definition of a local source.** It is defined here.
+
+0005 keeps what is only about local sources. A local source is one
+plugin folder, and `plugin.json` is optional. The row for a lone
+`SKILL.md` is dropped.
+
+## Example
+
+| Source, in order | Plugins |
+| --- | --- |
+| Default environment's stack | `secrets`, `review` |
+| Project environment's stack | `secrets`, `deploy` |
+| Local source `~/src/myproj/plugins/secrets` | `secrets` |
+
+The agent gets `review`, `deploy` and the local `secrets`. The launcher
+says twice that a `secrets` was replaced, and its report shows both
+replaced copies.
+
+## Resolved questions
+
+1. **Whole plugins.** Yes. Rule 3 uses one whole plugin for each name,
+   as a SHOULD NOT, since §2 allows only SHOULD and MAY.
+2. **More layers.** Later and narrower wins, which extends to global,
+   org, user, environment, local. A layer that must not be overridden
+   is the locks case, out of scope here.
+3. **Showing replaced plugins.** Yes, as a SHOULD (rule 5).
