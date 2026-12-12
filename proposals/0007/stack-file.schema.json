@@ -39,7 +39,7 @@
           "$ref": "#/$defs/text"
         },
         "dir": {
-          "description": "Share folders, each what --dir takes, read for their plugins only: <folder>/agent-plugins/<name>. An entry adds no models. A reader that joins plugin sources by name (Proposal 0006) reads them after every active environment's own share folder, the later folder winning when two plugins share a name, and --dir or its variable replaces them all. A reader without that reads none of them. A relative path is joined to the folder of the path this file was named by, without following links; ~ and $VARS are not expanded.",
+          "description": "Share folders, each what --dir takes, read for their plugins only: <folder>/agent-plugins/<name>. An entry adds no models. A relative path is joined to the folder of the path this file was named by, without following links; ~ and $VARS are not expanded.",
           "$ref": "#/$defs/paths"
         }
       }

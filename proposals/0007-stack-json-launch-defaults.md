@@ -173,7 +173,9 @@ for local plugins can follow
    it to no agent, one with no `model-url` ties it to no endpoint, and
    the file's `model-url` and `model-api` stay with another agent.
 8. The file's `sandbox-options` are dropped when the sandbox in use is
-   not the file's, including when the file names no sandbox.
+   not the file's, including when the file names no sandbox, and when
+   `--sandbox` names the sandbox, even the file's own, so they never
+   widen a sandbox chosen at launch.
 9. With no sandbox from any layer, the file's included,
    `--sandbox-options` is an error and the variable's options are
    ignored.
@@ -219,8 +221,9 @@ for local plugins can follow
 
 1. A broken file stops the launch: a path whose folder entry exists (a
    dangling link included) but is not a readable regular file, bad JSON,
-   a schema violation, a `$schema` that is not a stack-file schema URL,
-   an unsupported or missing version, a known key given twice, a key
+   a schema violation, a `$schema` that is not a stack-file schema URL
+   (one trailing `#` is allowed), an unsupported or missing version, a
+   known key given twice, a key
    that differs from a known key only in ASCII case, a top-level
    `modelGateway` key in the file's `sandbox-options` when those options
    reach the sandbox, a file too large for the reader (which SHOULD
