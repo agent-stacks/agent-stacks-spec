@@ -203,7 +203,8 @@ for local plugins can follow
    does not use it, and reads plugins as today, from the innermost
    active environment's share folder.
 3. Each entry is a share folder, as `--dir` takes, and supplies only
-   its `agent-plugins/<name>`.
+   its `agent-plugins/<name>`. An entry that is missing or not a
+   folder is set aside with a warning; it does not stop the launch.
 4. Models come from one share folder: `--dir`, else its variable, else
    the innermost active environment's.
 5. `--dir`, else its variable, replaces the environment share folders
