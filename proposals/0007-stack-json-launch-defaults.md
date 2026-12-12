@@ -84,6 +84,8 @@ to each.
    once this proposal is accepted.
 3. A reader reads the file with the newest schema it knows of the same
    major version, so keys from a newer minor version are unknown keys.
+   A reader SHOULD NOT fetch the `$schema` URL; it reads the file with
+   a schema it already has.
 4. A minor version only adds keys a reader can ignore without changing
    which agent, sandbox or endpoint runs, or loosening the sandbox;
    anything else takes a new major version.
