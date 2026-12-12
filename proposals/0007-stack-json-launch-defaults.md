@@ -149,10 +149,10 @@ for local plugins can follow
 4. When the file names an agent, the first positional word (the agent
    argument) before the `--` that ends launch's options (a `--` given
    as an option's value is not one) names another agent, which gets
-   the words after it less one leading `--`, while a launch with no
-   such word, or `launch -- <words>`, starts the file's agent with
-   those words; with no agent in the file, the first positional word,
-   after `--` or not, names the agent, as today.
+   the words after it less one leading `--`. A launch with no such
+   word, or `launch -- <words>`, starts the file's agent with those
+   words. With no agent in the file, the first positional word, after
+   `--` or not, names the agent, as today.
 5. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
    items an earlier one lacks, anything else from the later source,
@@ -187,6 +187,7 @@ for local plugins can follow
 | File | Launch | Result |
 | --- | --- | --- |
 | `agent: codex` | `launch -- -p x` | codex with `-p x` |
+| `agent: claude` | `launch -- codex` | claude with `codex` |
 | `model-url: A`, `default-model: X` | `--model-api P` only | P with the stack's declared endpoint or gateway package, else an error; without X |
 | `model-url: A`, `default-model: X` | `--model-url A` | A from the flag, without X |
 | `default-model: X`, no `model-url` | `--model-url B` | B with X |
