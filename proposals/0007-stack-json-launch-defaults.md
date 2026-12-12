@@ -242,11 +242,12 @@ for local plugins can follow
   one. A broken `stack.json` stops the launch, unlike an invalid
   component. Its values sit under the launch's flags and the variables
   that stand for them."
-- Proposal 0006's order sentence gains "then each `dir` entry in
-  `stack.json`," after "the one activated first first,", and then: "A
-  share folder the consumer names in place of the environments' own
-  replaces the active environments' share folders and the `dir`
-  entries; a local source still adds."
+- Proposal 0006's order, in its rule 1, gains a sentence after the
+  other stacks and before the local sources: "Then each `dir` entry in
+  the `stack.json` the launch reads, in the file's order." After the
+  order it gains: "A share folder the consumer names in place of the
+  environments' own replaces the active environments' share folders
+  and the `dir` entries; a local source still adds."
 - Proposal 0002's "Finding the endpoint" counts the file's model keys,
   once rules 4.6 and 4.7 have applied, as naming a model; when no flag
   or variable sets a URL or a protocol, it puts a file `model-url`
