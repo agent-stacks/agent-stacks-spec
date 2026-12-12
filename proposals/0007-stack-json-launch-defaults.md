@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.4,
-  §6, §6.5, §11.1 and "Why a stack has no manifest yet". See
+  §6, §6.5, §11.1, §11.3 and "Why a stack has no manifest yet". See
   [Changes to the spec and other proposals](#7-changes-to-the-spec-and-other-proposals).
 - Amends: [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4),
   [Proposal 0002](https://github.com/agent-stacks/agent-stacks-spec/pull/7),
@@ -269,7 +269,10 @@ for local plugins can follow
   stack assembled for one launch has one agent client, the one named
   at launch, else the one its `stack.json` names."
 - §6's "There is deliberately no file here" becomes "There is
-  deliberately no file for a declaration here"; §6.4 and §11.3 stay.
+  deliberately no file for a declaration here"; §6.4 stays.
+- §11.3's **Sandboxing** item gains: "A `stack.json` (Proposal 0007)
+  can name a sandbox as a launch default. That does not settle where
+  the sandbox belongs."
 - §6.5's command-line binding, after "the active environment's
   `share/agent-plugins/`", gains "and the defaults in the innermost
   active environment's `stack.json`", and after the
