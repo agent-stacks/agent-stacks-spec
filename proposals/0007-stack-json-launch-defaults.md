@@ -111,6 +111,8 @@ to each.
 6. A reader MAY set `AGENT_STACKS_STACK_FILE=none` for the agents it
    starts, so a launch inside one does not start the file's sandbox
    again.
+7. A reader SHOULD say when an outer active environment has a
+   `stack.json` it does not read, naming its path.
 
 ### 3. The keys
 
