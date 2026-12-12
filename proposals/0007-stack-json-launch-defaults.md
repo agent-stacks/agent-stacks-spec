@@ -248,6 +248,11 @@ for local plugins can follow
   order it gains: "A share folder the consumer names in place of the
   environments' own replaces the active environments' share folders
   and the `dir` entries; a local source still adds."
+- Proposal 0006's Out of scope item on which agent client runs when
+  the sources are two stacks gains: "For a stack assembled at launch,
+  Proposal 0007 answers it: the agent client named at launch, else the
+  one its `stack.json` names (§5.4). For built stacks it stays with
+  §11.2."
 - Proposal 0002's "Finding the endpoint" counts the file's model keys,
   once rules 4.6 and 4.7 have applied, as naming a model; when no flag
   or variable sets a URL or a protocol, it puts a file `model-url`
