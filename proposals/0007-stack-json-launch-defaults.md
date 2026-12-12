@@ -1,8 +1,14 @@
 # Proposal 0007: stack.json, a stack's launch defaults
 
 - Status: Draft
-- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with the notes in
+- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.4,
+  §6, §6.5, §11.1 and "Why a stack has no manifest yet". See
   [Changes to the spec and other proposals](#7-changes-to-the-spec-and-other-proposals).
+- Amends: [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4),
+  [Proposal 0002](https://github.com/agent-stacks/agent-stacks-spec/pull/7),
+  [Proposal 0004](https://github.com/agent-stacks/agent-stacks-spec/pull/9)
+  and [Proposal 0006](https://github.com/agent-stacks/agent-stacks-spec/pull/16),
+  as the same section says.
 - Scope: A file the author writes beside an environment, holding the
   default arguments for a launch. Launch defaults only.
 
