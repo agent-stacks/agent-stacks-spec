@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-stacks.org/schemas/stack-file/1.0.0/stack-file.schema.json",
+  "title": "stack.json",
+  "description": "Default arguments for launching an agent stack, kept in the project folder of the environment the file belongs to. Each key under launch is named after the launch flag that takes the same value, or for agent after the launch's agent argument. Objects are open, so a file written for a newer minor version still validates; a reader warns about its unknown keys rather than refusing them.",
+  "type": "object",
+  "required": ["$schema"],
+  "properties": {
+    "$schema": {
+      "description": "The stack-file schema this file is written for. A reader takes any version with its own major version.",
+      "type": "string"
+    },
+    "launch": {
+      "description": "Default arguments for a launch.",
+      "type": "object",
+      "properties": {
+        "agent": {
+          "description": "The agent to launch, such as claude: the agent argument a launch takes after its flags.",
+          "$ref": "#/$defs/text"
+        },
+        "sandbox": {
+          "description": "As --sandbox: the name of the sandbox to run the agent in, such as nono for agent-sandbox-nono.",
+          "$ref": "#/$defs/text"
+        },
+        "sandbox-options": {
+          "description": "As --sandbox-options: options for the sandbox this file names, an object in the sandbox's own keys.",
+          "type": "object"
+        },
+        "model-url": {
+          "description": "As --model-url: the model gateway's URL, with its version prefix.",
+          "$ref": "#/$defs/text"
+        },
+        "model-api": {
+          "description": "As --model-api: the one protocol to talk to the model gateway in.",
+          "$ref": "#/$defs/text"
+        },
+        "default-model": {
+          "description": "As --default-model: the model the agent starts with.",
+          "$ref": "#/$defs/text"
+        },
+        "dir": {
+          "description": "Share folders, each what --dir takes, read for their plugins only: <folder>/agent-plugins/<name>. An entry adds no models. A relative path is joined to the folder of the path this file was named by, without following links; ~ and $VARS are not expanded.",
+          "$ref": "#/$defs/paths"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    }
+  }
+}
