@@ -261,12 +261,12 @@ lives in the launcher beside the rest of its per-agent code.
 Some agent clients are desktop apps, and a launcher cannot always point
 one at a model gateway. A launcher that cannot SHOULD refuse the model
 flags (`--model-url`, `--model-api`, `--default-model`) for that agent
-client with an error, rather than ignore them and run the app against
+client with an error. It SHOULD NOT ignore them and run the app against
 whatever model it uses on its own. A model named by the environment
 or the stack (a model variable, `AGENT_STACKS_GATEWAY`, a declared
-model) holds for every launch there, so refusing it would leave the
-app unable to open at all; the launcher SHOULD warn instead, and say
-which agent client to use for the local model.
+model) holds for every launch there. Refusing it would leave the app
+unable to open at all, so the launcher SHOULD warn instead. The warning
+SHOULD say which agent client to use for the local model.
 
 ### 2. Layout
 
@@ -611,16 +611,16 @@ carried models. For example, a GGUF file runs on llama.cpp or Ollama,
 and an MLX model on oMLX or mlx-lm.
 
 1. A builder SHOULD resolve the named gateway package and link it into
-   the stack's dependency set, so that the stack is self-contained,
-   and write `bin/<stack-name>-gateway` to run its `serve` over the
-   stack's own `share/agent-models/`.
+   the stack's dependency set, so that the stack is self-contained.
+   It SHOULD write `bin/<stack-name>-gateway` to run its `serve` over
+   the stack's own `share/agent-models/`.
 2. A builder that cannot resolve the named gateway package SHOULD fail
    the build, naming the stack and the gateway.
-3. A builder SHOULD check every carried model against what the
-   gateway package says it loads, the model file formats and the
-   platforms, and fail on a model it cannot serve, naming the stack,
-   the model, the gateway and the mismatch. It SHOULD do so from what
-   the packages declare, before anything is built, and read a model's
+3. A builder SHOULD check every carried model against the model file
+   formats and the platforms the gateway package says it loads. It
+   SHOULD fail on a model it cannot serve, naming the stack, the model,
+   the gateway and the mismatch. It SHOULD check from what the packages
+   declare, before anything is built. It SHOULD read a model's
    `model.json` at build time only when its format is not known before
    then: safetensors weights are MLX or plain safetensors by their
    `config.json`.
@@ -862,8 +862,8 @@ so a launch whose model gateway is not up stops before anything is
 staged (ADR 0048). Step 2 happens in **Stage** and **Exec**.
 
 1. **Find and check the endpoint**, as described in
-   [Finding the endpoint](#finding-the-endpoint), and confirm that it
-   is accepting requests, lists the models, and speaks a protocol the
+   [Finding the endpoint](#finding-the-endpoint). Confirm that it is
+   accepting requests, lists the models, and speaks a protocol the
    agent client speaks ([§1](#1-model-gateways-and-protocols)). When
    a remote endpoint does not answer the list, for example because it
    wants a credential, the agent client is offered the models the
@@ -893,10 +893,10 @@ When the agent client runs inside a sandbox:
    accelerator, the memory, and the model files that a sandbox around
    the agent client has no reason to grant.
 2. However the launcher hands a sandbox its options, it SHOULD add one
-   key, `modelGateway`, saying where the gateway listens, and nothing
-   more for the model: not the loopback interface as a whole,
-   and not the gateway's other ports. It names the host, the port, and
-   whether the host is this machine's loopback
+   key, `modelGateway`, saying where the gateway listens. It SHOULD add
+   nothing more for the model: not the loopback interface as a whole,
+   and not the gateway's other ports. The key names the host, the port,
+   and whether the host is this machine's loopback
    ([Finding the endpoint](#finding-the-endpoint)):
 
    ```json
@@ -974,9 +974,9 @@ A gateway is on this machine when its host is loopback: `localhost`
 or a name under it, with or without a trailing dot, an address in
 `127.0.0.0/8`, `::1`, or an IPv4-mapped address in `127.0.0.0/8`. An
 unspecified address, as a server bound to every address prints it
-(`0.0.0.0`, `::ffff:0.0.0.0`, `::`), is not loopback, and launch SHOULD
-NOT hand it on: it SHOULD rewrite the first two to `127.0.0.1` and `::`
-to `::1` (ADR 0063) before it lists models, tests protocols, points
+(`0.0.0.0`, `::ffff:0.0.0.0`, `::`), is not loopback. Launch SHOULD NOT
+hand it on. It SHOULD rewrite the first two to `127.0.0.1` and `::` to
+`::1` (ADR 0063) before it lists models, tests protocols, points
 the agent client, or tells a sandbox. A sandbox told `0.0.0.0` would
 take it for a remote host and open it on every port.
 
@@ -1387,7 +1387,7 @@ agent-gateway-<name> serve [--listen <addr>] [<models dir>…] \
   directories hold a model with the same `id`, the first one named
   wins and the other is skipped with a warning. Borrowed models in the
   Hugging Face cache are served as the server serves them today, under
-  the IDs it gives them, and `serve` SHOULD log which cache it reads.
+  the IDs it gives them. `serve` SHOULD log which cache it reads.
 - with no `<models dir>`, serves the directories in
   `AGENT_STACKS_MODELS_DIR`, a colon-separated list like `PATH`, and
   without that the `share/agent-models/` of the environment it runs
