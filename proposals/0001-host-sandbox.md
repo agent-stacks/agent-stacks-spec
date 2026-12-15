@@ -388,13 +388,15 @@ kernel 7.0), 8 October 2026. Every check below was run on both, in a
 script, headless and in an interactive terminal session.
 
 The environment, configurations, test scripts, and recorded output
-are in [jbayer/agent-stacks-sandbox-lab](https://github.com/jbayer/agent-stacks-sandbox-lab),
-whose README says how to run them again.
+are in [jbayer/agent-stacks-sandbox-lab][lab], whose README says how
+to run them again.
+
+[lab]: https://github.com/jbayer/agent-stacks-sandbox-lab
 
 ### A.1 Platform
 
 | | nono, macOS | sandbox-runtime, macOS | nono, Linux | sandbox-runtime, Linux |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Mechanism | Seatbelt | Seatbelt | Landlock | bubblewrap + seccomp |
 | Runs without administrator access | yes | yes | yes | **no, on Ubuntu 24.04+** |
 | Agent client + store plugin, headless | yes | yes | yes | yes, after the host change |
@@ -414,7 +416,7 @@ Either of two root-level changes fixes it, and both were tested:
 ### A.2 Configuration
 
 | | nono | sandbox-runtime |
-|---|---|---|
+| --- | --- | --- |
 | Format | JSON profile with a schema and a validator | flat JSON, strict schema (empty lists required) |
 | Loaded from a read-only store path | yes, `--profile <path>` | yes, `--settings <path>` |
 | Invalid or missing configuration | refuses to run | refuses to run |
@@ -426,7 +428,7 @@ Either of two root-level changes fixes it, and both were tested:
 ### A.3 Defaults
 
 | | nono | sandbox-runtime |
-|---|---|---|
+| --- | --- | --- |
 | Network with no rules | **open** | closed |
 | Reads outside the project | denied unless granted | **allowed** unless denied |
 | `~/.ssh` | denied by a built-in group | denied only if listed |
@@ -465,6 +467,6 @@ This appendix is non-normative, and grows with each sandbox a stack
 can carry.
 
 | Sandbox | Directory | File | Passed as |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | nono | `share/agent-sandboxes/nono/` | `profile.json` | `nono run --profile <file> -- …` |
 | sandbox-runtime | `share/agent-sandboxes/srt/` | `settings.json` | `srt --settings <file> -- …` |
