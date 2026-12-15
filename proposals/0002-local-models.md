@@ -79,15 +79,14 @@ network access at all (e.g. in air-gapped environments).
    understand how the models in a stack are configured prior to
    launching the stack.
 2. **The stack carries what serves its models.** If the stack carries a
-   model, it needs nothing outside the stack at runtime,
-   other than hardware and drivers.
-   The stack carries its model gateway, when it names one, and the
-   command that runs it;
-   the consumer or a service manager decides when it runs.
-3. **A declared model is available, or it is not offered.** A model that can't be served
-   (a local model) or accessed (in the externally-hosted
-   case) is not offered to the agent client, and a launch that needs
-   it, because a role names it, stops.
+   model, it needs nothing outside the stack at runtime, other than
+   hardware and drivers. The stack carries its model gateway, when it
+   names one, and the command that runs it; the consumer or a service
+   manager decides when it runs.
+3. **A declared model is available, or it is not offered.** A model that
+   can't be served (a local model) or accessed (in the externally-hosted
+   case) is not offered to the agent client, and a launch that needs it,
+   because a role names it, stops.
 4. **Models are not responsible for enforcing the behavior of the agent
    client.** If a stack declares a local model, and the agent client
    uses a cloud model instead, the only way to prevent this behavior is
@@ -104,8 +103,9 @@ machine:
 2. A GPU server in an organization's on-prem datacenter.
 3. A third-party provider that hosts open models (e.g. OpenRouter).
 
-An agent stack works with these externally-hosted models too. These models are represented in the stack by a
-`model.json` whose `endpoint` says where the model is hosted. See
+An agent stack works with these externally-hosted models too. These
+models are represented in the stack by a `model.json` whose `endpoint`
+says where the model is hosted. See
 [Deployment patterns](#5-deployment-patterns) for more.
 
 ### Carried models
@@ -239,8 +239,9 @@ part of what a model gateway does for launch (see
 [the context window](#the-context-window)). Appendix B records three
 inference servers that do what a model gateway does for launch.
 
-A router does what a model gateway does for launch the same way. Its routing rules are its
-own configuration, as an inference server's flags are its own.
+A router does what a model gateway does for launch the same way. Its
+routing rules are its own configuration, as an inference server's flags
+are its own.
 
 #### Matching protocols
 
@@ -264,12 +265,13 @@ Some agent clients are desktop apps, and a launcher cannot always point
 one at a model gateway. A launcher that cannot SHOULD refuse the model
 flags (`--model-url`, `--model-api`, `--default-model`) for that agent
 client with an error. It SHOULD NOT ignore them and run the app against
-whatever model it uses on its own. A model named by the environment
-or the stack (a model variable
-([Finding the endpoint](#finding-the-endpoint)), `AGENT_STACKS_GATEWAY`, a declared
-model) holds for every launch there. Refusing it would leave the app
-unable to open at all, so the launcher SHOULD warn instead. The warning
-SHOULD say which agent client to use for the local model.
+whatever model it uses on its own. A model named by the environment or
+the stack (a model variable
+([Finding the endpoint](#finding-the-endpoint)),
+`AGENT_STACKS_GATEWAY`, a declared model) holds for every launch
+there. Refusing it would leave the app unable to open at all, so the
+launcher SHOULD warn instead. The warning SHOULD say which agent
+client to use for the local model.
 
 ### 2. Layout
 
@@ -381,10 +383,11 @@ For an externally-hosted model, the API ID is `endpoint.model`
    their own.
 3. A `model.json` with no `id` is named by its directory.
 
-The reference implementation's importer (Appendix B) names a model after the repository it comes
-from, lower-cased, `<org>-<repo>`, with the quantization for one file
-of a GGUF repository: `Qwen/Qwen3-8B-GGUF`'s `Q4_K_M` file is
-`qwen-qwen3-8b-gguf-q4-k-m`. The examples use its names.
+The reference implementation's importer (Appendix B) names a model after
+the repository it comes from, lower-cased, `<org>-<repo>`, with the
+quantization for one file of a GGUF repository: `Qwen/Qwen3-8B-GGUF`'s
+`Q4_K_M` file is `qwen-qwen3-8b-gguf-q4-k-m`. The examples use its
+names.
 
 These rules are for a model with a `model.json`. A borrowed model has
 none, and its ID is whatever its gateway lists
@@ -586,9 +589,9 @@ An externally-hosted model, with no `files/`:
   [§1](#1-model-gateways-and-protocols)).
 
 `id` is how the stack names the model; `model` is what the remote
-gateway lists, and what the agent client is handed. `endpoint` SHOULD NOT hold a
-credential. Secrets are not yet part of the spec; this remains open
-question 1.
+gateway lists, and what the agent client is handed. `endpoint`
+SHOULD NOT hold a credential. Secrets are not yet part of the spec;
+this remains open question 1.
 
 ### 3. Build
 
@@ -833,8 +836,8 @@ launcher whose stack names a gateway package SHOULD record which one
 tools can call its `describe` and `status`. That alone is enough for
 launch to look for the model gateway
 ([Finding the endpoint](#finding-the-endpoint)): a stack that names a
-gateway package does not launch while its model gateway is down, unless an earlier
-place names an endpoint.
+gateway package does not launch while its model gateway is down,
+unless an earlier place names an endpoint.
 
 The stack's own gateway SHOULD have the following properties:
 
@@ -852,11 +855,11 @@ The stack's own gateway SHOULD have the following properties:
    those processes dynamically-assigned ports, to avoid port
    conflicts.
 5. **Server state is per-stack.** Some servers default to writing
-   models, cache, and configuration to the consumer's home directory. The
-   gateway SHOULD write this data to a per-stack state directory
-   outside the stack instead, since the stack is read-only. This state SHOULD NOT
-   persist between runs of the gateway; what stays warm is what the
-   running gateway holds, shared by every launch.
+   models, cache, and configuration to the consumer's home directory.
+   The gateway SHOULD write this data to a per-stack state directory
+   outside the stack instead, since the stack is read-only. This state
+   SHOULD NOT persist between runs of the gateway; what stays warm is
+   what the running gateway holds, shared by every launch.
 
 When launch looks for a model gateway
 ([Finding the endpoint](#finding-the-endpoint)), a launcher SHOULD
@@ -865,17 +868,17 @@ so a launch whose model gateway is not up stops before anything is
 staged (ADR 0048). Step 2 happens in **Stage** and **Exec**.
 
 1. **Find and check the endpoint**, as described in
-   [Finding the endpoint](#finding-the-endpoint). Confirm that it is
-   accepting requests, lists the models, and speaks a protocol the
-   agent client speaks ([§1](#1-model-gateways-and-protocols)). When
-   a remote endpoint does not answer the list, for example because it
-   wants a credential, the agent client is offered the models the
-   stack declares at its URL. A model gateway that lists no model
-   stops the launch. When nothing answers, the launcher SHOULD refuse to launch, say that the
-   model gateway is not up, and name the command that starts it, e.g.
-   "the model gateway isn't up yet: run caveman-stack-gateway". If any
-   other step fails, the launcher SHOULD refuse to launch and show the
-   error to the consumer.
+   [Finding the endpoint](#finding-the-endpoint). Confirm that it is accepting
+   requests, lists the models, and speaks a protocol the agent client
+   speaks ([§1](#1-model-gateways-and-protocols)). When a remote
+   endpoint does not answer the list, for example because it wants a
+   credential, the agent client is offered the models the stack declares
+   at its URL. A model gateway that lists no model stops the launch.
+   When nothing answers, the launcher SHOULD refuse to launch, say that
+   the model gateway is not up, and name the command that starts it,
+   e.g. "the model gateway isn't up yet: run caveman-stack-gateway". If
+   any other step fails, the launcher SHOULD refuse to launch and show
+   the error to the consumer.
 2. **Give the models to the agent client**, using the agent client's
    configuration (an environment variable, a generated file in the
    per-launch staging directory) to set the model. When there are
@@ -960,10 +963,10 @@ endpoint wins; a later place is not merged into it:
    ([Appendix A](#describe)). It never runs `bin/<stack>-gateway` to
    ask: that starts the gateway.
 
-If Proposal 0007 is adopted, the model keys of the `stack.json` a
-launch reads also name a model. Its `model-url`, `model-api` and `default-model` sit
-between **Environment** and **The stack's models**, as its §7 says
-(ADR 0075).
+If Proposal 0007 is adopted, the model keys of the `stack.json` a launch
+reads also name a model. Its `model-url`, `model-api` and
+`default-model` sit between **Environment** and **The stack's models**,
+as its §7 says (ADR 0075).
 
 When none of these names an endpoint, launch stops and says how to
 name one: `--model-url`, `AGENT_STACKS_MODEL_URL`, or, for a stack
@@ -1013,12 +1016,13 @@ declares the protocols (no `--model-api`, no
 `describe`):
 
 1. For a loopback endpoint, the launcher MAY send a test request to the
-   path of each protocol the agent client speaks
-   ([§1](#protocol-names)) and use the protocols that answer. The reference launcher sends `POST` with the body `{}`,
-   which names no model, so nothing loads or runs; a `404` or `405`
-   means the path is not served, and any other answer that it is.
-2. For any other host, the launcher SHOULD NOT send test requests. It SHOULD
-   stop and ask for the protocol, naming `--model-api` and
+   path of each protocol the agent client speaks ([§1](#protocol-names))
+   and use the protocols that answer. The reference launcher sends
+   `POST` with the body `{}`, which names no model, so nothing loads or
+   runs; a `404` or `405` means the path is not served, and any other
+   answer that it is.
+2. For any other host, the launcher SHOULD NOT send test requests. It
+   SHOULD stop and ask for the protocol, naming `--model-api` and
    `AGENT_STACKS_MODEL_PROTOCOLS`. A test request to a remote endpoint
    can be logged as an error or billed.
 
@@ -1259,7 +1263,7 @@ endpoints (Proposal 0003), and a router a stack can name.
    much as the model does. Does that belong in `model.json`, in the
    gateway's own per-model configuration (such as a llama.cpp preset
    file), or in the stack?
-5. **A model per platform.** A stack that should run everywhere may
+5. **A model per platform.** A stack meant to run everywhere can
    carry a different model and gateway on each platform: MLX on oMLX
    on a Mac, GGUF on llama.cpp elsewhere. The reference stack does this
    in its build expression. Should the declaration say so, so that
