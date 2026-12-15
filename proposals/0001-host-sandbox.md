@@ -16,7 +16,7 @@ the agent client inside a sandbox on the machine where the stack runs.
 
 Three parts, each small enough to change later:
 
-1. **Layout.** A stack MAY carry one sandbox configuration at
+1. **Layout.** A stack can hold one sandbox configuration at
    `<stack root>/share/agent-sandboxes/<sandbox-name>/`, in that
    sandbox's own format.
 2. **Declaration.** The vocabulary in §6.1 gains an optional `sandbox`
@@ -89,10 +89,10 @@ Appendix A reports what they did when tested against a real stack.
 
 ### 1. Layout
 
-1. A stack MAY carry a sandbox configuration at
+1. A stack MAY hold a sandbox configuration at
    `<stack root>/share/agent-sandboxes/<sandbox-name>/`.
-2. A stack SHOULD carry at most one. A stack names one agent client
-   (§5.4), and one sandbox around it; two would ask the launcher to
+2. A stack SHOULD hold at most one. A stack names one agent client
+   (§5.4), and one sandbox around it. Two would ask the launcher to
    choose, which is the ambiguity §5.4 rules out.
 3. The directory SHOULD hold that sandbox's configuration in the
    sandbox's own format, under the file name the sandbox documents or,
