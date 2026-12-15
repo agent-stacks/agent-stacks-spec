@@ -266,13 +266,13 @@ for local plugins can follow
   Proposal 0007 answers it: the agent client named at launch, else the
   one its `stack.json` names (§5.4). For built stacks it stays with
   §11.2."
-- Proposal 0002's "Finding the endpoint" counts the file's model keys,
-  once rules 4.6 and 4.7 have applied, as naming a model; when no flag
-  or variable sets a URL or a protocol, it puts a file `model-url`
-  between **Environment** and **The stack's models** and applies a
-  file `model-api` to whatever URL is found; and it gives a URL with
-  no protocol the protocols of the models the stack declares at that
-  URL, as the reference launcher already does.
+- Proposal 0002's "Finding the endpoint" changes in three places. Its
+  "a later place is not merged into it" gains "except a file
+  `model-api` (Proposal 0007), which applies to the URL a later place
+  names". Its list of what declares the protocols gains "no file
+  `model-api`". Its "the model keys of the `stack.json` a launch reads
+  also name a model" gains "once rules 4.6 and 4.7 of Proposal 0007
+  have applied".
 - Proposal 0004's open question 6, on launch defaults, points here.
 - [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)'s
   considered alternative "A field in a stack manifest" notes that this
