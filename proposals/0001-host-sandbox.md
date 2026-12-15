@@ -310,7 +310,10 @@ directly rather than through a launch command never passes the flag.
 would be one obvious place. §11.1 explains why there is no stack
 manifest yet, and this proposal does not need one: listing
 `share/agent-sandboxes/` answers the same question. If a manifest
-arrives, it can name the directory that is already there.
+arrives, it can name the directory that is already there. Since then,
+a `stack.json` (Proposal 0007, ADR 0075) can name a sandbox and its
+options as a launch default. That file is not the stack manifest of
+§11.1.
 
 **A common policy format.** One sandbox-neutral description of what an
 agent needs (files, hosts, credentials) that every sandbox adapter
