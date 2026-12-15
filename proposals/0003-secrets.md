@@ -22,7 +22,8 @@ SecretSpec provider they use.
 3. **Launch.** Before it runs the agent client, the launcher resolves
    every declared secret from the consumer's provider, asks for any
    that are missing, and refuses to launch without a required one.
-   Values reach the agent client's environment and nowhere else.
+   Values reach the agent client's process tree through its
+   environment, never the stack or the command line.
 
 ## Motivation
 
