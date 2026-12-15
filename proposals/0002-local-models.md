@@ -590,8 +590,8 @@ question 1.
 
 ### 3. Build
 
-A self-contained model's files are a source (spec §10.1) that should be
-pinned by digest when a stack is built. To minimize the cost of adding
+A builder SHOULD pin a self-contained model's files (a source, spec
+§10.1) by digest. To minimize the cost of adding
 a large self-contained model to a stack:
 
 - A stack SHOULD NOT download a carried model at runtime. A borrowed
@@ -834,8 +834,8 @@ gateway does not launch while that gateway is down.
 
 The stack's own gateway SHOULD have the following properties:
 
-1. **No manual setup.** There should be no dependencies on the
-   underlying host system beyond hardware and drivers.
+1. **No manual setup.** It SHOULD need nothing from the host beyond
+   hardware and drivers.
 2. **No manual cleanup.** When the gateway is stopped or killed, every
    process it started, including inference servers, stops too.
 3. **Every launch shares it.** One gateway serves every launch of the
@@ -854,9 +854,11 @@ The stack's own gateway SHOULD have the following properties:
    persist between runs of the gateway; what stays warm is what the
    running gateway holds, shared by every launch.
 
-When a stack has a model, the following launch process should be
-followed (this alters the process defined in spec §7, between the steps of
-resolving the agent and executing it):
+When launch looks for a model gateway
+([Finding the endpoint](#finding-the-endpoint)), a launcher SHOULD
+follow these steps. Step 1 comes before spec §7's **Read the layout**,
+so a launch whose model gateway is not up stops before anything is
+staged (ADR 0048). Step 2 happens in **Stage** and **Exec**.
 
 1. **Find and check the endpoint**, as described in
    [Finding the endpoint](#finding-the-endpoint), and confirm that it
