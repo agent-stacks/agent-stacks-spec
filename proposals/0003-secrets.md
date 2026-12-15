@@ -85,10 +85,17 @@ the names. Only the consumer knows where the values are.
 
 - Source: `cachix/secretspec`, release 0.21.1
 - File format: `secretspec.toml` at `revision = "1.0"`
-- Schema: <https://secretspec.dev/schema/secretspec.schema.json>
+- Schema: `docs/public/schema/secretspec.schema.json` at the tag
+  `v0.21.1`
 
 It governs `secretspec.toml`, the providers, and how SecretSpec
 resolves one against the other.
+
+A stack whose plugins carry a `secretspec.toml` SHOULD carry
+`secretspec` at this release in its dependency set (§8). Its launcher
+SHOULD run that `secretspec`, not one from the consumer's `PATH`. A
+later release can change what a launch relies on: from 0.22.0,
+`secretspec run` pipes the output of the command it runs.
 
 ### 2. Layout
 
