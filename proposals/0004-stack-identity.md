@@ -339,8 +339,12 @@ A registration holds:
 
 - `$schema`: the registration schema URI, versioned with the record's.
 - `recordPath`: the record's absolute path as the launcher found it,
-  without resolving links, so that a project environment's path still
-  names its project.
+  without resolving links. A launch that reads an environment's
+  `share/`, such as `$FLOX_ENV/share` (ADR 0073), finds the record
+  through that path, so the path still names its project. A built
+  stack's own launcher reads its store path (`--dir "$out/share"` in
+  `mkAgentStack`), so its `recordPath` is a store path, which changes
+  on each rebuild.
 - `record`: for a stack assembled for one launch, the record itself.
   Its staged copy is removed with the staging directory, so the
   registration keeps it. A registration has `recordPath` or `record`,
@@ -374,9 +378,10 @@ A registration is stale when its `recordPath` no longer exists. A
 registration that holds its `record` is stale when one of its
 `sources` no longer exists. A launcher MAY remove a stale
 registration, and SHOULD NOT remove any other. A detector SHOULD
-report a stale registration as stale rather than as a stack. A project environment
-keeps its path when it is rebuilt, so its registration stays current.
-A stack run straight from a store path leaves a stale registration
+report a stale registration as stale rather than as a stack. A project
+environment keeps its path when it is rebuilt, so the registration of
+a launch through that path stays current. A stack run through its own
+launcher, or straight from a store path, leaves a stale registration
 behind once the store is collected.
 
 Registrations are per user. A detector that runs as an administrator
