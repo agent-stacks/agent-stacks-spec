@@ -321,16 +321,17 @@ A stack can be installed and launched at once.
    detector has one path to check per user. The reference
    implementation already keeps its own state under
    `$XDG_STATE_HOME/agent-stacks/`.
-2. The launcher writes one file per stack location: the record's path,
-   or for a stack assembled for one launch, the plugin directory it read
-   together with the agent client it ran. Launching the same stack again
+2. The launcher SHOULD write one file per stack location. A stack's
+   location is its record's path. For a stack assembled for one launch,
+   it is the plugin directory the launch read and the agent client it
+   ran. Launching the same stack again
    replaces its registration, so the directory grows with the number of
    stacks a user runs, not the number of launches. The file name is the
    launcher's choice, and a detector reads every `*.json` in the
    directory.
-3. The launcher writes the file atomically (to a temporary file in the
-   same directory, then renamed into place), so a detector never reads
-   half of one.
+3. The launcher SHOULD write the file atomically: it writes a
+   temporary file in the same directory, then renames it into place. A
+   detector then never reads half of one.
 4. A launcher that cannot write a registration SHOULD warn and launch
    anyway.
 
