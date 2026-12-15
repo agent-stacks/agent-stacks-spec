@@ -220,17 +220,23 @@ to reach the consumer's provider.
    stacks assembled for one agent client. A consumer who wants one
    value shared by every stack sets a keyring URI whose prefix leaves
    out `{project}`.
-2. **Check.** Run `secretspec check -f <launch file>`. In a terminal,
+2. **Check.** Run
+   `secretspec check -f <launch file> --profile default`. In a terminal,
    SecretSpec asks for each missing required secret and stores it
    with the consumer's provider. A launcher with its own interface MAY
    ask there instead, and store each answer with
-   `secretspec set NAME --from-file -`, the value on standard input.
+   `secretspec set NAME --profile default --from-file -`, the value on standard input.
    When the launcher cannot ask, for example under `--no-prompt`, it
    SHOULD refuse to launch, naming each missing secret and the plugin
    that declares it.
-3. **Run.** Exec `secretspec run -f <launch file> -- <agent client> [args]`,
+3. **Run.** Exec
+   `secretspec run -f <launch file> --profile default -- <agent client> [args]`,
    or `-- <sandbox> [options] -- <agent client> [args]` with a
    sandbox.
+
+   Each command names the profile. Otherwise SecretSpec takes it from
+   `SECRETSPEC_PROFILE` or the consumer's configuration, and the
+   launch file defines only `default`.
 
 The provider is the consumer's choice, read from SecretSpec's user
 configuration (`secretspec config global init`) or
