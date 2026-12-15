@@ -141,11 +141,13 @@ other. A plugin made from two plugins' components is one nobody wrote.
 
 ### 5. Replaced plugins are reported
 
-§9 gains:
+§9 gains item 5:
 
-> A launcher SHOULD show a replaced plugin, marked as replaced and
-> naming the source that replaced it, wherever it reports what a launch
-> would do.
+> 5. An agent stack client SHOULD show each replaced plugin, and what
+>    replaced it, wherever it reports what a launch would do.
+
+Appendix A gains: "shows each plugin another source replaced, wherever
+it reports a launch".
 
 ### 6. Sections that assume one source
 
