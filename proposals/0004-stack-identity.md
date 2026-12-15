@@ -125,7 +125,7 @@ it allows prompt text to leave the machine. Agent clients expose
 telemetry in different ways (environment variables, a config file, a
 vendor's admin console), and they disagree on defaults: one logs
 prompts unless told not to. The launcher already adapts the neutral
-layout to each agent client at launch (§7), so it is the natural place
+layout to each agent client at launch (§7), so it is the place
 to adapt one policy to each agent client as well.
 
 ## Out of scope
@@ -576,7 +576,7 @@ policy's `endpoint`.
 
 When no policy exists, change nothing.
 
-The per-agent-client work belongs in a small adapter, as it does for
+The per-agent-client work belongs in an adapter, as it does for
 sandboxes in proposal 0001. Appendix A lists what the adapters for
 common agent clients set today.
 
