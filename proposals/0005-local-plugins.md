@@ -6,7 +6,7 @@
 - Depends on: [Proposal 0006](0006-plugin-sources-join-by-name.md),
   which defines a local source, the order sources are read in, what
   happens when two share a name, and how a replaced plugin is reported.
-- Scope: A launcher may add plugins from outside the stack, for one
+- Scope: Lets a launcher add plugins from outside the stack, for one
   launch, so someone can write and try a plugin without building and
   installing it first.
 
@@ -32,7 +32,7 @@ With a local source, they edit and relaunch.
 
 **A skill kept beside its code.** A team keeps a skill in the
 repository it describes, such as a guide to a service's secrets in
-that service's repository. It should work from a checkout, before or
+that service's repository. They want it to work from a checkout, before or
 without a published package.
 
 **Trying an upstream plugin.** Someone wants to see what an upstream
