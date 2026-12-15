@@ -768,7 +768,9 @@ haiku=qwen-qwen3-8b-gguf-q4-k-m
 No flag sets a role: the roles are the stack's declaration, not an
 option of one launch. `--default-model` and
 `AGENT_STACKS_DEFAULT_MODEL` choose the model to start with, and win
-over the declared `default`.
+over the declared `default`. The declared `default` wins over the
+`endpoint.model` of the first externally-hosted model the stack
+declares at the gateway's URL.
 
 This amends spec §6.4, which says a declaration does not name per-agent
 configuration. A stack names one agent client (spec §5.4), so its
@@ -961,7 +963,9 @@ Every source can name several models, which a single model variable
 could not. Every model the endpoint lists is offered to the agent
 client; `--default-model`, `AGENT_STACKS_DEFAULT_MODEL` and a
 `stack.json`'s `default-model` (Proposal 0007) choose the one to start
-with, and win over the declared `default`. With none
+with, and win over the declared `default`. The declared `default` wins
+over the `endpoint.model` of the first externally-hosted model the
+stack declares at that URL (ADR 0077). With none
 chosen and one model offered, launch starts the agent client on it.
 With several, the launcher MAY ask on a terminal which one to start
 with, for this launch only. Otherwise it SHOULD stop, naming how to
