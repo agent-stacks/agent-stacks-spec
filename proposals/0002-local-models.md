@@ -117,7 +117,7 @@ A self-contained model consists of:
    ([Appendix A](#appendix-a-gateway-contract)).
 3. A `bin/<stack>-gateway` executable that serves them.
 
-NOTE: A self-contained model MAY have specific hardware requirements
+NOTE: A self-contained model can have specific hardware requirements
 that limit what machines it can run on.
 
 ## Out of scope
@@ -148,7 +148,7 @@ This proposal uses the terms of spec §3, and these:
 
 - **Model** — what an agent client selects: an ID that a model gateway
   lists, with a context window and the protocols it is reached by. An
-  ID MAY be an alias the gateway resolves to another model; a stack
+  ID can be an alias the gateway resolves to another model; a stack
   and its launcher treat it as opaque.
 - **Model files** — what is on disk for a model that runs locally, in
   a format such as GGUF or MLX. An externally-hosted model has no
