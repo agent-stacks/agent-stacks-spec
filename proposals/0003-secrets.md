@@ -168,7 +168,7 @@ secrets, and SHOULD NOT hold a value or name a provider (see above).
    through. A builder SHOULD remove it. That removes the placeholder
    Agent Plugins does not define. The server still depends on a
    variable from its environment, which Agent Plugins §9.1 does not allow either;
-   Appendix A proposes the amendment.
+   this proposal's Appendix A proposes the amendment.
 3. Any other `${NAME}` that names a declared secret, such as one in
    `args`, a renamed `env` entry, or a remote server's `url` or
    `headers`, cannot be handled this way. A builder SHOULD leave it
