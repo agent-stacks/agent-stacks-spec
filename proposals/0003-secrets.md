@@ -170,10 +170,10 @@ secrets, and SHOULD NOT hold a value or name a provider (see above).
    this proposal's Appendix A proposes the amendment. Codex starts a
    stdio server with a cleared environment (ADR 0045). Launch rule 4
    gives the server the variable there.
-3. Any other `${NAME}` that names a declared secret, such as one in
-   `args`, a renamed `env` entry, or a remote server's `url` or
-   `headers`, cannot be handled this way. A builder SHOULD leave it
-   as written and report it, naming the file and the field.
+3. A builder cannot remove any other `${NAME}` that names a declared
+   secret. Examples are one in `args`, a renamed `env` entry, and a
+   remote server's `url` or `headers`. A builder SHOULD leave it as
+   written and report it, naming the file and the field.
 4. A builder SHOULD report any other `${NAME}` in `mcp.json` that is
    neither a declared secret nor `${PLUGIN_ROOT}` or `${PLUGIN_DATA}`.
    This is the prototype's scan, moved to build time, where it checks
@@ -230,10 +230,10 @@ A launcher that resolves secrets:
 2. SHOULD resolve values on every launch, so that a changed secret
    takes effect at the next one.
 3. SHOULD give SecretSpec a reason (`--reason "launch <stack>"`).
-   SecretSpec refuses access without one when an agent client runs
-   it (`require_reason = "agents"`, the default), as it does for a
-   stack launched from inside an agent client session. It records the reason in
-   its audit log.
+   With `require_reason = "agents"`, the default, SecretSpec refuses
+   access without a reason when an agent client runs it. A stack
+   launched from inside an agent client session is such a case.
+   SecretSpec records the reason in its audit log.
 4. SHOULD name each declared secret in the staged configuration of
    an agent client that clears a server's environment. For Codex, the
    reference implementation writes such a name to `env_vars`
