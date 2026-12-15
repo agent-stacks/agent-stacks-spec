@@ -161,8 +161,8 @@ it reports a launch".
   says which one a launch uses."
 - **§6.5** describes `agent-stacks launch` taking plugins from "the
   active environment's `share/agent-plugins/`". It gains: "With
-  layered environments it reads each one's stack as a source, in the
-  order §7 gives."
+  several active environments, it reads each one's stack as a source,
+  in the order §7 gives."
 - **§7 step 1** reads "Scan `share/agent-plugins/` once". It becomes
   "Scan each plugin source once".
 - **§9(2)** reads "scan a stack's plugins once per launch". It becomes
