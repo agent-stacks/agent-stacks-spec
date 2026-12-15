@@ -415,9 +415,10 @@ out.
    start or connect to, and which skills it will load.
 3. If the record names a `bom`, read it for package identifiers and
    per-component digests.
-4. If the record resolves into a content-addressed store, the store
-   path is the stack's digest. Two records that resolve to the same
-   store path are the same stack.
+4. If the record resolves into a store path that holds only this
+   stack, the store path is the stack's digest. An environment's store
+   path can hold several stacks, so it is not one stack's digest. Two
+   records that resolve to the same file are the same stack.
 
 A registration with several `sources` describes one launch over all of
 them. A detector SHOULD read the plugins of each source and join them
