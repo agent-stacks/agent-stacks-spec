@@ -1005,9 +1005,9 @@ declares the protocols (no `--model-api`, no
 `AGENT_STACKS_MODEL_PROTOCOLS`, no `endpoint.protocols`, no
 `describe`):
 
-1. For a loopback endpoint, launch MAY send a test request to each
-   protocol's path ([§1](#protocol-names)) and use the protocols that
-   answer. The reference launcher sends `POST` with the body `{}`,
+1. For a loopback endpoint, launch MAY send a test request to the
+   path of each protocol the agent client speaks
+   ([§1](#protocol-names)) and use the protocols that answer. The reference launcher sends `POST` with the body `{}`,
    which names no model, so nothing loads or runs; a `404` or `405`
    means the path is not served, and any other answer that it is.
 2. For any other host, launch SHOULD NOT send test requests. It SHOULD
