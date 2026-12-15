@@ -265,7 +265,8 @@ one at a model gateway. A launcher that cannot SHOULD refuse the model
 flags (`--model-url`, `--model-api`, `--default-model`) for that agent
 client with an error. It SHOULD NOT ignore them and run the app against
 whatever model it uses on its own. A model named by the environment
-or the stack (a model variable, `AGENT_STACKS_GATEWAY`, a declared
+or the stack (a model variable
+([Finding the endpoint](#finding-the-endpoint)), `AGENT_STACKS_GATEWAY`, a declared
 model) holds for every launch there. Refusing it would leave the app
 unable to open at all, so the launcher SHOULD warn instead. The warning
 SHOULD say which agent client to use for the local model.
@@ -380,7 +381,7 @@ For an externally-hosted model, the API ID is `endpoint.model`
    their own.
 3. A `model.json` with no `id` is named by its directory.
 
-The reference importer names a model after the repository it comes
+The reference implementation's importer (Appendix B) names a model after the repository it comes
 from, lower-cased, `<org>-<repo>`, with the quantization for one file
 of a GGUF repository: `Qwen/Qwen3-8B-GGUF`'s `Q4_K_M` file is
 `qwen-qwen3-8b-gguf-q4-k-m`. The examples use its names.
@@ -461,7 +462,7 @@ cannot serve it.
 ##### Facts come from the files
 
 A builder SHOULD write `model.json` from the model files when it
-builds the model, never by hand and never from the Hub API:
+builds the model, never by hand and never from the Hugging Face Hub API:
 
 - [GGUF](https://github.com/ggml-org/ggml/blob/master/docs/gguf.md):
   from the header (`general.architecture`, `general.file_type`,
@@ -757,7 +758,8 @@ haiku=qwen-qwen3-8b-gguf-q4-k-m
 ```
 
 1. A stack's launcher exports it from the declaration's `modelRoles`.
-   A stack that is an environment sets it beside its packages
+   A stack bound as an environment manifest (spec §6.5) sets it
+   beside its packages
    ([§7](#7-bindings)). A stack that declares no roles sets nothing.
 2. Role and model names SHOULD NOT contain `,`, `=` or whitespace,
    and SHOULD NOT be empty. A builder SHOULD fail on one that does.
@@ -924,7 +926,9 @@ it.
 #### Finding the endpoint
 
 Launch looks for a model gateway only when something names a model: a
-model flag, a model variable, the stack's gateway package
+model flag, a model variable (`AGENT_STACKS_MODEL_URL`,
+`AGENT_STACKS_MODEL_PROTOCOLS`, `AGENT_STACKS_DEFAULT_MODEL`), the
+stack's gateway package
 (`AGENT_STACKS_GATEWAY`), or a `model.json` under
 `share/agent-models/`. Otherwise it makes no request and the agent
 client runs as it does today. `AGENT_STACKS_MODEL_ROLES` alone names
