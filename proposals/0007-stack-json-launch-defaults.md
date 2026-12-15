@@ -273,19 +273,20 @@ key.
 
 - §7 step 1, **Read the layout**, gains a first paragraph: "When an
   agent stack client assembles a stack for one launch (§6.5), it first
-  reads the `stack.json` of the consumer's innermost active environment,
-  the one entered last, or the file the consumer names instead, if any;
-  a launch through a stack's own launcher (§5.1), and any launch that
-  inherits its environment, SHOULD read none unless the caller names
-  one. A broken `stack.json` stops the launch, unlike an invalid
-  component. Its values sit under the launch's flags and the variables
-  that stand for them."
+  reads a `stack.json`. It reads the file of the consumer's innermost
+  active environment, the one entered last, or the file the consumer
+  names instead, if any. A launch through a stack's own launcher
+  (§5.1) SHOULD read none unless the caller names one. Any launch that
+  inherits that launcher's environment SHOULD read none too. A broken
+  `stack.json` stops the launch, unlike an invalid component. Its
+  values sit under the launch's flags and the variables that stand for
+  them."
 - Proposal 0006's order, in its rule 1, gains a sentence after the
   other stacks and before the local sources: "Then each `dir` entry in
   the `stack.json` the launch reads, in the file's order." The quoted
-  §7 text gains, after its first paragraph: "Share folders named in place of the environments'
-  own replace the active environments' share folders and the `dir`
-  entries; a local source still adds."
+  §7 text gains, after its first paragraph: "Share folders named in
+  place of the environments' own replace the active environments'
+  share folders and the `dir` entries. A local source still adds."
 - Proposal 0006's Out of scope item on which agent client runs when
   the sources are two stacks gains: "For a stack assembled at launch,
   Proposal 0007 answers it: the agent client named at launch, else the
@@ -303,8 +304,8 @@ key.
   considered alternative "A field in a stack manifest" notes that this
   file's `sandbox` key is a launch default, not that manifest.
 - §5.4 gains, after its first paragraph: "A default agent client for a
-  launch, overridden on the command line, does not widen a stack: a
-  stack assembled for one launch has one agent client, the one named
+  launch, overridden on the command line, does not widen a stack. A
+  stack assembled for one launch has one agent client: the one named
   at launch, else the one its `stack.json` names."
 - §6's "There is deliberately no file here" becomes "There is
   deliberately no file for a declaration here"; §6.4 stays.
