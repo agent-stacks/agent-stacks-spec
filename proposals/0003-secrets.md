@@ -163,12 +163,13 @@ secrets, and SHOULD NOT hold a value or name a provider (see above).
 1. A builder SHOULD write `org.agent-stacks/secretspec.toml` from
    `secrets`.
 2. An `mcp.json` `env` entry of the form `"NAME": "${NAME}"`, where
-   `NAME` is a declared secret, only passes on a variable the server
-   already gets from an agent client that passes its environment
-   through. A builder SHOULD remove it. That removes the placeholder
-   Agent Plugins does not define. The server still depends on a
+   `NAME` is a declared secret, asks the agent client to pass that
+   variable to the server. A builder MAY remove it. That removes the
+   placeholder Agent Plugins does not define. The server still depends on a
    variable from its environment, which Agent Plugins §9.1 does not allow either;
-   this proposal's Appendix A proposes the amendment.
+   this proposal's Appendix A proposes the amendment. Codex starts a
+   stdio server with a cleared environment (ADR 0045). Launch rule 4
+   gives the server the variable there.
 3. Any other `${NAME}` that names a declared secret, such as one in
    `args`, a renamed `env` entry, or a remote server's `url` or
    `headers`, cannot be handled this way. A builder SHOULD leave it
@@ -233,6 +234,10 @@ A launcher that resolves secrets:
    it (`require_reason = "agents"`, the default), as it does for a
    stack launched from inside an agent client session. It records the reason in
    its audit log.
+4. SHOULD name each declared secret in the staged configuration of
+   an agent client that clears a server's environment. For Codex, the
+   reference implementation writes such a name to `env_vars`
+   (ADR 0045).
 
 ### 6. Bindings
 
