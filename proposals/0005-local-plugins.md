@@ -82,10 +82,15 @@ layout when one is named.
 
 §7 step 1 gains:
 
-> A launcher SHOULD NOT load a local source that has nothing to load,
-> or whose name is not a valid plugin name, and SHOULD say why.
-> A `SKILL.md` at a local source's root is not a skill. A launcher SHOULD
-> say to move it to `skills/<skill>/SKILL.md`.
+> A launcher SHOULD NOT load a local source whose path is not a
+> directory. It SHOULD NOT load one whose `plugin.json` cannot be
+> read. It SHOULD NOT load one whose name is not a plugin name as
+> Agent Plugins defines it (§4.1). It SHOULD NOT load one without a
+> `plugin.json` that has nothing to load: no component at a location
+> Agent Plugins defines. It SHOULD say why.
+> A `SKILL.md` at a local source's root is not a skill. For a local
+> source without a `plugin.json`, a launcher SHOULD say to move it to
+> `skills/<skill>/SKILL.md`.
 
 This keeps §7's boundary. A source this rule skips disables that
 source, not the launch. Two local sources of one name are Proposal
