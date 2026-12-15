@@ -158,8 +158,10 @@ agent-sandbox-<sandbox-name> [--options '<json>'] -- <agent client> [args]
    configuration from `share/agent-sandboxes/<sandbox-name>/`. The
    launcher passes the other inputs as options:
    - what the stack implies, which the launcher knows from the scan in
-     step 1: read access to the dependency set, and the hosts of the
-     remote servers in the plugins' `mcp.json`;
+     step 1: read access to the dependency set, the hosts of the
+     remote servers in the plugins' `mcp.json`, and where the model
+     gateway listens when launch hands the agent client one (ADR 0061);
+     a consumer cannot set this input;
    - the consumer's overrides ([Consumer overrides](#4-consumer-overrides)).
 3. **Exec.** The launcher execs the sandbox package. The package runs
    the agent client with the staged plugins, as the launcher would
