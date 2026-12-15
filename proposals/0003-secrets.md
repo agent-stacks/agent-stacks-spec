@@ -154,7 +154,7 @@ Like `requiredRuntimes`, it records what the plugin reads, not a wish
 list. A declaration SHOULD NOT hold a secret's value or say where one
 is kept.
 
-§6.4 lists "what the agent may read" among the things a declaration
+§6.4 lists "what the agent client is allowed to read" among the things a declaration
 does not say. This proposal narrows that line: a declaration names
 secrets, and never holds a value or names a provider.
 
