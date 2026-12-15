@@ -34,7 +34,7 @@ agent have no variable at all.
 
 ## Out of scope
 
-Layering several stacks, where a merge across files must keep the
+Layering several stacks, where a merge across files keeps the
 move-together rules (rules 4.6, 4.7 and 4.8) rather than fold key by
 key; locked values and organization policy; a stack record (Proposal 0004);
 signing, an author field, a parent stack and a bill of materials;
@@ -75,8 +75,8 @@ to each.
 }
 ```
 
-1. The schema gives the types: `$schema` is required, `launch` is an
-   object, text values are non-empty strings, and no key it names
+1. The schema gives the types: the schema requires `$schema`, `launch`
+   is an object, text values are non-empty strings, and no key it names
    takes `null`.
 2. The file has its own version, starting at 1.0.0, written as three
    numbers without leading zeros, and its schema is served at
