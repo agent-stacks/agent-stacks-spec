@@ -235,10 +235,11 @@ that also follows the gateway contract
 ask it what it loads, what it serves and where it listens, but launch
 does not depend on it. How a gateway reports a model's context window,
 its health, or what it has loaded differs between gateways and is not
-part of the contract (see [the context window](#the-context-window)). Appendix B
-records three inference servers that meet it.
+part of what a model gateway does for launch (see
+[the context window](#the-context-window)). Appendix B records three
+inference servers that do what a model gateway does for launch.
 
-A router meets the contract the same way. Its routing rules are its
+A router does what a model gateway does for launch the same way. Its routing rules are its
 own configuration, as an inference server's flags are its own.
 
 #### Matching protocols
@@ -1538,7 +1539,7 @@ What it showed:
 | a virtual machine (Apple's `container`) | out of reach, said | the host name |
 | Kubernetes | out of reach, said | nothing to open |
 
-### Model gateways that meet the contract
+### Model gateways that do what launch needs
 
 This table grows with each agent client and model gateway tested.
 llama.cpp and oMLX are run by the reference gateway packages; Ollama
