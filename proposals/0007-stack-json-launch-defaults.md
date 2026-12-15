@@ -305,7 +305,7 @@ for local plugins can follow
 ### 8. Bindings
 
 This subsection is non-normative. It describes the reference launcher
-once it reads the file.
+(ADR 0075).
 
 - In Flox, the project folder is `$FLOX_ENV_PROJECT`, read only when
   `$FLOX_ENV_PROJECT/.flox` is a folder and `$FLOX_ENV` is inside it.
