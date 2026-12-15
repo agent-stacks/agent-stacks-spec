@@ -133,10 +133,19 @@ executable as it does to the agent client's. A stack that carries
 that relies on the host's runs whatever is installed there, and the
 launcher SHOULD say so, as §9.3 asks for the agent client.
 
-§6.4 currently lists "a sandbox" among the things a declaration does
-not say. This proposal replaces that line with the narrower statement
-that a declaration does not say what any sandbox other than this one
-allows, and does not choose between sandboxes at launch.
+§6.4 currently says:
+
+> **A sandbox, or what the agent client is allowed to read.** Both are
+> configuration around the agent client. Neither is specified yet. See
+> §11.3.
+
+This proposal replaces it with:
+
+> **Another sandbox, or what the agent client is allowed to read.** A
+> declaration names at most one sandbox. It does not say what any other
+> sandbox allows, and it does not choose between sandboxes at launch.
+> What the agent client is allowed to read is not specified yet. See
+> §11.3.
 
 ### 3. Launch
 
