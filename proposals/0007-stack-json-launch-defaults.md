@@ -225,7 +225,7 @@ for local plugins can follow
    environment share folders, never as `--dir` or its variable. So,
    with Proposal 0006, a launch with no `--dir` and no variable reads
    the `dir` entries after those folders, in the order rule 5.1 gives.
-6. A relative path is joined to the directory of the file's path, and
+6. A relative path is joined to the folder of the file's path, and
    each path is cleaned as text, removing `.` and `..` without
    resolving links.
 7. `~` and `$VARS` are not expanded.
