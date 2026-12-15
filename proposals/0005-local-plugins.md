@@ -67,7 +67,12 @@ changing.
 > A launcher reads a local source without a `plugin.json` as a plugin
 > whose `plugin.json` holds only its name. A local plugin's name is
 > always the last part of the local source's path, made absolute,
-> without following links (Proposal 0006).
+> without following links (Proposal 0006). A launcher SHOULD stage a
+> local plugin under that name, even when its `plugin.json` names it
+> otherwise.
+
+The reference launcher stages a copy of that `plugin.json` with the
+name (ADR 0074).
 
 How a consumer names a local source is up to the launcher. A launcher
 SHOULD take more than one, and SHOULD NOT replace the stack's own
