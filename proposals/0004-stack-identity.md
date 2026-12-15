@@ -210,6 +210,10 @@ Optional:
 - `description`: one line for a human.
 - `sandbox`: the name of the sandbox under `share/agent-sandboxes/`
   (proposal 0001).
+- `models`: the name of each model under `share/agent-models/`
+  (proposal 0002).
+- `gateway`: the gateway's path relative to the stack root,
+  `bin/<name>-gateway`, when the stack has one (proposal 0002).
 - `bom`: a path relative to the stack root of a bill of materials,
   such as a CycloneDX document, which carries per-component hashes and
   the MCP servers each plugin declares.
