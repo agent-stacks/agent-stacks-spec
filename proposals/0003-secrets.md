@@ -39,12 +39,15 @@ Claude Code fills that in from its own environment. Agent Plugins
 does not allow it:
 
 - An agent client expands only `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`
-  (§9.2), so a conformant agent client hands the server the literal
-  text.
-- `env` and `headers` are package data and MUST NOT hold secrets
-  (§9.2, §7.2.1).
+  (Agent Plugins §9.2), so a conformant agent client hands the server
+  the literal text.
+- `env` and `headers` are package data. Agent Plugins §9.2 says:
+
+  > Plugins MUST NOT embed credentials or other secrets in `env`.
+
+  Agent Plugins §7.2.1 says the same of `headers`.
 - There is no way for a plugin to declare a secret. Secret storage
-  is left to the agent client (§7.2.1).
+  is left to the agent client (Agent Plugins §7.2.1).
 
 A launcher prototype found a stack's secrets by scanning `mcp.json`
 for `${NAME}`, asked for each one the first time the stack launched,
@@ -156,7 +159,7 @@ secrets, and never holds a value or names a provider.
    already gets from an agent client that passes its environment
    through. A builder SHOULD remove it. That removes the placeholder
    Agent Plugins does not define. The server still depends on a
-   variable from its environment, which §9.1 does not allow either;
+   variable from its environment, which Agent Plugins §9.1 does not allow either;
    Appendix A proposes the amendment.
 3. Any other `${NAME}` that names a declared secret, such as one in
    `args`, a renamed `env` entry, or a remote server's `url` or
@@ -300,15 +303,15 @@ Target: Agent Plugins §7.2.1 and §9.1.
 
 What: Let a plugin declare the secrets its content reads, and let a
 agent client supply each one, as an environment variable of that name, to
-the plugin's subprocesses. Amend §9.1 so that a plugin may depend on a
+the plugin's subprocesses. Amend §9.1 so that a plugin MAY depend on a
 base-environment variable it declares as a secret.
 
 Why: §7.2.1 makes secret storage the agent client's job, but gives a
 plugin no way to say it needs a secret. So plugins that need one
 use Claude Code's placeholders instead. Until Agent Plugins has a
 declaration, `org.agent-stacks/` keeps this one conformant as a client
-extension. The server still reads a variable that §9.1 says it must
-not depend on.
+extension. The server still reads a variable that §9.1 forbids it to
+depend on.
 
 Cost: A new file or field, and a decision on whether Agent Plugins
 names SecretSpec or defines a list of its own.
