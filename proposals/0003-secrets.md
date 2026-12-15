@@ -317,7 +317,10 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
    form, because Agent Plugins forbids expansion in `headers` and
    leaves authorization to the agent client. Should a launcher pass the
    header through for an agent client that expands it, as Claude Code
-   does, with a warning? Or is OAuth the only answer?
+   does, with a warning? Or is OAuth the only answer? For Codex, the
+   reference implementation turns this header into
+   `bearer_token_env_var`, which Codex reads from its own environment
+   (ADR 0045). A form that Agent Plugins allows stays open.
 2. **Per-plugin delivery.** Every plugin's servers see every secret.
    A launch file with a SecretSpec scope per plugin
    (`[scopes.<plugin>]`), and each staged server wrapped in
@@ -329,6 +332,10 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
    its whole environment to stdio MCP servers (checked with 2.1.310).
    An agent client that passes only an allow-list needs the launcher
    to name the secrets in that client's configuration when it stages.
+   Launch rule 4 recommends it. For Codex, which starts a stdio server
+   with a cleared environment, the reference implementation writes
+   `env_vars` (ADR 0045). A form that Agent Plugins defines stays
+   open.
 4. **Secrets no plugin declares.** These include the token for an
    externally hosted model (Proposal 0002, open question 3), or a
    value the consumer adds. A model directory could carry its own
