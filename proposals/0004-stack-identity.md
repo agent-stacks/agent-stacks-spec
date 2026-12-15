@@ -477,8 +477,8 @@ process they start inherits the identity.
    hooks and plugins running inside the agent client can read it. When
    the launch read several plugin sources, use the record of the last
    source that holds one (ADR 0073).
-3. Append to `OTEL_RESOURCE_ATTRIBUTES`, never overwriting a key
-   already set:
+3. Set these keys in `OTEL_RESOURCE_ATTRIBUTES`. Replace a key of the
+   same name, as a nested launch inherits, and keep every other key:
    - `service.namespace=<stack name>`
    - `agent_stack.name=<stack name>`
    - `agent_stack.version=<version>`, when the record has one
@@ -697,8 +697,9 @@ stack to find out.
    telemetry, for a platform team's stack, or is that only ever the
    operator's call?
 5. **Nested stacks (§11.2).** Does an outer stack's record name its
-   inner stacks? When an outer launcher starts an inner one, does the
-   inner identity append to the outer's attributes or replace them?
+   inner stacks? When an outer launcher starts an inner one, the inner
+   identity replaces the outer's (Identify, step 3), as
+   `AGENT_STACK_RECORD` does. Should the outer's be kept as well?
 6. **Launch defaults.** Settled: they live in the author's `stack.json`
    (ADR 0075, Proposal 0007), so the record carries none.
 7. **Agent clients' own managed settings.** Some agent clients read an
