@@ -29,7 +29,8 @@ Three parts, each small enough to change later:
    enforces: the stack's base, what the stack implies, and the
    consumer's overrides.
 
-No new policy format is proposed. Each sandbox keeps its own.
+This proposal adds no new configuration format. Each sandbox keeps
+its own.
 
 ## Motivation
 
@@ -97,10 +98,11 @@ Appendix A reports what they did when tested against a real stack.
 3. The directory SHOULD hold that sandbox's configuration in the
    sandbox's own format, under the file name the sandbox documents or,
    where it documents none, the name listed for it in Appendix B.
-4. The configuration is a base, not the final policy. It SHOULD hold
-   what the stack's author decided: which hosts beyond the stack's own
-   needs to allow, which paths to deny. What the stack itself implies
-   is added at launch (§3 below), so the author does not restate it.
+4. The configuration is a base, not the effective configuration. It
+   SHOULD hold what the stack's author decided: which hosts beyond the
+   stack's own needs to allow, which paths to deny. The launcher adds
+   what the stack implies ([Launch](#3-launch)), so the author does not
+   restate it.
 
 ```text
 caveman-stack/
@@ -315,8 +317,8 @@ options as a launch default. That file is not the stack manifest of
 §11.1.
 
 **A common policy format.** One sandbox-neutral description of what an
-agent needs (files, hosts, credentials) that every sandbox adapter
-translates. It is the right shape once several sandboxes of different
+agent client needs (files, hosts, credentials) that every sandbox
+package translates. It is the right shape once several sandboxes of different
 kinds are supported, and it is deferred until then, because a format
 specified before two sandboxes have been driven from it would be
 specified from imagination, the same reasoning §11.1 gives for the
