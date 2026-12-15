@@ -331,7 +331,7 @@ documented by the people who maintain the sandbox.
 
 **The agent client's own sandbox.** Rejected for stacks, for the reason
 in the Motivation: it covers less of what a stack carries, and it is
-specific to one agent client, while a stack's sandbox should not change
+specific to one agent client, while a stack's sandbox does not change
 when its agent client does.
 
 **Nesting two sandboxes** (one for files, one for network). Rejected:
@@ -434,8 +434,9 @@ Either of two root-level changes fixes it, and both were tested:
 | Hostname allowlist | enforced through its proxy | enforced through its proxy |
 
 The two disagree on exactly the defaults a stack author would assume,
-which is an argument for the launcher writing the effective
-configuration out in full (§3) rather than relying on either default.
+which is an argument for the sandbox package writing the effective
+configuration out in full ([Launch](#3-launch)) rather than relying on
+either default.
 
 ### A.4 What an adapter had to add
 
