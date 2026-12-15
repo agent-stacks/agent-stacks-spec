@@ -69,21 +69,21 @@ network access at all (e.g. in air-gapped environments).
 
 ### Architectural implications
 
-1. **The model must be specified by the stack.** The agent stack must
-   be explicit about what model is used. If the model is hosted by the
-   stack itself, it must be pinned by digest and downloaded at build
-   time, so that it can be launched on a machine with no network access
-   (spec §5.1). If the model is hosted elsewhere, the stack must be explicit
-   about where that model is hosted. This allows a third party to
+1. **The stack names the model.** The agent stack is explicit about
+   what model is used. If the model is hosted by the stack itself, it
+   is pinned by digest and downloaded at build time, so that it can be
+   launched on a machine with no network access (spec §5.1). If the
+   model is hosted elsewhere, the stack says where that model is
+   hosted. This allows a third party to
    understand how the models in a stack are configured prior to
    launching the stack.
 2. **The stack carries what serves its models.** If a model is hosted
-   by the stack itself, there should be no external dependencies
-   outside of the stack at runtime, other than hardware and drivers.
+   by the stack itself, it needs nothing outside the stack at runtime,
+   other than hardware and drivers.
    The stack carries its model gateway, when it names one, and the
    command that runs it;
    the user or a service manager decides when it runs.
-3. **Declared models must be available.** A model that can't be served
+3. **A declared model is available, or it is not offered.** A model that can't be served
    (in the self-contained case) or accessed (in the externally-hosted
    case) is not offered to the agent client, and a launch that needs
    it, because a role names it, stops.
@@ -103,8 +103,7 @@ machine:
 2. A GPU server in an organization's on-prem datacenter.
 3. A third-party provider that hosts open models (e.g. OpenRouter).
 
-An agent stack should be able to work with these externally-hosted
-models too. These models are represented in the stack by a
+An agent stack works with these externally-hosted models too. These models are represented in the stack by a
 `model.json` whose `endpoint` says where the model is hosted. See
 [Deployment patterns](#5-deployment-patterns) for more.
 
