@@ -100,13 +100,13 @@ to each.
    overrides that: an absolute path names another file, `none` means
    no file, and an empty value means unset.
 3. A stack's own launcher (`bin/<stack-name>`) SHOULD set
-   `AGENT_STACKS_STACK_FILE=none` when that variable is unset, so a
-   built stack, and every launch that inherits its environment, reads
-   no file unless the caller names one, even from a project activated
-   inside it.
-4. The file is trusted like the innermost active environment's own
-   manifest, whose hooks already run; a file the variable names gets
-   the trust of whatever set the variable.
+   `AGENT_STACKS_STACK_FILE=none` when that variable is unset. Then a
+   built stack reads no file unless the caller names one. So does
+   every launch that inherits its environment, even from a project
+   activated inside it.
+4. A reader trusts the file as it trusts the innermost active
+   environment's own manifest, whose hooks already run. A file the
+   variable names gets the trust of whatever set the variable.
 5. A reader SHOULD let the consumer see which values it took from the
    file, and the file's path. It SHOULD also note each of the file's
    values it set aside under rules 4.6 to 4.8, and why.
@@ -114,8 +114,9 @@ to each.
    starts, so a launch inside one does not start the file's sandbox
    again.
 7. A reader SHOULD say when an outer active environment has a
-   `stack.json` it does not read, naming its path, unless
-   `AGENT_STACKS_STACK_FILE` is `none`, which already asks for no file.
+   `stack.json` it does not read, and name its path. This does not
+   apply when `AGENT_STACKS_STACK_FILE` is `none`, which already asks
+   for no file.
 
 ### 3. The keys
 
