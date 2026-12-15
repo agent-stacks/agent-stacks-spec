@@ -337,9 +337,9 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
    `env_vars` (ADR 0045). A form that Agent Plugins defines stays
    open.
 4. **Secrets no plugin declares.** These include the token for an
-   externally hosted model (Proposal 0002, open question 3), or a
+   externally hosted model (Proposal 0002, open question 1), or a
    value the consumer adds. A model directory could carry its own
-   `secretspec.toml` beside `endpoint.json`, and the launch file could
+   `secretspec.toml` beside `model.json`, and the launch file could
    extend that as well.
 5. **Launcher or activation.** In the Flox binding, a `[plugins]`
    secrets plugin could resolve secrets at activation instead of at
