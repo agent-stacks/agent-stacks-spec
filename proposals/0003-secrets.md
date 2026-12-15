@@ -69,7 +69,7 @@ the names. Only the consumer knows where the values are.
 - **Keeping secrets from the agent client.** The agent client, its
   MCP servers, and every command it runs can read every value. Keeping
   a value out of the agent client's reach needs something outside its process,
-  such as a sandbox (proposal 0001) with a proxy that puts the real
+  such as a sandbox (Proposal 0001) with a proxy that puts the real
   value into outbound requests in place of a placeholder.
 - **The agent client's own secrets.** Claude Code's login and
   `ANTHROPIC_API_KEY` are the agent client's to manage.
@@ -173,7 +173,7 @@ secrets, and never holds a value or names a provider.
 ### 5. Launch
 
 §7 lists four steps. This proposal adds one between resolving the
-agent and executing it. When the stack carries a sandbox (proposal
+agent and executing it. When the stack carries a sandbox (Proposal
 0001), this step wraps the sandbox, so that the sandbox does not need
 to reach the consumer's provider.
 
@@ -284,7 +284,7 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
    An agent client that passes only an allow-list needs the launcher
    to name the secrets in that client's configuration when it stages.
 4. **Secrets no plugin declares.** These include the token for an
-   externally hosted model (proposal 0002, open question 3), or a
+   externally hosted model (Proposal 0002, open question 3), or a
    value the consumer adds. A model directory could carry its own
    `secretspec.toml` beside `endpoint.json`, and the launch spec could
    extend that as well.
