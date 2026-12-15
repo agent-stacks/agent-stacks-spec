@@ -96,8 +96,9 @@ Appendix A reports what they did when tested against a real stack.
    (§5.4), and one sandbox around it. Two would ask the launcher to
    choose, which is the ambiguity §5.4 rules out.
 3. The directory SHOULD hold that sandbox's configuration in the
-   sandbox's own format, under the file name the sandbox documents or,
-   where it documents none, the name listed for it in Appendix B.
+   sandbox's own format. The file name SHOULD be the one the sandbox
+   documents. Where it documents none, the file name SHOULD be the one
+   Appendix B lists.
 4. The configuration is a base, not the effective configuration. It
    SHOULD hold what the stack's author decided: which hosts beyond the
    stack's own needs to allow, which paths to deny. The launcher adds
@@ -128,11 +129,12 @@ runs exactly as it does today.
 - `sandbox` — the sandbox to run the agent client under, and its base
   configuration.
 
-The carried and borrowed distinction of §6.2 applies to the sandbox's
-executable as it does to the agent client's. A stack that carries
-`nono` in its dependency set runs the same sandbox everywhere; a stack
-that relies on the host's runs whatever is installed there, and the
-launcher SHOULD say so, as §9.3 asks for the agent client.
+The carried and borrowed distinction of §6.2 applies to the sandbox
+package as it does to the agent client. A stack that carries
+`agent-sandbox-nono` in its dependency set runs the same sandbox
+everywhere. A stack that borrows it from the host runs whatever is
+installed there. The launcher SHOULD say so at every launch, as §9.3
+asks for the agent client.
 
 §6.4 currently says:
 
@@ -232,9 +234,10 @@ sandbox off to debug. The launcher MAY accept, in increasing
 precedence:
 
 1. a consumer overlay file in the sandbox's own format;
-2. command-line flags or environment variables, including one that
-   disables the sandbox for a launch, which the launcher SHOULD
-   announce on every launch where it applies.
+2. command-line flags or environment variables.
+
+One flag or variable MAY turn the sandbox off for a launch. The
+launcher SHOULD announce that on every launch where it applies.
 
 The two sandboxes compose differently. nono profiles inherit through
 `extends`, but only by name and not by path. sandbox-runtime reads
