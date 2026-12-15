@@ -257,8 +257,8 @@ for local plugins can follow
   that stand for them."
 - Proposal 0006's order, in its rule 1, gains a sentence after the
   other stacks and before the local sources: "Then each `dir` entry in
-  the `stack.json` the launch reads, in the file's order." After the
-  order it gains: "Share folders named in place of the environments'
+  the `stack.json` the launch reads, in the file's order." The quoted
+  §7 text gains, after its first paragraph: "Share folders named in place of the environments'
   own replace the active environments' share folders and the `dir`
   entries; a local source still adds."
 - Proposal 0006's Out of scope item on which agent client runs when
