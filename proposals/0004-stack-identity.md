@@ -4,8 +4,8 @@
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.1 and related sections:
   §2, §5.1, §6, §7, §9, Appendix A
 - Scope: This proposal describes how a stack identifies itself on disk
-  and at runtime, how a governance tool can find the stacks present on
-  a machine, and how an operator can require telemetry from every stack
+  and at runtime, how a detector can find the stacks present on a
+  machine, and how an operator can require telemetry from every stack
   on a machine.
 
 ## Summary
@@ -20,13 +20,14 @@ This proposal adds four things:
    naming the specification version, the stack's name (and optionally
    its version), its launcher command, its agent client, and its
    plugins.
-2. **Discovery.** A tool SHOULD find records under the `share/`
-   directories that stacks are installed into. The launcher registers
-   each launch in a known directory per user. A tool then also finds
-   stacks with no fixed location, such as a project's environment or a
-   stack assembled for one launch. Everything a tool needs
-   to determine what's in a stack can be read from files. It never has
-   to run anything in the stack.
+2. **Discovery.** A *detector*, any tool that looks for the stacks on
+   a machine, SHOULD find records under the `share/` directories that
+   stacks are installed into. The launcher registers each launch in a
+   known directory per user. A detector then also finds stacks with no
+   fixed location, such as a project's environment or a stack assembled
+   for one launch. Everything a detector needs to determine what's in a
+   stack can be read from files. It never has to run anything in the
+   stack.
 3. **Runtime identity.** Before it runs the agent client, the launcher
    SHOULD put the stack's identity into the agent client's environment and
    its OpenTelemetry resource attributes.
@@ -37,15 +38,15 @@ This proposal adds four things:
 
 ## Motivation
 
-### Governance tools provide a valid use case for adding a stack manifest
+### Detectors provide a valid use case for adding a stack record
 
-The specification deferred a stack manifest until something would
-read it. Its design decision "Why a stack has no manifest yet" says:
+The specification deferred a stack record, which it calls a stack
+manifest, until something would read it. Its design decision "Why a stack has no manifest yet" says:
 "a format specified before it has a consumer is specified from
 imagination." Three kinds of reader exist now, and each is stuck
 without one.
 
-- **Discovery tools** inventory the agents on developer machines for
+- **Detectors** inventory the agents on developer machines for
   security and governance teams. They look for known client paths
   under the home directory: `~/.claude`, `~/.local/bin/claude`, an npm
   package, an editor extension. A carried agent client runs from the
@@ -134,7 +135,7 @@ to adapt one policy to each agent client as well.
 - **Span conventions.** Which span attributes an agent client emits
   (OTel GenAI semantic conventions, OpenInference, its own names) is
   the agent client's business. Collectors translate between them.
-- **Enforcement inside the agent.** Blocking tool calls, kill switches,
+- **Enforcement inside the agent client.** Blocking tool calls, kill switches,
   and guardrails belong to a sandbox (proposal 0001), a gateway, or the
   agent client's own hooks.
 - **Agent registries and cards.** A2A Agent Cards, MCP Registry
@@ -143,7 +144,7 @@ to adapt one policy to each agent client as well.
   does not replace them.
 - **Finding agents that hide.** Records and registrations are written
   by tools that follow this specification. Someone who wants to run an
-  agent unseen can run it without either. Discovery here is
+  agent client unseen can run it without either. Discovery here is
   cooperative. Catching an agent that avoids it is the job of endpoint
   monitoring, which watches processes rather than files.
 
@@ -211,8 +212,8 @@ Optional:
   such as a CycloneDX document, which carries per-component hashes and
   the MCP servers each plugin declares.
 - `extensions`: data keyed by reverse-domain namespace, processed as
-  Agent Plugins §8.1 processes manifest extensions. A discovery or
-  governance tool MAY read its own namespace, such as an owner or a
+  Agent Plugins §8.1 processes manifest extensions. A detector MAY read
+  its own namespace, such as an owner or a
   risk tier an organization adds when it repackages a stack.
 
 A reader SHOULD report and ignore a field it does not know, so that a
@@ -559,8 +560,8 @@ with `nix profile`, the record shows up in
 
 As an environment manifest, the environment is the declaration (§6.5).
 A stack package installed into it brings its own record. Where the
-environment itself composes the agent client and plugins, the tool
-that builds the environment can write the record when it builds; until
+environment itself composes the agent client and plugins, the
+environment's builder can write the record when it builds; until
 it does, the launcher writes one per launch, as for a stack assembled
 from the command line. A project environment lives in its project, so
 its record is under that project's `.flox/run/`, which no fixed list
