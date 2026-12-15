@@ -729,9 +729,10 @@ role to a model, in the agent client's own words:
 | Claude Code | `default`, `fable`, `opus`, `sonnet`, `haiku`, `subagent` | `--model`, `ANTHROPIC_DEFAULT_FABLE_MODEL`, `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`, `ANTHROPIC_DEFAULT_HAIKU_MODEL`, `CLAUDE_CODE_SUBAGENT_MODEL` |
 | Any other | `default` | the agent client's own model setting |
 
-1. In a stack that carries models, a role names one of them, and a
-   builder SHOULD fail when it names one that is not there, naming the
-   role and the model. A stack that carries none MAY name a borrowed
+1. In a stack that declares models, a role names one of the carried
+   or externally-hosted models it declares. A builder SHOULD fail when
+   a role names one that is not there, naming the role and the model.
+   A stack that carries none MAY name a borrowed
    model by the ID its gateway lists.
 2. An agent client with no roles takes only `default`. A launcher
    SHOULD warn about a role the stack's agent client does not have,
