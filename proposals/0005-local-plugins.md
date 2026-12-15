@@ -16,7 +16,7 @@ installed under `share/agent-plugins/`, and read by the launcher
 (§7). That is right for what a stack ships, and slow for what someone
 is still writing.
 
-This proposal lets the consumer name a plugin folder at launch, a
+This proposal lets the consumer name a directory at launch, a
 **local source** (Proposal 0006). The launcher reads it as one plugin
 and stages it the same way as the stack's. Proposal 0006 decides where
 it goes in the order and what it replaces.
@@ -62,8 +62,9 @@ changing.
 
 §7 step 1 gains:
 
-> A local source is one plugin folder, laid out as Agent Plugins
-> defines. Its `plugin.json` is optional. Its name is always the
+> A local source is one directory, laid out as Agent Plugins
+> defines. A local plugin is the plugin a launcher reads from it.
+> Its `plugin.json` is optional. Its name is always the
 > folder's name (Proposal 0006).
 
 How a consumer names a local source is up to the launcher. A launcher
@@ -75,8 +76,8 @@ layout when one is named.
 §7 step 1 gains:
 
 > A launcher SHOULD NOT load a local source that has nothing to load,
-> or whose folder name is not a valid plugin name, and SHOULD say why.
-> A `SKILL.md` at the folder's root is not a skill. A launcher SHOULD
+> or whose name is not a valid plugin name, and SHOULD say why.
+> A `SKILL.md` at a local source's root is not a skill. A launcher SHOULD
 > say to move it to `skills/<skill>/SKILL.md`.
 
 This keeps §7's boundary. A source this rule skips disables that
