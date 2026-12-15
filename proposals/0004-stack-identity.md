@@ -535,15 +535,15 @@ and offered upstream if this proposal is accepted (open question 3).
 }
 ```
 
-- `required`: whether a stack may run without exporting telemetry.
+- `required`: whether a stack can run without exporting telemetry.
 - `endpoint`, `protocol`: an OTLP endpoint and protocol (`grpc` or
   `http/protobuf`).
 - `signals`: which of traces, metrics, and logs to export.
 - `headers`: header values given as references to secrets, resolved
   the way proposal 0003 resolves a plugin's secrets. A policy SHOULD
   NOT hold a header value.
-- `capture`: whether prompt text and tool arguments may be exported.
-  Every class defaults to `false`.
+- `capture`: whether prompt text and tool arguments can be exported.
+  Each `capture` key defaults to `false`.
 
 #### Launch
 
@@ -659,7 +659,7 @@ of that agent client rather than only the stack's.
 **Walking the filesystem** for `share/agent-stacks/`. It finds project
 environments without any help from the launcher, at the cost of
 reading the whole disk on every scan. A detector MAY do it, but
-discovery should not depend on it.
+discovery does not depend on it.
 
 **Requiring a span convention**, such as OpenInference or the OTel GenAI
 conventions. This specification cannot make an agent client emit one.
