@@ -29,22 +29,22 @@ This proposal adds four things:
    stack can be read from files. It never has to run anything in the
    stack.
 3. **Runtime identity.** Before it runs the agent client, the launcher
-   SHOULD put the stack's identity into the agent client's environment and
-   its OpenTelemetry resource attributes.
+   SHOULD put the stack's identity into the agent client's environment
+   and its OpenTelemetry resource attributes.
 4. **Telemetry policy.** An operator, the person or organization that
-   administers a machine, MAY require telemetry from every stack on it. The launcher translates that policy into each
-   agent client's own settings, and refuses to launch an agent client
-   it cannot configure.
+   administers a machine, MAY require telemetry from every stack on it.
+   The launcher translates that policy into each agent client's own
+   settings, and refuses to launch an agent client it cannot configure.
 
 ## Motivation
 
 ### Detectors provide a valid use case for adding a stack record
 
 The specification deferred a stack record, which it calls a stack
-manifest, until something would read it. Its design decision "Why a stack has no manifest yet" says:
-"a format specified before it has a consumer is specified from
-imagination." Three kinds of reader exist now, and each is stuck
-without one.
+manifest, until something would read it. Its design decision "Why a
+stack has no manifest yet" says: "a format specified before it has a
+consumer is specified from imagination." Three kinds of reader exist
+now, and each is stuck without one.
 
 - **Detectors** inventory the agents on developer machines for
   security and governance teams. They look for known client paths
@@ -219,8 +219,8 @@ Optional:
   the MCP servers each plugin declares.
 - `extensions`: data keyed by reverse-domain namespace, processed as
   Agent Plugins §8.1 processes manifest extensions. A detector MAY read
-  its own namespace, such as an owner or a
-  risk tier an organization adds when it repackages a stack.
+  its own namespace, such as an owner or a risk tier an organization
+  adds when it repackages a stack.
 
 A reader SHOULD warn of each field it does not know and ignore it, so
 that a newer record still reads. The reference implementation reads
@@ -324,9 +324,9 @@ A stack can be installed and launched at once.
 2. The launcher SHOULD write one file per stack location. A stack's
    location is its record's path. For a stack assembled for one launch,
    it is the plugin sources the launch read and the name of the agent
-   client it ran. Launching the same stack again
-   replaces its registration, so the directory grows with the number of
-   stacks a user runs, not the number of launches. The file name is the
+   client it ran. Launching the same stack again replaces its
+   registration, so the directory grows with the number of stacks a
+   user runs, not the number of launches. The file name is the
    launcher's choice, and a detector reads every `*.json` in the
    directory.
 3. The launcher SHOULD write the file atomically: it writes a
@@ -614,9 +614,9 @@ arguments. It reads each plugin's `source` from
 plugin built from a local path. Until it gains the two arguments, its
 record leaves out `version` and `source`. When its `harness` argument
 is a path string, the record leaves out `agentClient.version`, because
-a path names no version. Installed
-with `nix profile`, the record shows up in
-`~/.nix-profile/share/agent-stacks/`, where a detector already looks.
+a path names no version. Installed with `nix profile`, the record
+shows up in `~/.nix-profile/share/agent-stacks/`, where a detector
+already looks.
 
 As an environment manifest, the environment is the declaration (§6.5).
 A stack package installed into it brings its own record. Where the
