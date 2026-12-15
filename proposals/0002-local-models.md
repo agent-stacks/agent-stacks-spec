@@ -962,11 +962,12 @@ gateway the stack ships, or the URL the user names, is the source of
 truth.
 
 A gateway is on this machine when its host is loopback: `localhost`
-or a name under it, an address in `127.0.0.0/8`, `::1`, or an
-IPv4-mapped address in `127.0.0.0/8`. An unspecified address, as a
-server bound to every address prints it (`0.0.0.0`, `::`), is not
-loopback, and launch SHOULD NOT hand it on: it SHOULD rewrite it to
-`127.0.0.1` or `::1` before it lists models, tests protocols, points
+or a name under it, with or without a trailing dot, an address in
+`127.0.0.0/8`, `::1`, or an IPv4-mapped address in `127.0.0.0/8`. An
+unspecified address, as a server bound to every address prints it
+(`0.0.0.0`, `::ffff:0.0.0.0`, `::`), is not loopback, and launch SHOULD
+NOT hand it on: it SHOULD rewrite the first two to `127.0.0.1` and `::`
+to `::1` (ADR 0063) before it lists models, tests protocols, points
 the agent client, or tells a sandbox. A sandbox told `0.0.0.0` would
 take it for a remote host and open it on every port.
 
