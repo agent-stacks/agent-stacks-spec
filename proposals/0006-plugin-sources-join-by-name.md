@@ -100,11 +100,11 @@ The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 §7 step 1 gains:
 
 > Plugins with different names all load. When two sources hold a plugin
-> with the same name, a launcher SHOULD use the plugin from the later
-> source and not the other, and SHOULD say so, naming both sources.
+> with the same name, a launcher SHOULD use the later source's plugin.
+> It SHOULD say so, naming both directories.
 >
 > When two local sources hold a plugin with the same name, a launcher
-> SHOULD refuse the launch, naming both.
+> SHOULD refuse the launch, naming both directories.
 >
 > A plugin that does not load replaces nothing.
 >
