@@ -1168,6 +1168,13 @@ the manager talks to no gateway itself (ADR 0062, ADR 0077).
   ties a gateway that holds gigabytes of model in memory to one launch.
   The user or a service manager runs it instead
   ([§5](#5-deployment-patterns)).
+- **The gateway runs inside the sandbox.** An earlier draft ran the
+  inference servers under the stack's sandbox. An inference server
+  needs the accelerator, the memory and the model files, which a
+  sandbox around the agent client has no reason to grant, and one
+  gateway is shared by every launch. The gateway stays outside, and
+  the sandbox is told where it listens
+  ([With a sandbox](#with-a-sandbox), ADR 0061).
 - **Probing well-known local ports.** Launch could look for a gateway
   on the ports inference servers default to. A server that answers
   there may be the wrong one, so launch never scans
