@@ -29,15 +29,15 @@ used, whole, and the launcher says so.
 **Layered environments.** A consumer has a stack in their default
 environment and activates a project environment with its own stack on
 top. Today the project's stack replaces the default's, so its plugins
-disappear. They should both load.
+disappear. With this proposal, both load.
 
 **The same plugin in two environments.** The default environment and
 the project environment both carry a `secrets` plugin. The project's
-copy should win, because the project environment is the more specific
+copy wins, because the project environment is the more specific
 one.
 
 **A local folder.** A consumer passes a folder holding their own copy of
-`secrets`. Their copy should win over both stacks, for that launch.
+`secrets`. Their copy wins over both stacks, for that launch.
 
 ### Why one rule
 
