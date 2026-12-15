@@ -81,8 +81,7 @@ Appendix A reports what they did when tested against a real stack.
 - A common, sandbox-neutral policy format. See
   [Considered alternatives](#considered-alternatives).
 - Combining two sandboxes by nesting one inside the other. On macOS
-  only one Seatbelt profile applies to a process, so it fails there
-  (Appendix A).
+  only one Seatbelt profile applies to a process, so it fails there.
 - Agents that run inside a vendor's own runtime, where the stack never
   launches the agent client.
 
@@ -330,8 +329,8 @@ specific to one agent client, while a stack's sandbox should not change
 when its agent client does.
 
 **Nesting two sandboxes** (one for files, one for network). Rejected:
-on macOS a process gets one Seatbelt profile, and every nesting we
-tried failed. Both tested sandboxes filter hosts themselves, so there
+on macOS a process gets one Seatbelt profile, so a second Seatbelt
+sandbox cannot nest inside the first. Both tested sandboxes filter hosts themselves, so there
 is nothing left for a second one to do on the host.
 
 ## Rollout
