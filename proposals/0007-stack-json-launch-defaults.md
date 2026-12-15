@@ -112,7 +112,8 @@ to each.
    starts, so a launch inside one does not start the file's sandbox
    again.
 7. A reader SHOULD say when an outer active environment has a
-   `stack.json` it does not read, naming its path.
+   `stack.json` it does not read, naming its path, unless
+   `AGENT_STACKS_STACK_FILE` is `none`, which already asks for no file.
 
 ### 3. The keys
 
@@ -340,8 +341,11 @@ once it reads the file.
   `$FLOX_ENV/share`, or is handed them by the program that starts it,
   never as `--dir` or its variable.
 - `sandbox-options` are dropped with another sandbox because options
-  always belong to one sandbox, and the file's `default-model` with
-  its `model-url` because the id named a model at that URL.
+  always belong to one sandbox, and with a sandbox `--sandbox` names,
+  even the file's own, because the consumer chose that sandbox at
+  launch and the file's options must not widen it. The file's
+  `default-model` is dropped with its `model-url` because the id named
+  a model at that URL.
 
 ## Rollout
 
@@ -352,7 +356,12 @@ once it reads the file.
 2. The reference packages' stack launchers set
    `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3), no later
    than step 1.
-3. The schema is published, and the proposal goes into the
+3. The reference launcher says when an outer active environment has a
+   `stack.json` it does not read (rule 2.7). Today it says so only for
+   the `stack.json` of the project folder a `flox activate -r` was
+   started in, not for an outer environment's file, such as a home
+   `stack.json` under a project activated on top.
+4. The schema is published, and the proposal goes into the
    specification.
 
 ## Open questions
