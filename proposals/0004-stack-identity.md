@@ -539,9 +539,9 @@ and offered upstream if this proposal is accepted (open question 3).
 - `endpoint`, `protocol`: an OTLP endpoint and protocol (`grpc` or
   `http/protobuf`).
 - `signals`: which of traces, metrics, and logs to export.
-- `headers`: header values given as references to secrets, resolved
-  the way proposal 0003 resolves a plugin's secrets. A policy SHOULD
-  NOT hold a header value.
+- `headers`: each header's value, given as the name of a secret. The
+  secret holds the whole value, such as `Bearer <token>`. A policy
+  SHOULD NOT hold a header value.
 - `capture`: whether prompt text and tool arguments can be exported.
   Each `capture` key defaults to `false`.
 
@@ -560,7 +560,14 @@ and offered upstream if this proposal is accepted (open question 3).
    agent client to export, refuse to launch. Name the agent client and
    the policy file. The launcher cannot configure an agent client that
    it does not know, or one whose export is set only in its vendor's
-   admin console.
+   admin console. It also cannot give `headers` to an agent client that
+   reads them only from a config file, because proposal 0003 writes no
+   value to disk.
+4. When the policy has `headers`, declare each secret it names in the
+   launch file of proposal 0003. Do this when no plugin carries a
+   `secretspec.toml` as well.
+5. Put the header values in `OTEL_EXPORTER_OTLP_HEADERS` when Resolve
+   secrets adds the values to the environment (proposal 0003, step 3).
 
 When no policy exists, change nothing.
 
