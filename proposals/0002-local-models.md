@@ -1331,7 +1331,7 @@ Writes one JSON object, the gateway's profile, and starts nothing:
 
 A gateway package MAY add fields of its own to the profile, such as
 `agent-gateway-omlx`'s `minimumMacOS`, the oldest macOS its server
-runs on. A consumer ignores fields it does not know, so that a
+runs on. A launcher or builder ignores fields it does not know, so that a
 field added later does not break an older launcher or builder.
 
 ### `check`
