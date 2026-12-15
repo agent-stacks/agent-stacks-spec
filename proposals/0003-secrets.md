@@ -196,7 +196,10 @@ to reach the consumer's provider.
    client, such as `claude`. It `extends` the `org.agent-stacks/`
    directory of each such plugin, from any plugin source the launch
    read. The reference implementation reads several stacks and local
-   folders (ADR 0073, ADR 0074). The launch file sets
+   folders (ADR 0073, ADR 0074). `extends` lists the plugins by name,
+   in the order the launch sorts them (ADR 0073). When two files
+   declare one secret, SecretSpec uses the later declaration whole.
+   The launch file sets
    `require_reason = "agents"`. SecretSpec reads it last, so its value
    wins over one that a plugin sets:
 
@@ -248,6 +251,8 @@ A launcher that resolves secrets:
    an agent client that clears a server's environment. For Codex, the
    reference implementation writes such a name to `env_vars`
    (ADR 0045).
+5. SHOULD warn when two plugins declare one secret, naming both
+   plugins.
 
 ### 6. Bindings
 
