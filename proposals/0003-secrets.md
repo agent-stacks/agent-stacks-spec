@@ -183,8 +183,8 @@ secrets, and SHOULD NOT hold a value or name a provider (see above).
 
 §7 lists four steps. This proposal adds one between resolving the
 agent and executing it. When the stack carries a sandbox (Proposal
-0001), this step wraps the sandbox, so that the sandbox does not need
-to reach the consumer's provider.
+0001), this step runs before the sandbox starts, so that the sandbox
+does not need to reach the consumer's provider.
 
 **Resolve secrets.** When any plugin that §7 step 1 read carries
 `org.agent-stacks/secretspec.toml`:
@@ -229,10 +229,12 @@ to reach the consumer's provider.
    When the launcher cannot ask, for example under `--no-prompt`, it
    SHOULD refuse to launch, naming each missing secret and the plugin
    that declares it.
-3. **Run.** Exec
-   `secretspec run -f <launch file> --profile default -- <agent client> [args]`,
-   or `-- <sandbox> [options] -- <agent client> [args]` with a
-   sandbox.
+3. **Run.** Read the values over a pipe from
+   `secretspec export -f <launch file> --profile default --format json`.
+   Add them to the environment, and exec the agent client, or the
+   sandbox that runs it (§7 step 4). No `secretspec` process stays
+   between the launcher and the agent client, so the agent client gets
+   its signals as ADR 0030 describes.
 
    Each command names the profile. Otherwise SecretSpec takes it from
    `SECRETSPEC_PROFILE` or the consumer's configuration, and the
