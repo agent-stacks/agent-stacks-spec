@@ -933,6 +933,11 @@ wins; a later source is not merged into it:
    ([Appendix A](#describe)). It never runs `bin/<stack>-gateway` to
    ask: that starts the gateway.
 
+If Proposal 0007 is adopted, the model keys of the `stack.json` a
+launch reads also name a model. Its `model-url`, `model-api` and `default-model` sit
+between **Environment** and **The stack's models**, as its §7 says
+(ADR 0075).
+
 When none of these names an endpoint, launch stops and says how to
 name one: `--model-url`, `AGENT_STACKS_MODEL_URL`, or, for a stack
 that ships a gateway, the command that starts it.
@@ -954,8 +959,9 @@ take it for a remote host and open it on every port.
 
 Every source can name several models, which a single model variable
 could not. Every model the endpoint lists is offered to the agent
-client; `--default-model` and `AGENT_STACKS_DEFAULT_MODEL` choose the
-one to start with, and win over the declared `default`. With none
+client; `--default-model`, `AGENT_STACKS_DEFAULT_MODEL` and a
+`stack.json`'s `default-model` (Proposal 0007) choose the one to start
+with, and win over the declared `default`. With none
 chosen and one model offered, launch starts the agent client on it.
 With several, the launcher MAY ask on a terminal which one to start
 with, for this launch only. Otherwise it SHOULD stop, naming how to
