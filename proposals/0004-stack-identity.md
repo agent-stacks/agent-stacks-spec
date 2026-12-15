@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.1 and related sections:
-  §2, §5.1, §6, §7, §9, Appendix A
+  §2, §5.1, §5.2, §6, §7, §9, Appendix A, and two design decisions
 - Scope: This proposal describes how a stack identifies itself on disk
   and at runtime, how a detector can find the stacks present on a
   machine, and how an operator can require telemetry from every stack
@@ -630,6 +630,36 @@ of prefixes reaches. Registration is how a detector finds it.
 As a command line, `agent-stacks launch claude` writes a record into
 its staging directory, with `provenance` taken from how it resolved
 the agent client, and puts that record inline in its registration.
+
+### 7. Other changes to the specification
+
+- §2 changes as [Conformance](#5-conformance) says.
+- §5.1 gains the record in its layout ([Layout](#layout)).
+- §5.2's second paragraph becomes: "A stack needs nothing else. A
+  built stack carries one generated record per launcher (§5.1). There
+  is no per-agent-client configuration tree. `share/agent-plugins/`
+  lists the plugins, and each plugin describes itself."
+- §6 gains [Build](#build): a builder writes the record from the
+  declaration.
+- §7 gains the **Identify** and **Configure telemetry** steps. Its
+  sentence "The launcher name is the only clue, and §11.1 records that
+  gap" becomes "The stack's record names its agent client (§5.1)."
+- §9 gains the launcher recommendations in
+  [Registering a launch](#registering-a-launch) and
+  [Where it lives](#where-it-lives).
+- §11.1 keeps its heading. Its text becomes: "Answered in 0.2.0. A
+  built stack carries a record (§5.1), and §7 and §9 say how a tool
+  finds it and reads it. The name `stack.json` is used for an author's
+  launch defaults."
+- Appendix A gains the lines in [Conformance](#5-conformance).
+- The design decision "Why a stack has no manifest yet" keeps its
+  heading. Its text becomes the argument of this proposal's
+  [Motivation](#motivation): detectors now read a record, and the
+  builder writes it, so it is not a second source of truth. It gains:
+  "The name `stack.json` is used for an author's launch defaults."
+- The design decision "Why recommendations rather than requirements"
+  gains: "One requirement is the exception. A built stack carries its
+  record (§2), because every other claim a stack makes rests on it."
 
 ## Considered alternatives
 
