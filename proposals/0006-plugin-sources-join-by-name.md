@@ -85,15 +85,15 @@ rules that disagree.
 > Several stacks merged into one environment share one
 > `share/agent-plugins/` and count as one source. The tool that builds
 > that environment decides their collisions, under §6.1, not this rule.
+>
+> Whether a launcher reads stacks other than its own is up to the
+> launcher. A built stack's launcher (`bin/<stack-name>`) SHOULD read
+> only its own stack and the local sources the consumer names. That way,
+> running it inside an environment does not quietly pick up that
+> environment's plugins. An agent stack client that assembles a stack
+> at launch (§6.5) MAY read the stacks it finds.
 
 The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
-
-Whether a launcher reads stacks other than its own is up to the
-launcher. A built stack's launcher (`bin/<stack-name>`) SHOULD read only
-its own stack and the local sources the consumer names, so running it
-inside an environment does not quietly pick up that environment's
-plugins. A launcher that assembles a stack at launch, as in §6.5, reads
-the stacks it finds.
 
 ### 2. Plugins are joined by name
 
