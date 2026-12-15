@@ -248,9 +248,9 @@ An endpoint speaks one or more protocols, and so does an agent client.
 Launch matches them; the agent client never works out the protocol
 itself.
 
-1. Launch SHOULD take the protocols both sides speak, and prefer the
+1. The launcher SHOULD take the protocols both sides speak, and prefer the
    agent client's native one.
-2. When there are none, launch SHOULD refuse to launch, naming the
+2. When there are none, the launcher SHOULD refuse to launch, naming the
    agent client, the endpoint, and what each speaks. It MAY suggest a
    router in front of the endpoint.
 3. Launch then configures the agent client in the agent client's own
@@ -872,7 +872,7 @@ staged (ADR 0048). Step 2 happens in **Stage** and **Exec**.
    stops the launch. When nothing answers, the launcher SHOULD refuse to launch, say that the
    model gateway is not up, and name the command that starts it, e.g.
    "the model gateway isn't up yet: run caveman-stack-gateway". If any
-   other step fails, the stack SHOULD refuse to launch and show the
+   other step fails, the launcher SHOULD refuse to launch and show the
    error to the consumer.
 2. **Give the models to the agent client**, using the agent client's
    configuration (an environment variable, a generated file in the
@@ -975,8 +975,8 @@ A gateway is on this machine when its host is loopback: `localhost`
 or a name under it, with or without a trailing dot, an address in
 `127.0.0.0/8`, `::1`, or an IPv4-mapped address in `127.0.0.0/8`. An
 unspecified address, as a server bound to every address prints it
-(`0.0.0.0`, `::ffff:0.0.0.0`, `::`), is not loopback. Launch SHOULD NOT
-hand it on. It SHOULD rewrite the first two to `127.0.0.1` and `::` to
+(`0.0.0.0`, `::ffff:0.0.0.0`, `::`), is not loopback. The launcher SHOULD
+NOT hand it on. It SHOULD rewrite the first two to `127.0.0.1` and `::` to
 `::1` (ADR 0063) before it lists models, tests protocols, points
 the agent client, or tells a sandbox. A sandbox told `0.0.0.0` would
 take it for a remote host and open it on every port.
@@ -1008,12 +1008,12 @@ declares the protocols (no `--model-api`, no
 `AGENT_STACKS_MODEL_PROTOCOLS`, no `endpoint.protocols`, no
 `describe`):
 
-1. For a loopback endpoint, launch MAY send a test request to the
+1. For a loopback endpoint, the launcher MAY send a test request to the
    path of each protocol the agent client speaks
    ([§1](#protocol-names)) and use the protocols that answer. The reference launcher sends `POST` with the body `{}`,
    which names no model, so nothing loads or runs; a `404` or `405`
    means the path is not served, and any other answer that it is.
-2. For any other host, launch SHOULD NOT send test requests. It SHOULD
+2. For any other host, the launcher SHOULD NOT send test requests. It SHOULD
    stop and ask for the protocol, naming `--model-api` and
    `AGENT_STACKS_MODEL_PROTOCOLS`. A test request to a remote endpoint
    can be logged as an error or billed.
@@ -1022,7 +1022,7 @@ declares the protocols (no `--model-api`, no
 
 An agent client that does not know a model's context window guesses,
 and a guess that is too large lets a conversation outgrow what the
-server holds before the agent client compacts it. Launch SHOULD hand
+server holds before the agent client compacts it. The launcher SHOULD hand
 the agent client each model's window, from the first source that
 knows it:
 
@@ -1035,7 +1035,7 @@ knows it:
    models agents run locally are trained for: too small a guess only
    compacts early.
 
-Launch SHOULD check each window it knows against what the agent
+The launcher SHOULD check each window it knows against what the agent
 client needs to hold its own instructions and tools. A model below
 that is not offered. A launcher MAY offer a model in a band above that
 floor with a warning (ADR 0048). A default is not checked, since it is
