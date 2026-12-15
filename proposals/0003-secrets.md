@@ -223,7 +223,8 @@ to reach the consumer's provider.
 2. **Check.** Run `secretspec check -f <launch file>`. In a terminal,
    SecretSpec asks for each missing required secret and stores it
    with the consumer's provider. A launcher with its own interface MAY
-   ask there instead, and store each answer with `secretspec set`.
+   ask there instead, and store each answer with
+   `secretspec set NAME --from-file -`, the value on standard input.
    When the launcher cannot ask, for example under `--no-prompt`, it
    SHOULD refuse to launch, naming each missing secret and the plugin
    that declares it.
