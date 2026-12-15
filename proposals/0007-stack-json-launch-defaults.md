@@ -207,34 +207,39 @@ key.
 ### 5. `dir` and paths
 
 1. With [Proposal 0006](https://github.com/agent-stacks/agent-stacks-spec/pull/16),
-   `dir` entries are read in the order that the change to 0006 in
+   a reader reads the `dir` entries in the order that the change to
+   0006 in
    [Changes to the spec and other proposals](#7-changes-to-the-spec-and-other-proposals)
    gives.
-2. Without Proposal 0006, a reader checks `dir` as rule 6.1 says,
-   warns once per launch, when the file sets a non-empty `dir`, that it
-   does not use it, and reads plugins as today, from the innermost
-   active environment's share folder.
+2. Without Proposal 0006, a reader checks `dir` as rule 6.1 says. When
+   the file sets a non-empty `dir`, the reader warns once per launch
+   that it does not use it. It reads plugins as today, from the
+   innermost active environment's share folder.
 3. Each entry is a share folder, as `--dir` takes, and supplies only
-   its `agent-plugins/<name>`. An entry that is missing or not a
-   folder is set aside with a warning; it does not stop the launch.
+   its `agent-plugins/<name>`. A reader sets aside, with a warning, an
+   entry that is missing or not a folder. Such an entry does not stop
+   the launch.
 4. Models come from the last share folder that holds an
-   `agent-models/` folder, among the `--dir` folders when there are
-   any, else among those the variable names, else among the
-   environment share folders of rule 5.5 in the order rule 5.1 gives.
-   A `dir` entry never supplies models (rule 5.3).
+   `agent-models/` folder. A reader looks among the `--dir` folders
+   when there are any. Else it looks among those the variable names.
+   Else it looks among the environment share folders of rule 5.5, in
+   the order rule 5.1 gives. A `dir` entry never supplies models
+   (rule 5.3).
 5. `--dir`, else its variable, replaces the environment share folders
-   plugins come from (the innermost one's, or with Proposal 0006 every
-   active environment's) and, with Proposal 0006, the `dir` entries:
-   `--dir` and its variable both mean "read exactly these share
-   folders". A reader finds the active environments' share folders
-   itself, or the program that starts it hands them over as the
-   environment share folders, never as `--dir` or its variable. So,
-   with Proposal 0006, a launch with no `--dir` and no variable reads
-   the `dir` entries after those folders, in the order rule 5.1 gives.
-6. A relative path is joined to the folder of the file's path, and
-   each path is cleaned as text, removing `.` and `..` without
-   resolving links.
-7. `~` and `$VARS` are not expanded.
+   that plugins come from. These are the innermost environment's
+   share folder, or with Proposal 0006 every active environment's.
+   With Proposal 0006, `--dir` or its variable also replaces the `dir`
+   entries. `--dir` and its variable both mean "read exactly these
+   share folders". A reader finds the active environments' share
+   folders itself, or gets them from the program that starts it. That
+   program hands them over as the environment share folders, never as
+   `--dir` or its variable. So, with Proposal 0006, a launch with no
+   `--dir` and no variable reads the `dir` entries after those
+   folders, in the order rule 5.1 gives.
+6. A reader joins a relative path to the folder of the file's path. It
+   cleans each path as text: it removes `.` and `..` and does not
+   resolve links.
+7. A reader does not expand `~` and `$VARS`.
 
 ### 6. Errors
 
