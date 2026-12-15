@@ -51,10 +51,9 @@ synced from the cloud; and migrating a file across major versions.
   [The keys](#3-the-keys).
 - **Active environment**: an environment the consumer has entered; the
   innermost is the one entered last.
-- **Reference launcher**: the reference implementation's agent stack
-  client, as
-  [Proposal 0002](https://github.com/agent-stacks/agent-stacks-spec/pull/7)
-  calls it; not a stack's own launcher.
+- **Reference implementation**: agent-stacks-cli, the agent stack
+  client that Proposals 0001 to 0006 also cite; not a stack's own
+  launcher.
 
 ## Proposal
 
@@ -134,7 +133,7 @@ Flags, variables, agent client names and sandbox names are the reference
 launcher's until a shared vocabulary exists. Other readers refuse or
 set aside an unknown one under rule 6.2. `agent` and `sandbox` are
 single names, never paths. Keys inside `sandbox-options` are the
-sandbox's own, except `modelGateway`, which the reference launcher
+sandbox's own, except `modelGateway`, which the reference implementation
 sets itself for the model gateway it hands the agent client. A
 `plugin` key
 for local plugins can follow
@@ -333,7 +332,7 @@ key.
 
 ### 8. Bindings
 
-This subsection is non-normative. It describes the reference launcher
+This subsection is non-normative. It describes the reference implementation
 (ADR 0075).
 
 - In Flox, the project folder is `$FLOX_ENV_PROJECT`, read only when
@@ -354,7 +353,7 @@ This subsection is non-normative. It describes the reference launcher
   sandbox.
 - The file is read at each launch, so a checked-out branch can change
   the sandbox and the model endpoint the agent client talks to. The
-  reference launcher writes none of the consumer's own credentials for
+  reference implementation writes none of the consumer's own credentials for
   that endpoint, at most a placeholder, but the agent client still
   inherits the consumer's environment, and agent clients differ: one
   may send credentials
@@ -381,14 +380,14 @@ This subsection is non-normative. It describes the reference launcher
 
 ## Rollout
 
-1. The reference launcher reads the file, warns about an unused `dir`
+1. The reference implementation reads the file, warns about an unused `dir`
    (rule 5.2), reads `launch --dir -- codex` as rule 4.4 says, and shows
    the values it took from the file, and the file's path, in `doctor`
    (rule 2.5).
 2. The reference packages' stack launchers set
    `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3), no later
    than step 1.
-3. The reference launcher says when an outer active environment has a
+3. The reference implementation says when an outer active environment has a
    `stack.json` it does not read (rule 2.7). Today it says so only for
    the `stack.json` of the project folder a `flox activate -r` was
    started in, and only while `AGENT_STACKS_STACK_FILE` is unset, not
