@@ -344,7 +344,7 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
 5. **Launcher or activation.** In the Flox binding, a `[plugins]`
    secrets plugin could resolve secrets at activation instead of at
    launch. Today activation keeps fetched values in environment
-   snapshots on disk, which §5 rules out.
+   snapshots on disk, which Launch rule 1 ([§5](#5-launch)) rules out.
 6. **Provider policy.** Can an organization require a provider, such
    as its own Vault, for the stacks it publishes?
 7. **Namespace.** `org.agent-stacks` assumes the project's domain,
