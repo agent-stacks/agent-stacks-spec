@@ -21,10 +21,10 @@ This proposal adds four things:
    its version), its launcher command, its agent client, and its
    plugins.
 2. **Discovery.** A tool SHOULD find records under the `share/`
-   directories that stacks are installed into, and the launcher
-   registers each launch in a known directory per user, so that stacks
-   with no fixed location (e.g. a project's environment, a stack
-   assembled for one launch) can be found too. Everything a tool needs
+   directories that stacks are installed into. The launcher registers
+   each launch in a known directory per user. A tool then also finds
+   stacks with no fixed location, such as a project's environment or a
+   stack assembled for one launch. Everything a tool needs
    to determine what's in a stack can be read from files. It never has
    to run anything in the stack.
 3. **Runtime identity.** Before it runs the agent client, the launcher
