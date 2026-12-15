@@ -649,9 +649,11 @@ Spec §6.1 gains three optional fields:
   no `bin/<stack-name>-gateway`.
 - `modelRoles` — the model the agent client uses for each of its
   roles (see [Model roles](#model-roles)). Every agent client has the
-  role `default`, the model it starts with. When the declaration names
-  no `default`, launch starts the agent client on the first model the
-  gateway offers.
+  role `default`, the model it starts with. When nothing names the
+  model to start with and the gateway offers one, launch starts the
+  agent client on it. With several, the launcher MAY ask on a terminal
+  which one, for this launch only. Otherwise it SHOULD stop and say
+  how to choose one (ADR 0077).
 
 Each model has a `name`, which is its directory under
 `share/agent-models/`. A declaration SHOULD be explicit about whether a
@@ -953,9 +955,11 @@ take it for a remote host and open it on every port.
 Every source can name several models, which a single model variable
 could not. Every model the endpoint lists is offered to the agent
 client; `--default-model` and `AGENT_STACKS_DEFAULT_MODEL` choose the
-one to start with, and win over the declared `default`. With several
-models and none chosen, launch starts the agent client on the first
-one offered, and the agent client's own picker offers the rest.
+one to start with, and win over the declared `default`. With none
+chosen and one model offered, launch starts the agent client on it.
+With several, the launcher MAY ask on a terminal which one to start
+with, for this launch only. Otherwise it SHOULD stop, naming how to
+choose one (ADR 0077). The agent client's own picker offers the rest.
 
 `--model-api` is singular on purpose. It means "use this one", where
 the lists in the environment and in `model.json` say what the
@@ -1144,8 +1148,8 @@ The reference implementation (Appendix B) is the first slice:
 
 A carried model of several gigabytes needs a package store that takes
 files that large; until one does, borrowing is how most models are
-tried. After the first slice: Linux with NVIDIA accelerators, a model
-picker in launch, an Ollama gateway, secrets for externally-hosted
+tried. After the first slice: Linux with NVIDIA accelerators, an
+Ollama gateway, secrets for externally-hosted
 endpoints (Proposal 0003), and a router a stack can name.
 
 ## Open questions
