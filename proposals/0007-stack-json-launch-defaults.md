@@ -243,19 +243,30 @@ key.
 
 ### 6. Errors
 
-1. A broken file stops the launch: a path whose folder entry exists (a
-   dangling link included) but is not a readable regular file, bad JSON,
-   a schema violation, a `$schema` that is not a stack-file schema URL
-   (one trailing `#` is allowed), an unsupported or missing version, a
-   known key given twice, a key
-   that differs from a known key only in ASCII case, a top-level
-   `modelGateway` key in the file's `sandbox-options` when those options
-   reach the sandbox, a file too large for the reader (which SHOULD
-   accept 1 MiB), a project folder that cannot be inspected, or an
-   `AGENT_STACKS_STACK_FILE` that is relative or names a missing file.
-2. A reader MAY refuse, or set aside with a warning, a value it cannot
-   use, such as an unknown agent name or a sandbox for an agent client
-   that cannot run in one; either way it names the value.
+1. A broken file stops the launch. A file is broken in each of these
+   cases:
+
+   - A path whose folder entry exists but is not a readable regular
+     file. A dangling link is such an entry.
+   - Bad JSON.
+   - A schema violation.
+   - A `$schema` that is not a stack-file schema URL. A reader accepts
+     one trailing `#`.
+   - An unsupported or missing version.
+   - A known key given twice.
+   - A key that differs from a known key only in ASCII case.
+   - A top-level `modelGateway` key in the file's `sandbox-options`,
+     when those options reach the sandbox.
+   - A file too large for the reader. A reader SHOULD accept a file of
+     1 MiB.
+   - A project folder that the reader cannot inspect.
+   - An `AGENT_STACKS_STACK_FILE` that is relative or names a missing
+     file.
+
+2. A reader MAY refuse a value it cannot use, or set it aside with a
+   warning. An unknown agent name is such a value. So is a sandbox for
+   an agent client that cannot run in one. Either way, the reader names
+   the value.
 3. An unknown key warns once per launch.
 
 ### 7. Changes to the spec and other proposals
