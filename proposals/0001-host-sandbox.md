@@ -243,7 +243,9 @@ which works the same for both. Today the layers are options, not files
 in the sandbox's format ([What runs today](#what-runs-today)).
 
 Whether a stack author can set limits a consumer cannot loosen is left
-open (see [Open questions](#open-questions)).
+open (see [Open questions](#open-questions)). In the reference
+implementation a consumer can loosen every limit: the stack's options
+are a variable, and a variable is no boundary (ADR 0036).
 
 ### 5. Other changes to the specification
 
@@ -352,7 +354,9 @@ Each step is usable on its own, and each tells the next what to keep.
    consumer cannot loosen, such as hosts that stay blocked? A platform
    team distributing a stack will want that; a developer debugging one
    will not. nono can partly express it; sandbox-runtime cannot without
-   the launcher enforcing it.
+   the launcher enforcing it. Today the consumer can loosen every limit
+   (ADR 0036), and `--sandbox` sets aside the options of a `stack.json`
+   (ADR 0075).
 2. **What does an agent client need?** Its API and authentication hosts,
    state directories, and terminal access are facts about the agent
    client, not the stack, and change with its releases. Where should
