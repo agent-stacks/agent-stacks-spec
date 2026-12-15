@@ -186,13 +186,15 @@ agent and executing it. When the stack carries a sandbox (Proposal
 0001), this step wraps the sandbox, so that the sandbox does not need
 to reach the consumer's provider.
 
-**Resolve secrets.** When any plugin under `share/agent-plugins/`
-carries `org.agent-stacks/secretspec.toml`:
+**Resolve secrets.** When any plugin that §7 step 1 read carries
+`org.agent-stacks/secretspec.toml`:
 
 1. **Write a launch file**, a `secretspec.toml` for this launch, into
    the per-launch staging directory. Its
-   project is named for the stack, and it `extends` each plugin's
-   `org.agent-stacks/` directory:
+   project is named for the stack. It `extends` the `org.agent-stacks/`
+   directory of each such plugin, from any plugin source the launch
+   read. The reference implementation reads several stacks and local
+   folders (ADR 0073, ADR 0074):
 
    ```toml
    [project]
