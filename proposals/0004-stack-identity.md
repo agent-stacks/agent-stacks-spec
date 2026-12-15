@@ -747,7 +747,7 @@ documentation. It belongs to adapters, not to this specification, and
 will go stale.
 
 | Agent client | How export is turned on | Prompt text by default | Launcher can configure it |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Claude Code | `CLAUDE_CODE_ENABLE_TELEMETRY=1` and the standard `OTEL_*` variables; traces are in beta | Off | Yes, through the environment |
 | Codex CLI | The `[otel]` table in its config file | Off | Yes, through a staged config file |
 | Gemini CLI | `telemetry.*` settings or `GEMINI_TELEMETRY_*` variables | On | Yes; the adapter has to turn prompt logging off |
@@ -767,7 +767,7 @@ up when it is installed the ways known as of November 2026, so that a
 detector knows where to look. It will grow.
 
 | Installed with | Where the record lands |
-|---|---|
+| --- | --- |
 | `nix profile` | `~/.nix-profile/share/agent-stacks/`, or `$XDG_STATE_HOME/nix/profile/share/agent-stacks/` when Nix's `use-xdg-base-directories` is set |
 | The default Nix profile | `/nix/var/nix/profiles/default/share/agent-stacks/` |
 | NixOS or nix-darwin system packages | `/run/current-system/sw/share/agent-stacks/` |
