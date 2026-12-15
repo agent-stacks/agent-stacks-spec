@@ -64,7 +64,8 @@ changing.
 
 > A local source is one directory, laid out as Agent Plugins
 > defines. A local plugin is the plugin a launcher reads from it.
-> Its `plugin.json` is optional. Its name is always the
+> A launcher reads a local source without a `plugin.json` as a plugin
+> whose `plugin.json` holds only its name. Its name is always the
 > folder's name (Proposal 0006).
 
 How a consumer names a local source is up to the launcher. A launcher
