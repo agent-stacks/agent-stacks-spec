@@ -418,7 +418,7 @@ Every model file has an entry:
 - `path` — relative to the directory of `entry` (the directory
   itself when `entry` is one), whatever the layout. For `hf-cache`
   that is the snapshot directory.
-- `role` — one of the roles below.
+- `role` — one of the file roles below.
 - `sha256` — the file's digest, which pins it.
 - `size` — its size in bytes.
 
@@ -427,7 +427,7 @@ The `path` and `sha256` pairs are the digest list an OpenSSF
 manifest holds, so a model directory is one step from a signed one.
 Signing itself is out of scope.
 
-| Role | The file |
+| File role | The file |
 | --- | --- |
 | `weights` | tensors: a GGUF file or shard, a safetensors file |
 | `config` | the model's configuration, such as `config.json` |
@@ -439,7 +439,7 @@ Signing itself is out of scope.
 | `draft` | a draft model for speculative decoding |
 | `other` | anything else |
 
-A gateway finds the files its server needs by role. llama.cpp, for
+A gateway finds the files its server needs by file role. llama.cpp, for
 one, needs `mmproj` beside the GGUF it loads.
 
 ##### `config.quantization` and `config.capabilities`
@@ -652,7 +652,7 @@ Spec §6.1 gains three optional fields:
   environment that runs a gateway of its own over them; it then ships
   no `bin/<stack-name>-gateway`.
 - `modelRoles` — the model the agent client uses for each of its
-  roles (see [Model roles](#model-roles)). Every agent client has the
+  model roles (see [Model roles](#model-roles)). Every agent client has the
   role `default`, the model it starts with. When nothing names the
   model to start with and the gateway offers one, launch starts the
   agent client on it. With several, the launcher MAY ask on a terminal
@@ -832,7 +832,7 @@ tools can call its `describe` and `status`. That alone is enough for
 launch to look for the gateway
 ([Finding the endpoint](#finding-the-endpoint)): a stack that names a
 gateway does not launch while that gateway is down, unless an earlier
-source names an endpoint.
+place names an endpoint.
 
 The stack's own gateway SHOULD have the following properties:
 
@@ -930,8 +930,8 @@ model flag, a model variable, the stack's gateway package
 client runs as it does today. `AGENT_STACKS_MODEL_ROLES` alone names
 no model ([Model roles](#model-roles)).
 
-It looks in this order, and the first source that names an endpoint
-wins; a later source is not merged into it:
+It looks in these places, in this order. The first place that names an
+endpoint wins; a later place is not merged into it:
 
 1. **Flags.** `--model-url <url>` names the endpoint,
    `--model-api <protocol>` the protocol to use, and
@@ -981,7 +981,7 @@ hand it on. It SHOULD rewrite the first two to `127.0.0.1` and `::` to
 the agent client, or tells a sandbox. A sandbox told `0.0.0.0` would
 take it for a remote host and open it on every port.
 
-Every source can name several models, which a single model variable
+Every place can name several models, which a single model variable
 could not. Every model the endpoint lists is offered to the agent
 client; `--default-model`, `AGENT_STACKS_DEFAULT_MODEL` and a
 `stack.json`'s `default-model` (Proposal 0007) choose the one to start
@@ -998,7 +998,7 @@ the lists in the environment and in `model.json` say what the
 endpoint can do and leave the choice to the matching in
 [§1](#matching-protocols).
 
-When a source names an endpoint but not its protocols, launch uses the
+When a place names an endpoint but not its protocols, launch uses the
 `endpoint.protocols` of the models the stack declares at that URL. Else
 it uses the gateway package's `describe` when the endpoint came from it
 (ADR 0048). Otherwise
@@ -1269,7 +1269,7 @@ builder, a launcher and other tools can drive any inference server
 the same way. Reaching a gateway needs only what
 [§1](#what-a-model-gateway-does-for-launch) lists. The `gateway`
 field ([§4](#4-declaration)), `bin/<stack-name>-gateway`
-([§3](#3-build)) and the fourth source of
+([§3](#3-build)) and the fourth place of
 [Finding the endpoint](#finding-the-endpoint) assume a package with
 this appendix's `describe` and `serve`.
 
