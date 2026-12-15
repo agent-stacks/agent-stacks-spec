@@ -1,7 +1,7 @@
 # Writing style
 
 This file says how the specification and the proposals are written.
-Reviews hold every change to it.
+Every review checks a change against this file.
 
 ## Terms
 
