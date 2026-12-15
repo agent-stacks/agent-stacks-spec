@@ -12,12 +12,12 @@
 ## Summary
 
 Today, a stack is limited to whatever models are provided by an agent
-client. This proposal makes models a first-class feature of a stack,
+client. This proposal makes models a feature of a stack,
 either carried by the stack or hosted elsewhere and referenced by
 the stack. The words it uses for these, such as carried, borrowed and
 model gateway, are defined in [Terms](#terms).
 
-Defining a model in a stack has four unique considerations:
+Defining a model in a stack has four considerations:
 
 1. **Layout.** A stack MAY define models under
    `<stack root>/share/agent-models/`, one directory per model, each
@@ -51,13 +51,13 @@ gateway does for a launcher to use it.
 
 ## Motivation
 
-The choice of model has perhaps the biggest impact on how an agent
+The choice of model has the biggest impact on how an agent
 stack behaves. By making models part of the definition of a stack, we
 can make stacks more self-contained and reproducible.
 
 ### Use cases
 
-This proposal is informed by two real-world use cases:
+This proposal is informed by two use cases:
 
 **Data privacy.** A person or a team wants an agent to have access to
 data without sending it to a third party. This could be medical or
@@ -65,7 +65,7 @@ financial records, a private codebase, or company IP.
 
 **Compliance.** An organization may be required to comply with
 regulations that restrict where data may be processed. If so, it may
-need the ability to host a model on its own hardware, possibly with no
+need the ability to host a model on its own hardware, in some cases with no
 network access at all (e.g. in air-gapped environments).
 
 ### Architectural implications
@@ -91,13 +91,13 @@ network access at all (e.g. in air-gapped environments).
 4. **Models are not responsible for enforcing the behavior of the agent
    client.** If a stack declares a local model, and the agent client
    uses a cloud model instead, the only way to prevent this behavior is
-   by restricting the agent client's network access. Notably, this is
+   by restricting the agent client's network access. This is
    the only way to guarantee that data is not being leaked to a third
    party.
 
 ### Externally-hosted models
 
-Open models are increasingly run somewhere other than the consumer's own
+Open models are also run somewhere other than the consumer's own
 machine:
 
 1. A virtual machine running in the cloud.
