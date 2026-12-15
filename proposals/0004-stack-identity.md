@@ -274,8 +274,8 @@ them.
 
 1. A builder SHOULD write the record from the declaration (§6). An
    author SHOULD NOT write one by hand.
-2. A builder SHOULD validate the record against its schema and fail
-   the build rather than emit one that does not validate, as §10(3)
+2. A builder SHOULD validate the record against its schema. A builder
+   SHOULD fail the build on a record that does not validate, as §10(3)
    asks of the plugin tree.
 3. A builder MAY write a bill of materials beside the record and name
    it in `bom`.
@@ -290,8 +290,9 @@ learns what they are by reading files.
 #### Where records are
 
 1. A detector SHOULD look for `agent-stacks/*.json` under each `share/`
-   directory that stacks are installed into: the system and per-user
-   prefixes of the package managers in use, and each user's profiles.
+   directory that stacks are installed into. These are the system and
+   per-user prefixes of the package managers in use, and each user's
+   profiles.
    [Appendix B](#appendix-b-where-installed-stacks-land) lists the ones
    known today. The list will grow, which is why it is an appendix.
 2. A detector MAY also look in a content-addressed store
@@ -521,10 +522,11 @@ and offered upstream if this proposal is accepted (open question 3).
    directory. Never edit the consumer's agent configuration (§9(1)).
 2. Set every capture setting the agent client has explicitly, to off
    where the policy says off, rather than relying on its defaults.
-3. When `required` is `true` and the agent client cannot be configured
-   to export (it is unknown to the launcher, or its export is set only
-   in its vendor's admin console), refuse to launch, naming the agent
-   client and the policy file.
+3. When `required` is `true` and the launcher cannot configure the
+   agent client to export, refuse to launch. Name the agent client and
+   the policy file. The launcher cannot configure an agent client that
+   it does not know, or one whose export is set only in its vendor's
+   admin console.
 
 When no policy exists, change nothing.
 
