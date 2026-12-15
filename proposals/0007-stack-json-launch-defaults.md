@@ -343,7 +343,7 @@ once it reads the file.
 - `sandbox-options` are dropped with another sandbox because options
   always belong to one sandbox, and with a sandbox `--sandbox` names,
   even the file's own, because the consumer chose that sandbox at
-  launch and the file's options must not widen it. The file's
+  launch and the file's options never widen it. The file's
   `default-model` is dropped with its `model-url` because the id named
   a model at that URL.
 
@@ -359,8 +359,9 @@ once it reads the file.
 3. The reference launcher says when an outer active environment has a
    `stack.json` it does not read (rule 2.7). Today it says so only for
    the `stack.json` of the project folder a `flox activate -r` was
-   started in, not for an outer environment's file, such as a home
-   `stack.json` under a project activated on top.
+   started in, and only while `AGENT_STACKS_STACK_FILE` is unset, not
+   for an outer environment's file, such as a home `stack.json` under
+   a project activated on top.
 4. The schema is published, and the proposal goes into the
    specification.
 
