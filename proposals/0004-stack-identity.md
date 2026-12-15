@@ -505,12 +505,19 @@ and offered upstream if this proposal is accepted (open question 3).
 
 #### Where it lives
 
-1. A launcher SHOULD read a telemetry policy from a system location,
-   `/etc/agent-stacks/policy.json` on Linux and
-   `/Library/Application Support/agent-stacks/policy.json` on macOS,
-   and from a user location, `$XDG_CONFIG_HOME/agent-stacks/policy.json`.
-   Where both set a field, the system file wins, because it is the one
-   an operator deploys, typically through device management.
+1. A launcher SHOULD read a telemetry policy from one of two
+   locations:
+
+   - The system location is `/etc/agent-stacks/policy.json` on Linux,
+     and `/Library/Application Support/agent-stacks/policy.json` on
+     macOS.
+   - The user location is `$XDG_CONFIG_HOME/agent-stacks/policy.json`,
+     or `~/.config/agent-stacks/policy.json` when `XDG_CONFIG_HOME` is
+     unset or relative.
+
+   When the system file exists, the launcher SHOULD use it alone and
+   ignore the user file. An operator deploys the system file, for
+   example through device management.
 2. A stack SHOULD NOT carry a telemetry policy, and a launcher SHOULD
    ignore one that it does.
 
