@@ -860,7 +860,10 @@ resolving the agent and executing it):
    [Finding the endpoint](#finding-the-endpoint), and confirm that it
    is accepting requests, lists the models, and speaks a protocol the
    agent client speaks ([§1](#1-model-gateways-and-protocols)). When
-   nothing answers, the launcher SHOULD refuse to launch, say that the
+   a remote endpoint does not answer the list, for example because it
+   wants a credential, the agent client is offered the models the
+   stack declares at its URL. A model gateway that lists no model
+   stops the launch. When nothing answers, the launcher SHOULD refuse to launch, say that the
    model gateway is not up, and name the command that starts it, e.g.
    "the model gateway isn't up yet: run caveman-stack-gateway". If any
    other step fails, the stack SHOULD refuse to launch and show the
