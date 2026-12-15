@@ -25,8 +25,9 @@ Defining a model in a stack has four unique considerations:
    has its model files beside it, in `files/`. A model hosted
    elsewhere has no files, and its `model.json` says where the model
    is hosted.
-2. **Build.** For models hosted by the stack, the model file is fetched
-   when the stack is built, and digest-pinned for reproducibility. The
+2. **Build.** For models hosted by the stack, the builder fetches each
+   model file when it builds the stack, and pins it by digest for
+   reproducibility. The
    builder resolves the gateway package that serves them, and links it
    similar to how spec §8 resolves a plugin's runtimes. The build SHOULD
    fail if either of these steps fails.
@@ -849,9 +850,9 @@ The stack's own gateway SHOULD have the following properties:
    those processes dynamically-assigned ports, to avoid port
    conflicts.
 5. **Server state is per-stack.** Some servers default to writing
-   models, cache, and configuration to a user's home directory; this
-   data SHOULD instead be written to a per-stack state directory,
-   outside the stack, which is read-only. This state SHOULD NOT
+   models, cache, and configuration to a user's home directory. The
+   gateway SHOULD write this data to a per-stack state directory
+   outside the stack instead, since the stack is read-only. This state SHOULD NOT
    persist between runs of the gateway; what stays warm is what the
    running gateway holds, shared by every launch.
 
@@ -1034,8 +1035,8 @@ knows it:
    models agents run locally are trained for: too small a guess only
    compacts early.
 
-A window launch knows SHOULD also be checked against what the agent
-client needs to hold its own instructions and tools; a model below
+Launch SHOULD check each window it knows against what the agent
+client needs to hold its own instructions and tools. A model below
 that is not offered. A launcher MAY offer a model in a band above that
 floor with a warning (ADR 0048). A default is not checked, since it is
 a guess.
