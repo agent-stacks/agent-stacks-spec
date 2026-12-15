@@ -61,7 +61,7 @@ rules that disagree.
 - **Plugin source**: one place a launcher reads plugins from, such as a
   stack's `share/agent-plugins/` or a local source.
 - **Local source**: a plugin folder the consumer names when launching,
-  outside any stack. This replaces the definition in Proposal 0005.
+  outside any stack.
 - **Plugin name**: for a stack plugin, its directory name (§6.1). For a
   local source, the folder's name.
 
@@ -133,9 +133,6 @@ other. A plugin made from two plugins' components is one nobody wrote.
 > naming the source that replaced it, wherever it reports what a launch
 > would do.
 
-This takes over what Proposal 0005 said about reporting local
-sources.
-
 ### 6. Sections that assume one source
 
 - **§5.1(4)** reads "with the stack's plugins available to it". It gains:
@@ -161,9 +158,8 @@ Both proposals amend the same §7 step 1 sentence. This one covers what
 - **Reporting local sources.** Rule 5 here covers it.
 - **The definition of a local source.** It is defined here.
 
-0005 keeps what is only about local sources. A local source is one
-plugin folder, and `plugin.json` is optional. The row for a lone
-`SKILL.md` is dropped.
+0005 keeps what is only about local sources: how a local source is
+laid out, and that its `plugin.json` is optional.
 
 ## Example
 
