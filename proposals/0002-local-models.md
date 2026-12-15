@@ -451,7 +451,9 @@ one, needs `mmproj` beside the GGUF it loads.
 
 `capabilities` is a list of names: `tool-use` when the chat template
 supports tool calls, `vision` when the model has a vision projector or
-a vision configuration. Launch uses it, with `contextLength`, to check
+a vision configuration, `reasoning` when it reasons. A list without
+`tool-use` says the model does not call tools. With no list, launch
+does not know. Launch uses it, with `contextLength`, to check
 a model against what the agent client needs, and to hide one that
 cannot serve it.
 
