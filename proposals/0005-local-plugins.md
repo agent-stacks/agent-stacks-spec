@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3.
-- Depends on: [Proposal 0006](0006-plugin-sources-merge-by-name.md),
+- Depends on: [Proposal 0006](0006-plugin-sources-join-by-name.md),
   which defines a local source, the order sources are read in, what
   happens when two share a name, and how a replaced plugin is reported.
 - Scope: A launcher may add plugins from outside the stack, for one
@@ -63,8 +63,8 @@ changing.
 §7 step 1 gains:
 
 > A local source is one plugin folder, laid out as Agent Plugins
-> defines. Its `plugin.json` is optional. Without one, the plugin's
-> name is the folder's name (Proposal 0006).
+> defines. Its `plugin.json` is optional. Its name is always the
+> folder's name (Proposal 0006).
 
 How a consumer names a local source is up to the launcher. A launcher
 SHOULD take more than one, and SHOULD NOT replace the stack's own
