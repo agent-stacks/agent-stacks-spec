@@ -110,7 +110,8 @@ later release can change what a launch relies on: from 0.22.0,
    plugin cannot know where a consumer keeps values.
 4. Each secret SHOULD have a `description`, which the launcher shows
    when it asks for the value. A secret is required unless it says
-   `required = false`.
+   `required = false`. A secret SHOULD NOT set `as_path`, because
+   SecretSpec then writes its value to a temporary file.
 
 ```text
 research-stack/
