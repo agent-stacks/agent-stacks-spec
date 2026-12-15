@@ -30,8 +30,8 @@ This proposal adds four things:
 3. **Runtime identity.** Before it runs the agent client, the launcher
    SHOULD put the stack's identity into the agent client's environment and
    its OpenTelemetry resource attributes.
-4. **Telemetry policy.** An operator MAY require telemetry from every
-   stack on a machine. The launcher translates that policy into each
+4. **Telemetry policy.** An operator, the person or organization that
+   administers a machine, MAY require telemetry from every stack on it. The launcher translates that policy into each
    agent client's own settings, and refuses to launch an agent client
    it cannot configure.
 
