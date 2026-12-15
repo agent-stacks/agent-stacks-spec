@@ -371,18 +371,16 @@ once it reads the file.
 
 1. Should the file carry its own version, as here, or the
    specification's?
-2. A review of 0004 wants its record named `stack.json`; which file
-   keeps the name?
-3. An outer environment's variable beats a project's `stack.json`;
+2. An outer environment's variable beats a project's `stack.json`;
    should it, once stacks layer?
-4. Should the schema URL use agent-stacks.org, and `schemas/<name>/`
+3. Should the schema URL use agent-stacks.org, and `schemas/<name>/`
    where 0004 uses `schemas/<version>/`?
-5. How do the file's `sandbox` and options meet 0001's carried sandbox,
+4. How do the file's `sandbox` and options meet 0001's carried sandbox,
    disable switch and sandbox names, when a later layer can replace an
    option's value but not delete the key (rule 4.10)?
-6. Should `--dir` and its variable add their folders after the file's
+5. Should `--dir` and its variable add their folders after the file's
    `dir` entries, as lists append elsewhere, or replace them, as here
    (rule 5.5), so they keep meaning "read exactly these share
    folders"?
-7. Should a built stack's own launcher find and apply the project's
+6. Should a built stack's own launcher find and apply the project's
    file, or read none unless the caller names one, as here (rule 2.3)?
