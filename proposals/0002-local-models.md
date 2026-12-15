@@ -37,8 +37,8 @@ Defining a model in a stack has four unique considerations:
    the agent client uses for each of its roles.
 4. **Launch.** A model gateway serves the models, and the launcher never
    starts one. A stack that carries models and names a gateway package
-   ships `bin/<stack>-gateway` to serve them, which the user or a
-   service manager runs beside the launcher. When you launch a stack,
+   ships `bin/<stack>-gateway` to serve them, which the consumer or a
+   service manager runs beside the launcher. When a stack launches,
    the launcher finds the endpoint and gives the agent client access to
    the models; when the gateway is not up, it says so and names the
    command. Launch does not offer a declared model it cannot serve or
@@ -83,7 +83,7 @@ network access at all (e.g. in air-gapped environments).
    other than hardware and drivers.
    The stack carries its model gateway, when it names one, and the
    command that runs it;
-   the user or a service manager decides when it runs.
+   the consumer or a service manager decides when it runs.
 3. **A declared model is available, or it is not offered.** A model that can't be served
    (in the self-contained case) or accessed (in the externally-hosted
    case) is not offered to the agent client, and a launch that needs
@@ -97,7 +97,7 @@ network access at all (e.g. in air-gapped environments).
 
 ### Externally-hosted models
 
-Open models are increasingly run somewhere other than the user's own
+Open models are increasingly run somewhere other than the consumer's own
 machine:
 
 1. A virtual machine running in the cloud.
@@ -307,7 +307,7 @@ caveman-stack/
             └── model.json              with an endpoint, no files/
 ```
 
-The `agent-models/` directory shows you every model in the stack. If a
+The `agent-models/` directory shows every model in the stack. If a
 stack does not have an `agent-models/` directory, it runs exactly the
 same as it does today.
 
@@ -373,7 +373,7 @@ For an externally-hosted model, the API ID is `endpoint.model`
    SHOULD equal `<model-name>`, the model's directory name. A gateway
    package's `check` and `serve` name a model by its `id`
    ([Appendix A](#appendix-a-gateway-contract)), so when the two differ,
-   the name in their output is not the directory a user looks for.
+   the name in their output is not the directory a consumer looks for.
 2. It SHOULD NOT contain `/` or `:`. Gateways turn it into a file name
    or a section name, and some give both characters a meaning of
    their own.
@@ -629,7 +629,7 @@ and an MLX model on oMLX or mlx-lm.
    offload, concurrency) in `bin/<stack-name>-gateway`. The script
    passes every other argument to `serve`, which hands what follows
    `--` to the server, so the
-   user or the service that runs it sets them on the machine they
+   consumer or the service that runs it sets them on the machine they
    apply to (open question 4).
 5. For an externally-hosted model, a builder SHOULD write a
    `model.json` with an `endpoint` from the declaration.
@@ -798,8 +798,8 @@ A model can be served in one of the following ways:
 
 | Where the model is served | Gateway run by | Type |
 | --- | --- | --- |
-| On the host, by the stack's own gateway | You or a service manager, with `bin/<stack>-gateway` ([Launch](#6-launch)) | Carried |
-| On the host, by a gateway you already run | You (an app, a service in your environment) | Borrowed, or externally-hosted with a loopback `url` |
+| On the host, by the stack's own gateway | The consumer or a service manager, with `bin/<stack>-gateway` ([Launch](#6-launch)) | Carried |
+| On the host, by a gateway the consumer already runs | The consumer (an app, a service in its environment) | Borrowed, or externally-hosted with a loopback `url` |
 | On another machine | Someone else | Externally-hosted |
 | On a third-party platform | Vendor | Externally-hosted |
 
@@ -818,7 +818,7 @@ agent client, put a router in front of them.
 A stack that carries models has two executables, one for each side:
 
 - `bin/<stack-name>-gateway` serves the carried models at one endpoint
-  and stays in the foreground until it receives `SIGTERM`. The user
+  and stays in the foreground until it receives `SIGTERM`. The consumer
   runs it, or a service manager does: a service in the consumer's
   environment, launchd, systemd.
 - `bin/<stack-name>`, the launcher, runs the agent client against that
@@ -850,7 +850,7 @@ The stack's own gateway SHOULD have the following properties:
    those processes dynamically-assigned ports, to avoid port
    conflicts.
 5. **Server state is per-stack.** Some servers default to writing
-   models, cache, and configuration to a user's home directory. The
+   models, cache, and configuration to the consumer's home directory. The
    gateway SHOULD write this data to a per-stack state directory
    outside the stack instead, since the stack is read-only. This state SHOULD NOT
    persist between runs of the gateway; what stays warm is what the
@@ -873,7 +873,7 @@ staged (ADR 0048). Step 2 happens in **Stage** and **Exec**.
    model gateway is not up, and name the command that starts it, e.g.
    "the model gateway isn't up yet: run caveman-stack-gateway". If any
    other step fails, the stack SHOULD refuse to launch and show the
-   error to the user.
+   error to the consumer.
 2. **Give the models to the agent client**, using the agent client's
    configuration (an environment variable, a generated file in the
    per-launch staging directory) to set the model. When there are
@@ -967,8 +967,8 @@ that ships a gateway, the command that starts it.
 
 Launch never scans local ports for a model gateway. A server that
 answers on a well-known port may be the wrong one: another stack's
-gateway, another version, an app the user forgot was running. The
-gateway the stack ships, or the URL the user names, is the source of
+gateway, another version, an app the consumer forgot was running. The
+gateway the stack ships, or the URL the consumer names, is the source of
 truth.
 
 A gateway is on this machine when its host is loopback: `localhost`
@@ -1045,7 +1045,7 @@ a guess.
 
 A gateway package's `describe`, `check`, and `status`
 ([Appendix A](#appendix-a-gateway-contract)) start nothing, so they work
-against a server the user already runs, such as Ollama's app, as well as
+against a server the consumer already runs, such as Ollama's app, as well as
 against the stack's own gateway. Only `serve` starts a server.
 
 ### 7. Bindings
@@ -1166,7 +1166,7 @@ the manager talks to no gateway itself (ADR 0062, ADR 0077).
   is more convenient for one person on one machine, but it needs a
   watcher that outlives the agent client, which amends spec §7, and it
   ties a gateway that holds gigabytes of model in memory to one launch.
-  The user or a service manager runs it instead
+  The consumer or a service manager runs it instead
   ([§5](#5-deployment-patterns)).
 - **The gateway runs inside the sandbox.** An earlier draft ran the
   inference servers under the stack's sandbox. An inference server
