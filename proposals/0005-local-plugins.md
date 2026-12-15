@@ -1,7 +1,8 @@
 # Proposal 0005: Local plugins
 
 - Status: Draft
-- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3.
+- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3
+  and a line in §9.
 - Depends on: [Proposal 0006](0006-plugin-sources-join-by-name.md),
   which defines a local source, the order sources are read in, what
   happens when two share a name, and how a replaced plugin is reported.
@@ -101,6 +102,17 @@ source, not the launch. Two local sources of one name are Proposal
 
 §5.3 gains one line. A local source named at launch is not part of the
 stack, and nothing about the stack records it.
+
+### 4. §9, local plugins are marked
+
+§9 gains:
+
+> A launcher SHOULD mark each local plugin with its source wherever it
+> reports what a launch would do.
+
+Proposal 0006 reports only a replaced plugin. A local plugin with a
+new name needs the mark too, or it passes for a published one. The
+reference launcher's `list` marks each one `local <path>` (ADR 0074).
 
 ## Open questions
 
