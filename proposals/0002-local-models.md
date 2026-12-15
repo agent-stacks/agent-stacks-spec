@@ -219,7 +219,7 @@ For a launcher to use it, a model gateway SHOULD:
 1. **Serve every model at one endpoint.** One base URL for all the
    models it offers, whichever protocol a request uses.
 2. **List every model at `GET /v1/models`**, in the
-   [OpenAI list shape](https://platform.openai.com/docs/api-reference/models/list)
+   [OpenAI list shape][openai-list]
    (`{"object": "list", "data": [{"id": …}, …]}`), including models it
    has not loaded yet. An entry's `id` is the name a request uses.
 3. **Load a model when a request names it.** A request whose `model`
@@ -397,7 +397,7 @@ store is a new value, not a change to this schema:
 
 - `plain` — the repository snapshot as published.
 - `hf-cache` — a
-  [Hugging Face cache](https://huggingface.co/docs/huggingface_hub/guides/manage-cache)
+  [Hugging Face cache][hf-cache]
   tree,
   `models--<org>--<repo>/{refs,blobs,snapshots}`, with `refs/main`.
 - `ollama` — Ollama's manifests and blobs.
@@ -1516,7 +1516,7 @@ this proposal, and what running it showed.
   from a Hugging Face repository, pinned to a commit and every file's
   digest.
 - **The packages**, in
-  [agent-stacks/agent-pkgs](https://github.com/agent-stacks/agent-pkgs/pull/228):
+  [agent-stacks/agent-pkgs][agent-pkgs-228]:
   a model builder that writes `model.json` from the files at build
   time, gateway packages for llama.cpp and oMLX following Appendix A,
   a stack builder that links models and wraps its gateway's `serve`,
@@ -1570,3 +1570,7 @@ Codex speaks only `open-responses`. opencode and pi speak
 `openai-chat-completions` and `anthropic-messages`. A
 gateway that speaks only `openai-chat-completions`, such as
 `mlx_lm.server`, needs a router in front for Claude Code or Codex.
+
+[openai-list]: https://platform.openai.com/docs/api-reference/models/list
+[hf-cache]: https://huggingface.co/docs/huggingface_hub/guides/manage-cache
+[agent-pkgs-228]: https://github.com/agent-stacks/agent-pkgs/pull/228
