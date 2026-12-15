@@ -146,52 +146,55 @@ key.
 
 1. Values combine in layers, `stack.json` first and the invocation
    last, so later proposals can add layers between them.
-2. Flags and variables together are one layer, an empty option value
-   or variable is unset, and they combine as rules 4.5, 4.6, 4.9, 5.4
-   and 5.5 say; otherwise a flag beats its variable.
+2. Flags and variables together are one layer. An empty option value
+   or variable is unset. Flags and variables combine as rules 4.5,
+   4.6, 4.9, 5.4 and 5.5 say. Otherwise a flag beats its variable.
 3. A value comes from the last layer that sets it, except where a rule
    below says otherwise.
-4. When the file names an agent, the first positional word (the agent
-   argument) before the `--` that ends launch's options (a `--` given
-   as an option's value is not one) names another agent, which gets
-   the words after it less one leading `--`. A launch with no such
-   word, or `launch -- <words>`, starts the file's agent with those
-   words. With no agent in the file, the first positional word, after
-   `--` or not, names the agent, as today. A reader SHOULD note when
-   the first word handed to the file's agent names another agent.
-5. `sandbox-options`: the file's, then the variable's, then the flag's,
-   laid over each other: objects key by key, a later list adding the
-   items an earlier one lacks, compared by value (`1` and `1.0` are one
-   item), anything else from the later source,
-   and a key repeated within one object keeping its last value; a
-   flag's or variable's options alone reach the sandbox as written,
-   unless the launch hands the agent a model gateway (Proposal 0002).
+4. When the file names an agent, an agent argument names another
+   agent. The agent argument is the first positional word before the
+   `--` that ends launch's options. A `--` given as an option's value
+   does not end them. The other agent gets the words after the agent
+   argument, less one leading `--`. A launch with no agent argument, or
+   `launch -- <words>`, starts the file's agent with those words. With
+   no agent in the file, the first positional word names the agent,
+   after `--` or not, as today. A reader SHOULD note when the first
+   word handed to the file's agent names another agent.
+5. `sandbox-options`: a reader lays the file's, then the variable's,
+   then the flag's over each other. It lays objects key by key. A later
+   list adds the items an earlier one lacks, compared by value (`1` and
+   `1.0` are one item). Any other value comes from the later source. A
+   key repeated within one object keeps its last value. A flag's or
+   variable's options alone reach the sandbox as written. The exception
+   is a launch that hands the agent a model gateway (Proposal 0002).
 6. `model-url` and `model-api` each come from the flag, else the
-   variable, where a protocols variable that names no protocol, only
-   commas and white space, is unset; when no flag or variable sets
-   either key, both come from the file; and anything still unset is
-   found as Proposal 0002 finds it: with no URL, from the stack's
-   declared endpoint, then its gateway package, and for a URL with no
-   protocol, from the models the stack declares at that URL, else as
-   0002 says for an endpoint named without one.
-7. The file's `default-model` is set aside when the file names an agent
-   and the launch uses a different one, or when the file names a
-   `model-url` that rule 4.6 sets aside; a file with no `agent` ties
-   it to no agent, one with no `model-url` ties it to no endpoint, and
-   the file's `model-url` and `model-api` stay with another agent.
-8. The file's `sandbox-options` are set aside when the sandbox in use is
-   not the file's, including when the file names no sandbox, and when
-   `--sandbox` names the sandbox, even the file's own, so they never
-   widen a sandbox chosen at launch.
+   variable. A protocols variable that names no protocol, only commas
+   and white space, is unset. When no flag or variable sets either key,
+   both come from the file. A reader finds anything still unset as
+   Proposal 0002 finds it. With no URL, the URL comes from the stack's
+   declared endpoint, then its gateway package. For a URL with no
+   protocol, the protocol comes from the models the stack declares at
+   that URL. Else 0002's rule for an endpoint named without a protocol
+   applies.
+7. A reader sets the file's `default-model` aside when the file names
+   an agent and the launch uses a different one. It also sets it aside
+   when rule 4.6 sets aside the file's `model-url`. A file with no
+   `agent` ties `default-model` to no agent. A file with no `model-url`
+   ties it to no endpoint. The file's `model-url` and `model-api` stay
+   with another agent.
+8. A reader sets the file's `sandbox-options` aside when the sandbox in
+   use is not the file's, and when the file names no sandbox. It also
+   sets them aside when `--sandbox` names the sandbox, even the file's
+   own. So the file's options never widen a sandbox chosen at launch.
 9. With no sandbox from any layer, the file's included,
-   `--sandbox-options` is an error and the variable's options are
-   set aside.
-10. Apart from rules 4.6, 4.7, 4.8 and 6.2, and `--dir` or its
-    variable replacing `dir`, a later layer cannot clear a value the
-    file sets; in `sandbox-options` it can replace a key's value,
-    including with `null` or `false`, which the sandbox then receives,
-    but a list laid over a list only gains items, and it cannot delete
-    a top-level key.
+   `--sandbox-options` is an error. A reader then sets the variable's
+   options aside.
+10. A later layer cannot clear a value the file sets. The exceptions
+    are rules 4.6, 4.7, 4.8 and 6.2, and `--dir` or its variable
+    replacing `dir`. In `sandbox-options`, a later layer can replace a
+    key's value, including with `null` or `false`. The sandbox then
+    receives that value. But a list laid over a list only gains items.
+    And a later layer cannot delete a top-level key.
 
 | File | Launch | Result |
 | --- | --- | --- |
