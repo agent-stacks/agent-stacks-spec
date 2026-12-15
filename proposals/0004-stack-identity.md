@@ -179,7 +179,7 @@ caveman-stack/
 
 #### Fields
 
-The record is a JSON object with a closed schema, published at
+The record is a JSON object with an open schema, published at
 `https://agent-stacks.org/schemas/<version>/stack.schema.json`. Its
 shape follows the Agent Plugins manifest (Agent Plugins §5): `$schema`
 versioning, the same name constraints (Agent Plugins §5.5), and a
@@ -218,8 +218,9 @@ Optional:
   its own namespace, such as an owner or a
   risk tier an organization adds when it repackages a stack.
 
-A reader SHOULD report and ignore a field it does not know, so that a
-newer record still reads.
+A reader SHOULD warn of each field it does not know and ignore it, so
+that a newer record still reads. The reference implementation reads
+`stack.json` this way (ADR 0075).
 
 ```json
 {
