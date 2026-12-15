@@ -136,8 +136,8 @@ that limit what machines it can run on.
   may be accessed by the agent client in an agent stack, but an agent
   stack does not otherwise manage those models or the model gateways
   that serve them.
-- **Model distribution.** The only requirement is that self-contained
-  models have pinnable model files. Model registries and download
+- **Model distribution.** This proposal asks only that a carried
+  model's files can be pinned. Model registries and download
   processes are out of scope.
 - **Context management.** How an agent client manages its context is
   out of scope for this proposal.
