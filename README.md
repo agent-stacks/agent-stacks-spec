@@ -10,6 +10,9 @@ it composes the [Agent Plugins](https://github.com/agentplugins/agent-plugins-sp
 specifications, pins the versions it composes, and describes what a
 stack adds on top of them.
 
+See [STYLE.md](STYLE.md) for how the specification and the proposals
+are written.
+
 ## Versions
 
 - [0.1.0](spec/0.1.0.md) — draft, current
