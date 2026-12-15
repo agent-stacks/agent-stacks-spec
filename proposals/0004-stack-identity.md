@@ -607,9 +607,14 @@ The specification's Appendix A gains four lines:
 
 This subsection is non-normative.
 
-As a Nix function, nothing changes in the expression. `mkAgentStack`
-already has every field the record needs, and writes
-`$out/share/agent-stacks/${name}.json` from its arguments. Installed
+As a Nix function, `mkAgentStack` writes no record today. To write
+`$out/share/agent-stacks/${name}.json`, it gains `version` and `source`
+arguments. It reads each plugin's `source` from
+`passthru.agentPlugin.{sourceUrl,rev,hash}`, which is null for a
+plugin built from a local path. Until it gains the two arguments, its
+record leaves out `version` and `source`. When its `harness` argument
+is a path string, the record leaves out `agentClient.version`, because
+a path names no version. Installed
 with `nix profile`, the record shows up in
 `~/.nix-profile/share/agent-stacks/`, where a detector already looks.
 
