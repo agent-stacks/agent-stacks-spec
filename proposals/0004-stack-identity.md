@@ -28,7 +28,7 @@ This proposal adds four things:
    to determine what's in a stack can be read from files. It never has
    to run anything in the stack.
 3. **Runtime identity.** Before it runs the agent client, the launcher
-   MUST put the stack's identity into the agent client's environment and
+   SHOULD put the stack's identity into the agent client's environment and
    its OpenTelemetry resource attributes.
 4. **Telemetry policy.** An operator MAY require telemetry from every
    stack on a machine. The launcher translates that policy into each
