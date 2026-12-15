@@ -189,7 +189,8 @@ to reach the consumer's provider.
 **Resolve secrets.** When any plugin under `share/agent-plugins/`
 carries `org.agent-stacks/secretspec.toml`:
 
-1. **Write a launch spec** into the per-launch staging directory. Its
+1. **Write a launch file**, a `secretspec.toml` for this launch, into
+   the per-launch staging directory. Its
    project is named for the stack, and it `extends` each plugin's
    `org.agent-stacks/` directory:
 
@@ -207,14 +208,14 @@ carries `org.agent-stacks/secretspec.toml`:
    provider stores each value as `secretspec/<project>/<profile>/<name>`.
    A consumer who wants one value shared by every stack sets a
    keyring URI whose prefix leaves out `{project}`.
-2. **Check.** Run `secretspec check -f <launch spec>`. In a terminal,
+2. **Check.** Run `secretspec check -f <launch file>`. In a terminal,
    SecretSpec asks for each missing required secret and stores it
    with the consumer's provider. A launcher with its own interface MAY
    ask there instead, and store each answer with `secretspec set`.
    When it can do neither (`--no-prompt`), it SHOULD refuse to
    launch, naming each missing secret and the plugin that declares
    it.
-3. **Run.** Exec `secretspec run -f <launch spec> -- <agent client> [args]`,
+3. **Run.** Exec `secretspec run -f <launch file> -- <agent client> [args]`,
    or `-- <sandbox> [options] -- <agent client> [args]` with a
    sandbox.
 
@@ -286,7 +287,7 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
    header through for an agent client that expands it, as Claude Code
    does, with a warning? Or is OAuth the only answer?
 2. **Per-plugin delivery.** Every plugin's servers see every secret.
-   A launch spec with a SecretSpec scope per plugin
+   A launch file with a SecretSpec scope per plugin
    (`[scopes.<plugin>]`), and each staged server wrapped in
    `secretspec run --scope <plugin>`, would give each server only its
    own secrets and keep values out of the agent client's environment.
@@ -299,7 +300,7 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
 4. **Secrets no plugin declares.** These include the token for an
    externally hosted model (Proposal 0002, open question 3), or a
    value the consumer adds. A model directory could carry its own
-   `secretspec.toml` beside `endpoint.json`, and the launch spec could
+   `secretspec.toml` beside `endpoint.json`, and the launch file could
    extend that as well.
 5. **Launcher or activation.** In the Flox binding, a `[plugins]`
    secrets plugin could resolve secrets at activation instead of at
