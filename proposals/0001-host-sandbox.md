@@ -336,8 +336,9 @@ when its agent client does.
 
 **Nesting two sandboxes** (one for files, one for network). Rejected:
 on macOS a process gets one Seatbelt profile, so a second Seatbelt
-sandbox cannot nest inside the first. Both tested sandboxes filter hosts themselves, so there
-is nothing left for a second one to do on the host.
+sandbox cannot nest inside the first. Both tested sandboxes filter
+hosts themselves, so there is nothing left for a second one to do on
+the host.
 
 ## Rollout
 
@@ -375,9 +376,9 @@ Each step is usable on its own, and each tells the next what to keep.
    state directories, and terminal access are facts about the agent
    client, not the stack, and change with its releases. Where should
    they be recorded so every sandbox package does not rediscover them?
-3. **Two sandboxes in one stack.** This proposal says a stack SHOULD hold at most one. Is
-   refusing to launch the right response when it happens anyway, or
-   should an override pick one?
+3. **Two sandboxes in one stack.** This proposal says a stack SHOULD
+   hold at most one. Is refusing to launch the right response when it
+   happens anyway, or should an override pick one?
 
 ## Appendix A: What the two sandboxes did
 
