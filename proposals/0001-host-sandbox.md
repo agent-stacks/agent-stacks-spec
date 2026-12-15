@@ -261,7 +261,9 @@ are a variable, and a variable is no boundary (ADR 0036).
 ### 6. Bindings
 
 This subsection is non-normative. It follows §6.5: the same field,
-spelled the way each builder spells everything else.
+spelled the way each builder spells everything else. The first two
+bindings are proposed: no builder or sandbox package supports them yet
+(ADR 0053).
 
 As a Nix function argument:
 
