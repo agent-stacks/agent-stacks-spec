@@ -342,14 +342,18 @@ Each step is usable on its own, and each tells the next what to keep.
    carries `share/agent-sandboxes/nono/`, and starting the agent client
    runs it inside nono with the stack's plugins. nono first because it
    is the one tested sandbox that needs no administrator access on
-   either OS (Appendix A).
+   either OS (Appendix A). Built in the reference implementation as
+   `launch --sandbox nono` and the `agent-sandbox-nono` package (ADR
+   0007). The carried configuration is still to come.
 2. **A second sandbox.** sandbox-runtime. It needs no administrator
    access on macOS, and on Ubuntu 24.04 and later one host change that
    an administrator or fleet tooling makes once (Appendix A). A second
    sandbox with a different configuration model is the test of whether
-   the adapter boundary in §3 is in the right place.
+   the sandbox package boundary in [Launch](#3-launch) is in the right
+   place. Built as `agent-sandbox-srt`.
 3. **Overrides and inspection.** The overlay file, flags, the disable
-   switch, and printing the effective configuration.
+   switch, and printing the effective configuration. Options and the
+   dry-run print are built (ADR 0036, ADR 0075).
 4. **Into the specification.** Fold what survives into a numbered
    version, with the open questions below answered or restated.
 
