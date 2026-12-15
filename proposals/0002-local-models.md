@@ -1017,7 +1017,7 @@ declares the protocols (no `--model-api`, no
 
 1. For a loopback endpoint, the launcher MAY send a test request to the
    path of each protocol the agent client speaks ([§1](#protocol-names))
-   and use the protocols that answer. The reference launcher sends
+   and use the protocols that answer. The reference implementation sends
    `POST` with the body `{}`, which names no model, so nothing loads or
    runs; a `404` or `405` means the path is not served, and any other
    answer that it is.
@@ -1039,7 +1039,7 @@ knows it:
 2. what the gateway reports, through its package's `status`
    ([Appendix A](#status)) or the fields of its `/v1/models` entry;
 3. with neither, a default, with a warning naming the model. The
-   reference launcher uses 32,768 tokens, what the small open-weight
+   reference implementation uses 32,768 tokens, what the small open-weight
    models agents run locally are trained for: too small a guess only
    compacts early.
 
@@ -1060,7 +1060,7 @@ against the stack's own gateway. Only `serve` starts a server.
 
 This section is informative. It shows how the declaration in
 [§4](#4-declaration) is written in each binding, and how the
-reference launcher points each agent client at the endpoint; it adds
+reference implementation points each agent client at the endpoint; it adds
 no requirements.
 
 As a Nix function argument:
@@ -1122,9 +1122,9 @@ An externally-hosted model is installed the same way, from a package
 holding only its `model.json`. That is how an organization can
 publish the endpoints its stacks use.
 
-#### Agent clients in the reference launcher
+#### Agent clients in the reference implementation
 
-Non-normative. How the reference launcher hands each agent client the
+Non-normative. How the reference implementation hands each agent client the
 gateway, in the agent client's own terms
 ([§1](#matching-protocols)):
 
@@ -1142,7 +1142,7 @@ A session manager that starts Claude Code sessions of its own, such as
 agent-deck, is handed the same values in a file each session sources.
 The file sets `AGENT_STACKS_DEFAULT_MODEL` to the model the manager
 starts with, so no session asks again. When the gateway cannot be used,
-the reference launcher warns and starts the manager without it, since
+the reference implementation warns and starts the manager without it, since
 the manager talks to no gateway itself (ADR 0062, ADR 0077).
 
 ### 8. Other changes to the specification
@@ -1228,7 +1228,7 @@ endpoints (Proposal 0003), and a router a stack can name.
 
 1. **Secrets.** A `model.json`'s `endpoint` holds no credential, so an
    externally-hosted endpoint that requires one has no way to receive
-   it. The reference launcher hands the agent client a placeholder
+   it. The reference implementation hands the agent client a placeholder
    token. Proposal 0003, secrets in agent stacks, is where this belongs;
    how a model's endpoint names its secret follows from it.
 2. **`model.json` and the efforts it borrows from.** [§2](#modeljson)
@@ -1514,7 +1514,7 @@ this proposal, and what running it showed.
 - **The launcher** (the `agent-stacks` command-line tool, not yet
   public) finds the endpoint as [§6](#6-launch) says, matches
   protocols, hands each agent client the gateway as
-  [§7](#agent-clients-in-the-reference-launcher) lists, runs model
+  [§7](#agent-clients-in-the-reference-implementation) lists, runs model
   roles, tells a sandbox where the gateway listens, and checks model
   directories and gateway packages. Its importer writes a model package
   from a Hugging Face repository, pinned to a commit and every file's
