@@ -1115,8 +1115,9 @@ gateway, in the agent client's own terms
 
 | Agent client | Protocol launch uses | How it is pointed at the gateway |
 | --- | --- | --- |
-| Claude Code | `anthropic-messages` | `ANTHROPIC_BASE_URL` and a placeholder token, in its environment and its `--settings` file; every role variable set ([Model roles](#model-roles)); the context window, an output limit of a quarter of the smallest role's window, and auto-compaction on |
+| Claude Code | `anthropic-messages` | `ANTHROPIC_BASE_URL` and a placeholder token, in its environment and its `--settings` file; every role variable set ([Model roles](#model-roles)); the context window, an output limit of a quarter of the smallest role's window, at most 32,000 and at least 4,096, and auto-compaction on |
 | opencode | `openai-chat-completions` or `anthropic-messages` | a provider in its inline configuration, listing every model with its window |
+| opencode 2.x | `openai-chat-completions`, `anthropic-messages` or `open-responses` | `providers` and `model` in its inline configuration, with `--standalone` |
 | Codex | `open-responses` | `-c` overrides naming a provider, and a catalog of the models offered |
 | Codex desktop app | `open-responses` | its own `config.toml` |
 | pi | `openai-chat-completions` | a provider an extension registers |
