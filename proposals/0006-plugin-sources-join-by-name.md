@@ -54,6 +54,8 @@ rules that disagree.
   Codex. §7 step 3 still needs one answer, and §5.4 still holds. This
   proposal leaves that answer to §11.2.
 - The sandbox and secrets when stacks combine.
+- Which stack's record (Proposal 0004) a launch from several stacks
+  reports. That belongs with §11.2.
 - How a consumer names a source. That is up to the launcher.
 
 ## Terms
@@ -167,6 +169,8 @@ it reports a launch".
   "Scan each plugin source once".
 - **§9(2)** reads "scan a stack's plugins once per launch". It becomes
   "scan each plugin source once per launch".
+- **Proposal 0004**'s list of what can differ at launch gains: "A
+  plugin that another source adds or replaces."
 
 ## Relation to Proposal 0005
 
