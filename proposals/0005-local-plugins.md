@@ -32,8 +32,8 @@ With a local source, they edit and relaunch.
 
 **A skill kept beside its code.** A team keeps a skill in the
 repository it describes, such as a guide to a service's secrets in
-that service's repository. They want it to work from a checkout, before or
-without a published package.
+that service's repository. They want it to work from a checkout,
+before or without a published package.
 
 **Trying an upstream plugin.** Someone wants to see what an upstream
 repository's plugin does in their agent before importing it. Today
@@ -90,9 +90,8 @@ layout when one is named.
 > `plugin.json` that has nothing to load: no component at a location
 > Agent Plugins defines. It SHOULD say why.
 > A launcher does not read a `SKILL.md` at a local source's root as a
-> skill. For a local
-> source without a `plugin.json`, a launcher SHOULD say to move it to
-> `skills/<skill>/SKILL.md`.
+> skill. For a local source without a `plugin.json`, a launcher SHOULD
+> say to move it to `skills/<skill>/SKILL.md`.
 
 This keeps §7's boundary. A source this rule skips disables that
 source, not the launch. Two local sources of one name are Proposal
