@@ -88,7 +88,8 @@ layout when one is named.
 > Agent Plugins defines it (§4.1). It SHOULD NOT load one without a
 > `plugin.json` that has nothing to load: no component at a location
 > Agent Plugins defines. It SHOULD say why.
-> A `SKILL.md` at a local source's root is not a skill. For a local
+> A launcher does not read a `SKILL.md` at a local source's root as a
+> skill. For a local
 > source without a `plugin.json`, a launcher SHOULD say to move it to
 > `skills/<skill>/SKILL.md`.
 
