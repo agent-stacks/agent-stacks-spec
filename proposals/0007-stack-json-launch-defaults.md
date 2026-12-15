@@ -207,11 +207,20 @@ for local plugins can follow
 3. Each entry is a share folder, as `--dir` takes, and supplies only
    its `agent-plugins/<name>`. An entry that is missing or not a
    folder is set aside with a warning; it does not stop the launch.
-4. Models come from one share folder: `--dir`, else its variable, else
-   the innermost active environment's.
+4. Models come from the last share folder that holds an
+   `agent-models/` folder, among the `--dir` folders, else those the
+   variable names, else the environment share folders of rule 5.5, in
+   their order. A `dir` entry never supplies models (rule 5.3).
 5. `--dir`, else its variable, replaces the environment share folders
    plugins come from (the innermost one's, or with Proposal 0006 every
-   active environment's) and, with Proposal 0006, the `dir` entries.
+   active environment's) and, with Proposal 0006, the `dir` entries:
+   `--dir` and its variable both mean "read exactly these folders".
+   The active environments' share folders never come through `--dir`
+   or its variable: a reader finds them itself, or the program that
+   starts it hands them over as the environment share folders. So,
+   with Proposal 0006, a launch for which the consumer names no folder
+   reads the `dir` entries after those folders, in the order rule 5.1
+   gives.
 6. A relative path is joined to the directory of the file's path, and
    each path is cleaned as text, removing `.` and `..` without
    resolving links.
@@ -324,6 +333,12 @@ once it reads the file.
 - The invocation sits above the file so the consumer can change the
   author's default, and the file sits above the stack's own model
   sources because it is the author's explicit choice.
+- `--dir` and its variable replace the `dir` entries because they
+  mean "read exactly these folders", as they do today. That drops
+  `dir` only when the consumer names folders: the active environments'
+  share folders reach a reader another way, found by the reader or
+  handed over by a launcher such as `flox agent`, never as `--dir` or
+  its variable.
 - `sandbox-options` are dropped with another sandbox because options
   always belong to one sandbox, and the file's `default-model` with
   its `model-url` because the id named a model at that URL.
@@ -353,8 +368,10 @@ once it reads the file.
 5. How do the file's `sandbox` and options meet 0001's carried sandbox,
    disable switch and sandbox names, when a later layer can replace an
    option's value but not delete the key (rule 4.10)?
-6. Should `--dir` add its folder after the file's `dir` entries, as
-   lists append elsewhere, or replace them, as here (rule 5.5), to keep
-   `--dir` as it is today?
+6. Should `--dir` and its variable add their folders after the file's
+   `dir` entries, as lists append elsewhere, or replace them, as here
+   (rule 5.5), so they keep meaning "read exactly these folders"?
+   Either way, the active environments' share folders never come
+   through them.
 7. Should a built stack's own launcher find and apply the project's
    file, or read none unless the caller names one, as here (rule 2.3)?
