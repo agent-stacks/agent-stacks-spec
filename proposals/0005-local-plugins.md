@@ -79,8 +79,9 @@ layout when one is named.
 > A `SKILL.md` at the folder's root is not a skill. A launcher SHOULD
 > say to move it to `skills/<skill>/SKILL.md`.
 
-This keeps §7's boundary. A bad source disables that source, not the
-launch.
+This keeps §7's boundary. A source this rule skips disables that
+source, not the launch. Two local sources of one name are Proposal
+0006's case.
 
 ### 3. §5.3, what a stack is not
 
