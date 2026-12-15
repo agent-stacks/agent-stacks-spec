@@ -224,9 +224,9 @@ to reach the consumer's provider.
    SecretSpec asks for each missing required secret and stores it
    with the consumer's provider. A launcher with its own interface MAY
    ask there instead, and store each answer with `secretspec set`.
-   When it can do neither (`--no-prompt`), it SHOULD refuse to
-   launch, naming each missing secret and the plugin that declares
-   it.
+   When the launcher cannot ask, for example under `--no-prompt`, it
+   SHOULD refuse to launch, naming each missing secret and the plugin
+   that declares it.
 3. **Run.** Exec `secretspec run -f <launch file> -- <agent client> [args]`,
    or `-- <sandbox> [options] -- <agent client> [args]` with a
    sandbox.
