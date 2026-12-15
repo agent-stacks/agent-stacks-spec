@@ -78,18 +78,18 @@ to each.
 1. The schema gives the types: the schema requires `$schema`, `launch`
    is an object, text values are non-empty strings, and no key it names
    takes `null`.
-2. The file has its own version, starting at 1.0.0, written as three
-   numbers without leading zeros, and its schema is served at
-   `https://agent-stacks.org/schemas/stack-file/<version>/stack-file.schema.json`
-   once this proposal is accepted.
+2. The file has its own version, starting at 1.0.0. A version is three
+   numbers without leading zeros. Once this proposal is accepted,
+   agent-stacks.org serves the schema at
+   `https://agent-stacks.org/schemas/stack-file/<version>/stack-file.schema.json`.
 3. A reader reads the file with the newest schema it knows of the same
    major version, so keys from a newer minor version are unknown keys.
    A reader SHOULD NOT fetch the `$schema` URL; it reads the file with
    a schema it already has.
-4. A minor version only adds keys a reader can set aside without
-   changing which agent, sandbox or endpoint runs, or loosening the
-   sandbox;
-   anything else takes a new major version.
+4. A minor version only adds keys that a reader can set aside safely.
+   Setting such a key aside does not change which agent, sandbox or
+   endpoint runs, and does not loosen the sandbox. Any other change
+   takes a new major version.
 
 ### 2. Finding the file
 
