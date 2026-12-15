@@ -50,8 +50,8 @@ changing.
 ## Out of scope
 
 - Publishing a local plugin, or turning one into a package.
-- A stack declaring a local source. §6.3's plugin fields stay as they
-  are.
+- A stack declaring a local source, for example in Proposal 0007's
+  `stack.json`. §6.3's plugin fields stay as they are.
 - Whether a launcher audits a local plugin. That is a launcher's
   policy, not part of the layout.
 - The order of sources, a name shared between sources, and reporting
@@ -101,7 +101,7 @@ source, not the launch. Two local sources of one name are Proposal
 ### 3. §5.3, what a stack is not
 
 §5.3 gains one line. A local source named at launch is not part of the
-stack, and nothing about the stack records it.
+stack.
 
 ### 4. §9, local plugins are marked
 
@@ -117,6 +117,7 @@ reference launcher's `list` marks each one `local <path>` (ADR 0074).
 ## Open questions
 
 - Should a stack be able to declare a local source, for the skill kept
-  beside its code? That would touch §6.3, and is left for a later
-  proposal.
+  beside its code? That would be a key in Proposal 0007's
+  `stack.json`, and is left for a later proposal. Its first schema has
+  no such key (ADR 0075).
 - How does a local plugin become a published package?
