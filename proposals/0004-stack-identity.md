@@ -18,8 +18,8 @@ This proposal adds four things:
 1. **Record.** A built stack MUST carry a record at
    `share/agent-stacks/<stack-name>.json`, written by the builder,
    naming the specification version, the stack's name (and optionally
-   its version), its launcher command, its agent client (harness), and
-   its plugins.
+   its version), its launcher command, its agent client, and its
+   plugins.
 2. **Discovery.** A tool SHOULD find records under the `share/`
    directories that stacks are installed into, and the launcher
    registers each launch in a known directory per user, so that stacks
