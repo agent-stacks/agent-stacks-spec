@@ -1034,7 +1034,9 @@ knows it:
 
 A window launch knows SHOULD also be checked against what the agent
 client needs to hold its own instructions and tools; a model below
-that is not offered. A default is not checked, since it is a guess.
+that is not offered. A launcher MAY offer a model in a band above that
+floor with a warning (ADR 0048). A default is not checked, since it is
+a guess.
 
 #### A gateway the user already runs
 
