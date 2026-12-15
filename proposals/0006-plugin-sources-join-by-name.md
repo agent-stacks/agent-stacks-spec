@@ -79,11 +79,15 @@ rules that disagree.
 > them.
 >
 > A source named more than once is read once, at its first place.
+> Two paths name one source when they match once made absolute and
+> clean. A launcher MAY also resolve links when it compares them.
 >
 > Several stacks merged into one environment share one
 > `share/agent-plugins/` and count as one source. Their clashes are
 > settled when that environment is built, under §6.1, not by this
 > rule.
+
+The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 
 Whether a launcher reads stacks other than its own is up to the
 launcher. A built stack's launcher (`bin/<stack-name>`) SHOULD read only
