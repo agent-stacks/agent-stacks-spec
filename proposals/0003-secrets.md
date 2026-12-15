@@ -262,6 +262,15 @@ A launcher that resolves secrets:
    (ADR 0045).
 5. SHOULD warn when two plugins declare one secret, naming both
    plugins.
+6. SHOULD NOT extend a plugin's `secretspec.toml` that holds other
+   keys than these: `name` and `revision` in `[project]`, and each
+   secret's `description` and `required` in `[profiles.default]`. It
+   SHOULD report such a file, naming the plugin and each other key.
+   SecretSpec merges `[providers]` and `[defaults]` from an extended
+   file. A secret's `generate` can run a shell command, and its `ref`
+   can read any value the provider holds. Its `default` can set a
+   variable such as `NODE_OPTIONS`, and its `as_path` writes the value
+   to a temporary file.
 
 ### 6. Bindings
 
