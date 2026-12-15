@@ -191,7 +191,9 @@ to reach the consumer's provider.
 
 1. **Write a launch file**, a `secretspec.toml` for this launch, into
    the per-launch staging directory. Its
-   project is named for the stack. It `extends` the `org.agent-stacks/`
+   project is the stack's `name` (§6.1). A stack assembled at launch
+   (§6.5) has no `name`, so its project is the name of its agent
+   client, such as `claude`. It `extends` the `org.agent-stacks/`
    directory of each such plugin, from any plugin source the launch
    read. The reference implementation reads several stacks and local
    folders (ADR 0073, ADR 0074):
@@ -208,8 +210,10 @@ to reach the consumer's provider.
    Because the project is the stack, a provider that keys values by
    project keeps them per stack, as the prototype did. The keyring
    provider stores each value as `secretspec/<project>/<profile>/<name>`.
-   A consumer who wants one value shared by every stack sets a
-   keyring URI whose prefix leaves out `{project}`.
+   Two stacks with one `name` share their values, and so do all
+   stacks assembled for one agent client. A consumer who wants one
+   value shared by every stack sets a keyring URI whose prefix leaves
+   out `{project}`.
 2. **Check.** Run `secretspec check -f <launch file>`. In a terminal,
    SecretSpec asks for each missing required secret and stores it
    with the consumer's provider. A launcher with its own interface MAY
