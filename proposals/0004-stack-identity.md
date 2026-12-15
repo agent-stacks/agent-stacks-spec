@@ -407,7 +407,10 @@ out.
    client and how it is obtained, and each plugin with its source,
    digest, and path.
 2. For each plugin, read `plugin.json` and `mcp.json` at the plugin's
-   path, and list its `skills/`. Agent Plugins fixes where each of
+   path, and list its `skills/`. Resolve the path against the directory
+   that the record resolves into, such as its store path. Do not
+   resolve it against a merged profile's root, where two stacks can
+   each hold a plugin of one name. Agent Plugins fixes where each of
    these is. Together they say which MCP servers the agent client will
    start or connect to, and which skills it will load.
 3. If the record names a `bom`, read it for package identifiers and
