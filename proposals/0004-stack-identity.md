@@ -490,9 +490,11 @@ process they start inherits the identity.
 A launcher SHOULD NOT set `service.name`. The agent client names
 itself, so a backend sees which agent client ran inside which stack.
 
-Every value above is restricted to the name constraints, and a value
-outside them is left out rather than escaped, because some agent
-clients drop resource attributes whose values contain spaces.
+A launcher SHOULD restrict each name above to the name constraints. It
+SHOULD restrict each version to letters, digits, `.`, `-` and `+`, the
+characters of a semantic version. It SHOULD leave out a value outside
+its set, not escape it. Some agent clients drop resource attributes
+whose values contain spaces.
 
 `service.namespace` is a stable OpenTelemetry attribute. The OTel GenAI
 semantic conventions define agent attributes only on spans, and are
