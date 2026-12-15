@@ -72,7 +72,7 @@ changing.
 > local plugin under that name, even when its `plugin.json` names it
 > otherwise.
 
-The reference launcher stages a copy of that `plugin.json` with the
+The reference implementation stages a copy of that `plugin.json` with the
 name (ADR 0074).
 
 How a consumer names a local source is up to the launcher. A launcher
@@ -111,7 +111,7 @@ stack.
 
 Proposal 0006 reports only a replaced plugin. A local plugin with a
 new name needs the mark too, or it passes for a published one. The
-reference launcher's `list` marks each one `local <path>` (ADR 0074).
+reference implementation's `list` marks each one `local <path>` (ADR 0074).
 
 ## Open questions
 
