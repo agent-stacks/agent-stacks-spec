@@ -156,7 +156,7 @@ is kept.
 
 §6.4 lists "what the agent client is allowed to read" among the things a declaration
 does not say. This proposal narrows that line: a declaration names
-secrets, and never holds a value or names a provider.
+secrets, and SHOULD NOT hold a value or name a provider (see above).
 
 ### 4. Build
 
