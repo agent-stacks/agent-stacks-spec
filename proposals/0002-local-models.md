@@ -1392,8 +1392,7 @@ agent-gateway-<name> serve [--listen <addr>] [<models dir>…] \
 - with no `<models dir>`, serves the directories in
   `AGENT_STACKS_MODELS_DIR`, a colon-separated list like `PATH`, and
   without that the `share/agent-models/` of the environment it runs
-  in (`$FLOX_ENV/share/agent-models` in a Flox environment). A
-  service in an environment can then run `serve` with no arguments.
+  in. A service in an environment can then run `serve` with no arguments.
 - starts the server, listening at `<addr>` or at
   `127.0.0.1:<defaultPort>`, and passes `<server args>` to it
   unchanged.
