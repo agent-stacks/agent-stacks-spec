@@ -86,8 +86,9 @@ to each.
    major version, so keys from a newer minor version are unknown keys.
    A reader SHOULD NOT fetch the `$schema` URL; it reads the file with
    a schema it already has.
-4. A minor version only adds keys a reader can ignore without changing
-   which agent, sandbox or endpoint runs, or loosening the sandbox;
+4. A minor version only adds keys a reader can set aside without
+   changing which agent, sandbox or endpoint runs, or loosening the
+   sandbox;
    anything else takes a new major version.
 
 ### 2. Finding the file
@@ -171,18 +172,18 @@ for local plugins can follow
    declared endpoint, then its gateway package, and for a URL with no
    protocol, from the models the stack declares at that URL, else as
    0002 says for an endpoint named without one.
-7. The file's `default-model` is dropped when the file names an agent
+7. The file's `default-model` is set aside when the file names an agent
    and the launch uses a different one, or when the file names a
    `model-url` that rule 4.6 sets aside; a file with no `agent` ties
    it to no agent, one with no `model-url` ties it to no endpoint, and
    the file's `model-url` and `model-api` stay with another agent.
-8. The file's `sandbox-options` are dropped when the sandbox in use is
+8. The file's `sandbox-options` are set aside when the sandbox in use is
    not the file's, including when the file names no sandbox, and when
    `--sandbox` names the sandbox, even the file's own, so they never
    widen a sandbox chosen at launch.
 9. With no sandbox from any layer, the file's included,
    `--sandbox-options` is an error and the variable's options are
-   ignored.
+   set aside.
 10. Apart from rules 4.6, 4.7, 4.8 and 6.2, and `--dir` or its
     variable replacing `dir`, a later layer cannot clear a value the
     file sets; in `sandbox-options` it can replace a key's value,
@@ -341,15 +342,15 @@ This subsection is non-normative. It describes the reference launcher
   sources because it is the author's explicit choice.
 - `--dir` and its variable replace the `dir` entries because they
   mean "read exactly these share folders", as they do today. That
-  drops `dir` only when one of them is set: a reader finds the active
+  sets `dir` aside only when one of them is set: a reader finds the active
   environments' share folders itself, as `flox agent` finds
   `$FLOX_ENV/share`, or is handed them by the program that starts it,
   never as `--dir` or its variable.
-- `sandbox-options` are dropped with another sandbox because options
+- `sandbox-options` are set aside with another sandbox because options
   always belong to one sandbox, and with a sandbox `--sandbox` names,
   even the file's own, because the consumer chose that sandbox at
   launch and the file's options never widen it. The file's
-  `default-model` is dropped with its `model-url` because the id named
+  `default-model` is set aside with its `model-url` because the id named
   a model at that URL.
 
 ## Rollout
