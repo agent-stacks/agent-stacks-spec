@@ -107,7 +107,8 @@ to each.
    manifest, whose hooks already run; a file the variable names gets
    the trust of whatever set the variable.
 5. A reader SHOULD let the consumer see which values it took from the
-   file, and the file's path.
+   file, and the file's path. It SHOULD also note each of the file's
+   values it set aside under rules 4.6 to 4.8, and why.
 6. A reader MAY set `AGENT_STACKS_STACK_FILE=none` for the agents it
    starts, so a launch inside one does not start the file's sandbox
    again.
@@ -153,7 +154,8 @@ for local plugins can follow
    the words after it less one leading `--`. A launch with no such
    word, or `launch -- <words>`, starts the file's agent with those
    words. With no agent in the file, the first positional word, after
-   `--` or not, names the agent, as today.
+   `--` or not, names the agent, as today. A reader SHOULD note when
+   the first word handed to the file's agent names another agent.
 5. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
    items an earlier one lacks, compared by value (`1` and `1.0` are one
