@@ -58,9 +58,9 @@ synced from the cloud; and migrating a file across major versions.
 
 ## Proposal
 
-Every rule in sections 1 to 6 is a recommendation in §2's sense, and
-a reader SHOULD follow all of them, so one file means the same thing
-to each.
+Every rule in sections 1 to 6 is a recommendation in §2's sense. A
+reader SHOULD follow all of them, so one file means the same thing to
+each.
 
 ### 1. The file
 
@@ -83,7 +83,7 @@ to each.
    agent-stacks.org serves the schema at
    `https://agent-stacks.org/schemas/stack-file/<version>/stack-file.schema.json`.
 3. A reader reads the file with the newest schema it knows of the same
-   major version, so keys from a newer minor version are unknown keys.
+   major version. So keys from a newer minor version are unknown keys.
    A reader SHOULD NOT fetch the `$schema` URL; it reads the file with
    a schema it already has.
 4. A minor version only adds keys that a reader can set aside safely.
@@ -96,9 +96,9 @@ to each.
 1. A reader reads a file named exactly `stack.json`, only from the
    project folder of the innermost active environment, and never from
    the working directory.
-2. Whether or not an environment is active, `AGENT_STACKS_STACK_FILE`
-   overrides that: an absolute path names another file, `none` means
-   no file, and an empty value means unset.
+2. `AGENT_STACKS_STACK_FILE` overrides that, whether or not an
+   environment is active. An absolute path names another file, `none`
+   means no file, and an empty value means unset.
 3. A stack's own launcher (`bin/<stack-name>`) SHOULD set
    `AGENT_STACKS_STACK_FILE=none` when that variable is unset. Then a
    built stack reads no file unless the caller names one. So does
