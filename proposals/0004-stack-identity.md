@@ -518,8 +518,7 @@ and offered upstream if this proposal is accepted (open question 3).
    When the system file exists, the launcher SHOULD use it alone and
    ignore the user file. An operator deploys the system file, for
    example through device management.
-2. A stack SHOULD NOT carry a telemetry policy, and a launcher SHOULD
-   ignore one that it does.
+2. A launcher SHOULD read a policy only from these locations.
 
 #### What it says
 
