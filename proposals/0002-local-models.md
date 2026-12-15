@@ -342,6 +342,7 @@ to check against, the field is ours.
 | `config.quantization` | the quantization, as an object | ModelPack's name, our shape |
 | `config.contextLength` | the context window the model was trained for | ours |
 | `config.capabilities` | what the model can do, such as `tool-use` and `vision` | ours (open question 2) |
+| `config.sampling` | the sampling settings the model recommends, from its `generation_config.json`: `temperature`, `topP`, `topK`, `minP` | ours |
 | `files[]` | each model file: `path`, `role`, `sha256`, `size` | ours, OpenSSF Model Signing digests |
 | `endpoint` | where an externally-hosted model is served: `url`, `model`, `protocols` | ours |
 
@@ -777,6 +778,11 @@ configuration. A stack names one agent client (spec §5.4), so its
 declaration MAY say which model that agent uses for each of its roles.
 The role names are the agent client's; the flags and variables that
 set them stay with the launch (spec §7), as spec §6.4 intends.
+
+A stack MAY set sampling settings of its own over a model's
+`config.sampling`, as `AGENT_STACKS_MODEL_SAMPLING` (ADR 0076). It is
+a JSON object from a model, named as a role names it, to settings. A
+setting there replaces the model's, and `null` removes one.
 
 ### 5. Deployment patterns
 
