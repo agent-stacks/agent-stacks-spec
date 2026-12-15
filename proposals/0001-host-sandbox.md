@@ -3,7 +3,7 @@
 - Status: Draft, for discussion. Experimental; like everything before
   1.0.0, anything here may change or be withdrawn.
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.3, and the sections it
-  would touch: §6.1, §6.4, §7, §9
+  would touch: §5.1, §5.3, §6.1, §6.4, §7, §9, Appendix A
 - Scope: one kind of sandbox, on one host. Everything else is listed
   under [Non-goals](#non-goals).
 
@@ -236,7 +236,18 @@ in the sandbox's format ([What runs today](#what-runs-today)).
 Whether a stack author can set limits a consumer cannot loosen is left
 open (see [Open questions](#open-questions)).
 
-### 5. Bindings
+### 5. Other changes to the specification
+
+- §5.1 gains the layout in [Layout](#1-layout).
+- §5.3 keeps "Not a sandbox" and adds that a stack can hold the
+  configuration of a sandbox that bounds what the agent client can
+  reach.
+- §9 gains the recommendations for a launcher that wraps an agent
+  client ([Launch](#3-launch)).
+- Appendix A gains a line: "runs the agent client inside the sandbox
+  configuration it holds, and refuses to launch without it".
+
+### 6. Bindings
 
 This subsection is non-normative. It follows §6.5: the same field,
 spelled the way each builder spells everything else.
