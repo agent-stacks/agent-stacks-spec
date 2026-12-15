@@ -393,7 +393,7 @@ whose README says how to run them again.
 
 ### A.1 Platform
 
-| | nono, macOS | srt, macOS | nono, Linux | srt, Linux |
+| | nono, macOS | sandbox-runtime, macOS | nono, Linux | sandbox-runtime, Linux |
 |---|---|---|---|---|
 | Mechanism | Seatbelt | Seatbelt | Landlock | bubblewrap + seccomp |
 | Runs without administrator access | yes | yes | yes | **no, on Ubuntu 24.04+** |
