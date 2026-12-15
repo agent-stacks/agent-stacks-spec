@@ -351,7 +351,7 @@ A registration holds:
   never both.
 - `sources`: with `record`, the absolute path of each plugin source
   the launch read, in the order it read them (ADR 0073).
-- `agentClient`: the absolute path of the agent client executable this
+- `agentClientPath`: the absolute path of the agent client executable this
   launch ran, with links resolved. That is the path a process monitor
   sees.
 - `provenance`: `carried` or `borrowed`, as resolved at this launch. It
@@ -368,7 +368,7 @@ readable by anything running as its user, so neither goes in.
 {
   "$schema": "https://agent-stacks.org/schemas/0.2.0/registration.schema.json",
   "recordPath": "/home/alex/src/app/.flox/run/x86_64-linux.app.dev/share/agent-stacks/caveman-stack.json",
-  "agentClient": "/nix/store/<hash>-claude-code-2.1.310/bin/claude",
+  "agentClientPath": "/nix/store/<hash>-claude-code-2.1.310/bin/claude",
   "provenance": "carried",
   "launched": "2026-11-09T16:41:27Z"
 }
