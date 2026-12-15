@@ -39,8 +39,9 @@ This proposal adds four things:
 
 ### Governance tools provide a valid use case for adding a stack manifest
 
-§11.1 deferred a stack manifest until something would read it: "a
-format specified before it has a consumer is specified from
+The specification deferred a stack manifest until something would
+read it. Its design decision "Why a stack has no manifest yet" says:
+"a format specified before it has a consumer is specified from
 imagination." Three kinds of reader exist now, and each is stuck
 without one.
 
