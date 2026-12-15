@@ -292,11 +292,13 @@ for local plugins can follow
   environment-manifest binding §6.5 gains: "Such an environment can
   keep a `stack.json` of launch defaults in its project folder. It is
   not a declaration."
-- Unless open question 2 gives the name to 0004's record, §11.1 drops
-  "a `stack.json`" from its sketch, "Why a stack has no manifest yet"
-  says "a stack-level manifest" instead of "a `stack.json`", and both
-  gain: "The name `stack.json` is used for an author's launch
-  defaults." If 0004 rewrites §11.1 first, the note goes with its text.
+- If Proposal 0004 is adopted, its text for §11.1 and for "Why a stack
+  has no manifest yet" already carries the note, and this item does
+  nothing. Otherwise §11.1's "It would be a `stack.json` that names"
+  becomes "It would be a file that names". "Why a stack has no
+  manifest yet" says "a stack-level manifest" instead of "a
+  `stack.json`". Both gain: "The name `stack.json` is used for an
+  author's launch defaults."
 - Appendix A stays: its list is for built stacks, which read no file
   unless the caller names one (rule 2.3).
 
