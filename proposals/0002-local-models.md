@@ -701,7 +701,9 @@ repository as `<owner>--<repo>`, such as
 `id`, and neither needs to be: the rules for `id` ([§2](#id)) apply
 to models with a `model.json`. Launch tells a borrowed model from a
 carried one by that ID: a model a gateway on this machine lists, that
-no `model.json` the stack carries names, is borrowed.
+no `model.json` the stack carries names, is borrowed. A `model.json`
+names a listed ID by the match that [Model roles](#model-roles) gives,
+`:latest` included.
 
 Both are legitimate. Borrowing is how a consumer tries a model before
 anyone packages it. A launcher SHOULD announce every borrowed model it
@@ -760,6 +762,9 @@ haiku=qwen-qwen3-8b-gguf-q4-k-m
    launch uses the `id` in its `model.json`, or `endpoint.model` for
    an externally-hosted one. A name with no directory there is taken
    as the ID the model gateway lists.
+   A name matches the ID listed as itself, else with `:latest`
+   appended. An exact match wins. Launch hands the agent client the ID
+   listed (ADR 0048).
 4. A value that is not `<role>=<model>` pairs, or that names a role
    twice, stops the launch.
 5. Launch reads it only when it has found a model gateway
