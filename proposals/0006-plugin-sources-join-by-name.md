@@ -1,8 +1,8 @@
 # Proposal 0006: Plugin sources join by name
 
 - Status: Draft
-- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.1(4),
-  §6.1, §6.5 and §9(2). Defers one question to §11.2, with §5.4
+- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §3,
+  §5.1(4), §6.1, §6.5 and §9(2). Defers one question to §11.2, with §5.4
   unchanged (see Out of scope).
 - Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
   more than one source. See "Relation to Proposal 0005".
@@ -151,6 +151,9 @@ it reports a launch".
 
 ### 6. Sections that assume one source
 
+- **§3** defines a launcher as starting its agent "with the stack's
+  plugins available". It gains: "and the plugins of any other sources
+  §7 reads".
 - **§5.1(4)** reads "with the stack's plugins available to it". It gains:
   "and the plugins of any other sources §7 reads".
 - **§6.1** says two plugins in one stack SHOULD NOT share a name. That
@@ -160,6 +163,8 @@ it reports a launch".
   active environment's `share/agent-plugins/`". It gains: "With
   layered environments it reads each one's stack as a source, in the
   order §7 gives."
+- **§7 step 1** reads "Scan `share/agent-plugins/` once". It becomes
+  "Scan each plugin source once".
 - **§9(2)** reads "scan a stack's plugins once per launch". It becomes
   "scan each plugin source once per launch".
 
