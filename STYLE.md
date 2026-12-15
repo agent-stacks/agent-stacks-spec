@@ -61,6 +61,8 @@ a considered alternative, a design decision, or an open question.
 An argument can use longer sentences. Rewrite a sentence that breaks
 two rules, or that a reader must read two times.
 
+In all other text, use the rules as a ceiling, as for rationale.
+
 Everywhere:
 
 - Do not use marketing words.
