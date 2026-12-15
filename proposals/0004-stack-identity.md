@@ -569,6 +569,11 @@ and offered upstream if this proposal is accepted (open question 3).
 5. Put the header values in `OTEL_EXPORTER_OTLP_HEADERS` when Resolve
    secrets adds the values to the environment (proposal 0003, step 3).
 
+When the agent client runs in a sandbox (proposal 0001), it has to
+reach the policy's endpoint. This proposal amends proposal 0001's
+**Wrap** step 2: what the stack implies also includes the host of the
+policy's `endpoint`.
+
 When no policy exists, change nothing.
 
 The per-agent-client work belongs in a small adapter, as it does for
