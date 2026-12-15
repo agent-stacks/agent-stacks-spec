@@ -1121,8 +1121,11 @@ gateway, in the agent client's own terms
 | Claude desktop app | — | cannot be pointed; refused or warned ([§1](#matching-protocols)) |
 
 A session manager that starts Claude Code sessions of its own, such as
-agent-deck, is handed the same values in a file it passes to each
-session.
+agent-deck, is handed the same values in a file each session sources.
+The file sets `AGENT_STACKS_DEFAULT_MODEL` to the model the manager
+starts with, so no session asks again. When the gateway cannot be used,
+the reference launcher warns and starts the manager without it, since
+the manager talks to no gateway itself (ADR 0062, ADR 0077).
 
 ## Considered alternatives
 
