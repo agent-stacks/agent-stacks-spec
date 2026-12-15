@@ -732,7 +732,7 @@ stack to find out.
    settings, for one). When both set telemetry, which wins?
 8. **Namespace.** The schema URI and the `agent_stack` prefix assume
    the project's domain, agent-stacks.org, as proposal 0003 does for
-   `org.agent-stacks`.
+   `org.agent-stacks`. Is agent-stacks.org the namespace to use?
 9. **Agent client names.** `agentClient.name` has no shared vocabulary,
    and a detector that matches on it needs one. Should this
    specification keep a non-normative list of names for common agent
