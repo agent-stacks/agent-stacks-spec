@@ -131,15 +131,16 @@ to each.
 | `dir` | a list of paths | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
 Flags, variables, agent names and sandbox names are the reference
-launcher's until a shared vocabulary exists, and other readers refuse
-or set aside an unknown one under rule 6.2. `agent` and `sandbox` are
+launcher's until a shared vocabulary exists. Other readers refuse or
+set aside an unknown one under rule 6.2. `agent` and `sandbox` are
 single names, never paths. Keys inside `sandbox-options` are the
 sandbox's own, except `modelGateway`, which the reference launcher
 sets itself for the model gateway it hands the agent. A `plugin` key
 for local plugins can follow
 [Proposal 0005](https://github.com/agent-stacks/agent-stacks-spec/pull/15).
-`--config-dir`, arguments after `--`, variable-only inputs such as
-`AGENT_STACKS_GATEWAY`, and a `name` key are left out.
+The file has no key for `--config-dir`, for arguments after `--`, or
+for variable-only inputs such as `AGENT_STACKS_GATEWAY`, and no `name`
+key.
 
 ### 4. Combining with the invocation
 
