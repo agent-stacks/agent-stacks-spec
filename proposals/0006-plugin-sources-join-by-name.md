@@ -112,7 +112,8 @@ The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 > When two local sources hold a plugin with the same name, a launcher
 > SHOULD refuse the launch, naming both directories.
 >
-> A plugin that does not load replaces nothing.
+> A plugin that does not load replaces nothing. It does not count
+> toward the refusal above.
 >
 > A launcher MAY warn when a local source's folder name differs from
 > the `name` in its `plugin.json`.
