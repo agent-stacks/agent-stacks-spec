@@ -27,7 +27,7 @@ SecretSpec provider they use.
 
 ## Motivation
 
-A plugin's MCP server often needs a credential. The `firecrawl-skills`
+A plugin's MCP server often needs a secret. The `firecrawl-skills`
 plugin's server needs `FIRECRAWL_API_KEY`, and says so in Claude
 Code's spelling:
 
@@ -38,12 +38,13 @@ Code's spelling:
 Claude Code fills that in from its own environment. Agent Plugins
 does not allow it:
 
-- A client expands only `${PLUGIN_ROOT}` and `${PLUGIN_DATA}` (§9.2),
-  so a conformant client hands the server the literal text.
+- An agent client expands only `${PLUGIN_ROOT}` and `${PLUGIN_DATA}`
+  (§9.2), so a conformant agent client hands the server the literal
+  text.
 - `env` and `headers` are package data and MUST NOT hold secrets
   (§9.2, §7.2.1).
-- There is no way for a plugin to declare a credential. Credential
-  storage is left to the client (§7.2.1).
+- There is no way for a plugin to declare a secret. Secret storage
+  is left to the agent client (§7.2.1).
 
 A launcher prototype found a stack's secrets by scanning `mcp.json`
 for `${NAME}`, asked for each one the first time the stack launched,
@@ -62,15 +63,15 @@ the names. Only the consumer knows where the values are.
 
 ## Out of scope
 
-- **Keeping secrets from the agent.** The agent client, its MCP
-  servers, and every command it runs can read every value. Keeping a
-  value out of the agent's reach needs something outside its process,
+- **Keeping secrets from the agent client.** The agent client, its
+  MCP servers, and every command it runs can read every value. Keeping
+  a value out of the agent client's reach needs something outside its process,
   such as a sandbox (proposal 0001) with a proxy that puts the real
   value into outbound requests in place of a placeholder.
-- **The agent client's own credentials.** Claude Code's login and
+- **The agent client's own secrets.** Claude Code's login and
   `ANTHROPIC_API_KEY` are the agent client's to manage.
 - **Authorization for remote MCP servers.** Agent Plugins leaves it
-  to the client (§7.2.1). See open question 1.
+  to the agent client (§7.2.1). See open question 1.
 - **Choosing a provider.** A stack does not say where values are kept.
 
 ## Proposal
@@ -83,8 +84,8 @@ the names. Only the consumer knows where the values are.
 - File format: `secretspec.toml` at `revision = "1.0"`
 - Schema: <https://secretspec.dev/schema/secretspec.schema.json>
 
-It governs the declaration file, the providers, and how one is
-resolved against the other.
+It governs `secretspec.toml`, the providers, and how SecretSpec
+resolves one against the other.
 
 ### 2. Layout
 
@@ -125,7 +126,7 @@ FIRECRAWL_API_KEY = { description = "Firecrawl API key" }
 FIRECRAWL_API_URL = { description = "URL of a self-hosted Firecrawl", required = false }
 ```
 
-The declaration lives in the plugin rather than in one file at the
+The `secretspec.toml` lives in the plugin rather than in one file at the
 stack root. The secrets belong to the plugin and go with it into
 every stack that uses it. Also, a stack assembled from an environment
 (§6.5) has no build step that could write a stack-level file, while
@@ -217,9 +218,9 @@ A launcher that resolves secrets:
 2. SHOULD resolve values on every launch, so that a changed secret
    takes effect at the next one.
 3. SHOULD give SecretSpec a reason (`--reason "launch <stack>"`).
-   SecretSpec refuses access without one when it detects an agent
-   (`require_reason = "agents"`, the default), as it does for a stack
-   launched from inside an agent session. It records the reason in
+   SecretSpec refuses access without one when an agent client runs
+   it (`require_reason = "agents"`, the default), as it does for a
+   stack launched from inside an agent client session. It records the reason in
    its audit log.
 
 ### 6. Bindings
@@ -238,7 +239,7 @@ its package's `source.json` by the import step. `secrets` goes beside
 ```
 
 A stack expression and an environment manifest do not change. They
-name the plugin, and the plugin brings its declaration with it.
+name the plugin, and the plugin brings its `secretspec.toml` with it.
 
 ### 7. Other changes to the specification
 
@@ -265,7 +266,7 @@ name the plugin, and the plugin brings its declaration with it.
 1. **Tokens in headers.** A remote MCP server that authenticates with
    a fixed header (`Authorization: Bearer ${TOKEN}`) has no conformant
    form, because Agent Plugins forbids expansion in `headers` and
-   leaves authorization to the client. Should a launcher pass the
+   leaves authorization to the agent client. Should a launcher pass the
    header through for an agent client that expands it, as Claude Code
    does, with a warning? Or is OAuth the only answer?
 2. **Per-plugin delivery.** Every plugin's servers see every secret.
@@ -298,12 +299,12 @@ name the plugin, and the plugin brings its declaration with it.
 Target: Agent Plugins §7.2.1 and §9.1.
 
 What: Let a plugin declare the secrets its content reads, and let a
-client supply each one, as an environment variable of that name, to
+agent client supply each one, as an environment variable of that name, to
 the plugin's subprocesses. Amend §9.1 so that a plugin may depend on a
 base-environment variable it declares as a secret.
 
-Why: §7.2.1 makes credential storage the client's job, but gives a
-plugin no way to say it needs a credential. So plugins that need one
+Why: §7.2.1 makes secret storage the agent client's job, but gives a
+plugin no way to say it needs a secret. So plugins that need one
 use Claude Code's placeholders instead. Until Agent Plugins has a
 declaration, `org.agent-stacks/` keeps this one conformant as a client
 extension. The server still reads a variable that §9.1 says it must
