@@ -40,7 +40,7 @@ Defining a model in a stack has four considerations:
    ships `bin/<stack>-gateway` to serve them, which the consumer or a
    service manager runs beside the launcher. When a stack launches,
    the launcher finds the endpoint and gives the agent client access to
-   the models; when the gateway is not up, it says so and names the
+   the models; when the model gateway is not up, it says so and names the
    command. Launch does not offer a declared model it cannot serve or
    reach, and stops when a role names one.
 
@@ -655,7 +655,7 @@ Spec §6.1 gains three optional fields:
 - `modelRoles` — the model the agent client uses for each of its
   model roles (see [Model roles](#model-roles)). Every agent client has the
   role `default`, the model it starts with. When nothing names the
-  model to start with and the gateway offers one, launch starts the
+  model to start with and the model gateway offers one, launch starts the
   agent client on it. With several, the launcher MAY ask on a terminal
   which one, for this launch only. Otherwise it SHOULD stop and say
   how to choose one (ADR 0077).
@@ -831,9 +831,9 @@ other. It connects to one that is running, or says that none is. A
 launcher whose stack names a gateway package SHOULD record which one
 (for example in `AGENT_STACKS_GATEWAY`), so that launch and other
 tools can call its `describe` and `status`. That alone is enough for
-launch to look for the gateway
+launch to look for the model gateway
 ([Finding the endpoint](#finding-the-endpoint)): a stack that names a
-gateway does not launch while that gateway is down, unless an earlier
+gateway package does not launch while its model gateway is down, unless an earlier
 place names an endpoint.
 
 The stack's own gateway SHOULD have the following properties:
