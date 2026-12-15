@@ -830,7 +830,8 @@ launcher whose stack names a gateway package SHOULD record which one
 tools can call its `describe` and `status`. That alone is enough for
 launch to look for the gateway
 ([Finding the endpoint](#finding-the-endpoint)): a stack that names a
-gateway does not launch while that gateway is down.
+gateway does not launch while that gateway is down, unless an earlier
+source names an endpoint.
 
 The stack's own gateway SHOULD have the following properties:
 
@@ -945,7 +946,8 @@ wins; a later source is not merged into it:
 3. **The stack's models.** The `endpoint` of the first
    externally-hosted model under `share/agent-models/`, by directory
    name. A launch reaches one endpoint, so a model the stack declares
-   at another URL is not offered, with a warning. Models served at
+   at another URL, and every model the stack carries, is not offered,
+   with a warning. Models served at
    different URLs reach one agent client through a router in front of
    them ([§1](#1-model-gateways-and-protocols)).
 4. **The stack's gateway package**, named by `AGENT_STACKS_GATEWAY`.
