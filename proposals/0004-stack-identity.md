@@ -323,8 +323,8 @@ A stack can be installed and launched at once.
    `$XDG_STATE_HOME/agent-stacks/`.
 2. The launcher SHOULD write one file per stack location. A stack's
    location is its record's path. For a stack assembled for one launch,
-   it is the plugin directory the launch read and the agent client it
-   ran. Launching the same stack again
+   it is the plugin sources the launch read and the name of the agent
+   client it ran. Launching the same stack again
    replaces its registration, so the directory grows with the number of
    stacks a user runs, not the number of launches. The file name is the
    launcher's choice, and a detector reads every `*.json` in the
@@ -345,6 +345,8 @@ A registration holds:
   Its staged copy is removed with the staging directory, so the
   registration keeps it. A registration has `recordPath` or `record`,
   never both.
+- `sources`: with `record`, the absolute path of each plugin source
+  the launch read, in the order it read them (ADR 0073).
 - `agentClient`: the absolute path of the agent client executable this
   launch ran, with links resolved. That is the path a process monitor
   sees.
@@ -368,9 +370,11 @@ readable by anything running as its user, so neither goes in.
 }
 ```
 
-A launcher MAY remove a registration whose record no longer exists,
-and SHOULD NOT remove any other. A detector SHOULD report such a
-registration as stale rather than as a stack. A project environment
+A registration is stale when its `recordPath` no longer exists. A
+registration that holds its `record` is stale when one of its
+`sources` no longer exists. A launcher MAY remove a stale
+registration, and SHOULD NOT remove any other. A detector SHOULD
+report a stale registration as stale rather than as a stack. A project environment
 keeps its path when it is rebuilt, so its registration stays current.
 A stack run straight from a store path leaves a stale registration
 behind once the store is collected.
