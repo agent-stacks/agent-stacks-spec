@@ -78,7 +78,7 @@ How a consumer names a local source is up to the launcher. A launcher
 SHOULD take more than one, and SHOULD NOT replace the stack's own
 layout when one is named.
 
-### 2. A folder that is not a plugin
+### 2. A local source that does not load
 
 §7 step 1 gains:
 
