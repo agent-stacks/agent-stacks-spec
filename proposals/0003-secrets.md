@@ -196,12 +196,15 @@ to reach the consumer's provider.
    client, such as `claude`. It `extends` the `org.agent-stacks/`
    directory of each such plugin, from any plugin source the launch
    read. The reference implementation reads several stacks and local
-   folders (ADR 0073, ADR 0074):
+   folders (ADR 0073, ADR 0074). The launch file sets
+   `require_reason = "agents"`. SecretSpec reads it last, so its value
+   wins over one that a plugin sets:
 
    ```toml
    [project]
    name = "research-stack"
    revision = "1.0"
+   require_reason = "agents"
    extends = ["<stack root>/share/agent-plugins/firecrawl-skills/org.agent-stacks"]
 
    [profiles.default]
