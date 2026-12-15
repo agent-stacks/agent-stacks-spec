@@ -977,7 +977,9 @@ endpoint can do and leave the choice to the matching in
 [§1](#matching-protocols).
 
 When a source names an endpoint but not its protocols, launch uses the
-gateway package's `describe` when the endpoint came from it. Otherwise
+`endpoint.protocols` of the models the stack declares at that URL. Else
+it uses the gateway package's `describe` when the endpoint came from it
+(ADR 0048). Otherwise
 launch does not know what the endpoint speaks: no model gateway
 reports it, and `GET /v1/models` lists models, not APIs. When nothing
 declares the protocols (no `--model-api`, no
