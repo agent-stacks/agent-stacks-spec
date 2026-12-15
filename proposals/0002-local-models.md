@@ -1137,6 +1137,23 @@ starts with, so no session asks again. When the gateway cannot be used,
 the reference launcher warns and starts the manager without it, since
 the manager talks to no gateway itself (ADR 0062, ADR 0077).
 
+### 8. Other changes to the specification
+
+- §5.1 gains the layout in [§2](#2-layout): `share/agent-models/`,
+  one directory per model, and `bin/<stack-name>-gateway`.
+- §6.1 gains the fields `models`, `gateway` and `modelRoles`
+  ([§4](#4-declaration)).
+- §6.4 gains the amendment in [Model roles](#model-roles): a
+  declaration MAY say which model the agent client uses for each of
+  its roles.
+- §11.3's first sentence becomes "A stack today carries plugins,
+  runtimes and models." Its **Secrets** item stays open
+  (open question 1).
+- Appendix A gains these lines: "installs models at
+  `share/agent-models/<model-name>/`, each with a `model.json`",
+  "pins every carried model's files by digest", and "never starts a
+  model gateway at launch".
+
 ## Considered alternatives
 
 - **A model as one more kind of plugin.** A plugin is something the
