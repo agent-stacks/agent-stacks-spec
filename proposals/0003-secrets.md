@@ -277,7 +277,7 @@ A launcher that resolves secrets:
 This subsection is non-normative.
 
 In the reference implementation, a plugin's fields are recorded in
-its package's `source.json` by the import step. `secrets` goes beside
+its package's `default.json` by the import step (ADR 0011). `secrets` goes beside
 `requiredRuntimes`:
 
 ```json
