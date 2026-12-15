@@ -77,7 +77,9 @@ without one.
 §11.1 sketched a `stack.json` at the stack root. Stacks are installed
 side by side (§5.4), and with Nix or Flox that usually means several
 stacks merged into one profile or environment. A fixed name at the
-root collides on the second stack installed.
+root collides on the second stack installed. The name `stack.json` is
+now taken by an author's launch defaults, a hand-written file beside an
+environment and never inside a built stack (ADR 0075, Proposal 0007).
 
 A record named for its stack follows the pattern the layout already
 uses for plugins (`share/agent-plugins/<name>/`) and that proposal 0001
@@ -664,8 +666,8 @@ stack to find out.
 5. **Nested stacks (§11.2).** Does an outer stack's record name its
    inner stacks? When an outer launcher starts an inner one, does the
    inner identity append to the outer's attributes or replace them?
-6. **Launch defaults.** Should the record carry a default command or
-   arguments for the launcher?
+6. **Launch defaults.** Settled: they live in the author's `stack.json`
+   (ADR 0075, Proposal 0007), so the record carries none.
 7. **Agent clients' own managed settings.** Some agent clients read an
    organization's settings file of their own (Claude Code's managed
    settings, for one). When both set telemetry, which wins?
