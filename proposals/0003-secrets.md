@@ -68,9 +68,9 @@ the names. Only the consumer knows where the values are.
 
 - **Keeping secrets from the agent client.** The agent client, its
   MCP servers, and every command it runs can read every value. Keeping
-  a value out of the agent client's reach needs something outside its process,
-  such as a sandbox (Proposal 0001) with a proxy that puts the real
-  value into outbound requests in place of a placeholder.
+  a value out of the agent client's reach needs something outside its
+  process, such as a sandbox (Proposal 0001) with a proxy that puts
+  the real value into outbound requests in place of a placeholder.
 - **The agent client's own secrets.** Claude Code's login and
   `ANTHROPIC_API_KEY` are the agent client's to manage.
 - **Authorization for remote MCP servers.** Agent Plugins leaves it
@@ -154,9 +154,10 @@ Like `requiredRuntimes`, it records what the plugin reads, not a wish
 list. A declaration SHOULD NOT hold a secret's value or say where one
 is kept.
 
-§6.4 lists "what the agent client is allowed to read" among the things a declaration
-does not say. This proposal narrows that line: a declaration names
-secrets, and SHOULD NOT hold a value or name a provider (see above).
+§6.4 lists "what the agent client is allowed to read" among the
+things a declaration does not say. This proposal narrows that line: a
+declaration names secrets, and SHOULD NOT hold a value or name a
+provider (see above).
 
 ### 4. Build
 
@@ -165,9 +166,10 @@ secrets, and SHOULD NOT hold a value or name a provider (see above).
 2. An `mcp.json` `env` entry of the form `"NAME": "${NAME}"`, where
    `NAME` is a declared secret, asks the agent client to pass that
    variable to the server. A builder MAY remove it. That removes the
-   placeholder Agent Plugins does not define. The server still depends on a
-   variable from its environment, which Agent Plugins §9.1 does not allow either;
-   this proposal's Appendix A proposes the amendment. Codex starts a
+   placeholder Agent Plugins does not define. The server still depends
+   on a variable from its environment, which Agent Plugins §9.1 does
+   not allow either; this proposal's Appendix A proposes the
+   amendment. Codex starts a
    stdio server with a cleared environment (ADR 0045). Launch rule 4
    gives the server the variable there.
 3. A builder cannot remove any other `${NAME}` that names a declared
@@ -190,25 +192,26 @@ does not need to reach the consumer's provider.
 `org.agent-stacks/secretspec.toml`:
 
 1. **Write a launch file**, a `secretspec.toml` for this launch, into
-   the per-launch staging directory. Its
-   project is the stack's `name` (§6.1). A stack assembled at launch
-   (§6.5) has no `name`, so its project is the name of its agent
-   client, such as `claude`. It `extends` the `org.agent-stacks/`
-   directory of each such plugin, from any plugin source the launch
-   read. The reference implementation reads several stacks and local
-   folders (ADR 0073, ADR 0074). `extends` lists the plugins by name,
-   in the order the launch sorts them (ADR 0073). When two files
-   declare one secret, SecretSpec uses the later declaration whole.
-   The launch file sets
-   `require_reason = "agents"`. SecretSpec reads it last, so its value
-   wins over one that a plugin sets:
+   the per-launch staging directory. Its project is the stack's `name`
+   (§6.1). A stack assembled at launch (§6.5) has no `name`, so its
+   project is the name of its agent client, such as `claude`. It
+   `extends` the `org.agent-stacks/` directory of each such plugin, from
+   any plugin source the launch read. The reference implementation reads
+   several stacks and local folders (ADR 0073, ADR 0074). `extends`
+   lists the plugins by name, in the order the launch sorts them
+   (ADR 0073). When two files declare one secret, SecretSpec uses the later
+   declaration whole. The launch file sets `require_reason = "agents"`.
+   SecretSpec reads it last, so its value wins over one that a plugin
+   sets:
 
    ```toml
    [project]
    name = "research-stack"
    revision = "1.0"
    require_reason = "agents"
-   extends = ["<stack root>/share/agent-plugins/firecrawl-skills/org.agent-stacks"]
+   extends = [
+     "<stack root>/share/agent-plugins/firecrawl-skills/org.agent-stacks",
+   ]
 
    [profiles.default]
    ```
@@ -220,15 +223,14 @@ does not need to reach the consumer's provider.
    stacks assembled for one agent client. A consumer who wants one
    value shared by every stack sets a keyring URI whose prefix leaves
    out `{project}`.
-2. **Check.** Run
-   `secretspec check -f <launch file> --profile default`. In a terminal,
-   SecretSpec asks for each missing required secret and stores it
-   with the consumer's provider. A launcher with its own interface MAY
-   ask there instead, and store each answer with
-   `secretspec set NAME --profile default --from-file -`, the value on standard input.
-   When the launcher cannot ask, for example under `--no-prompt`, it
-   SHOULD refuse to launch, naming each missing secret and the plugin
-   that declares it.
+2. **Check.** Run `secretspec check -f <launch file> --profile default`.
+   In a terminal, SecretSpec asks for each missing required secret and
+   stores it with the consumer's provider. A launcher with its own
+   interface MAY ask there instead, and store each answer with
+   `secretspec set NAME --profile default --from-file -`, the value on
+   standard input. When the launcher cannot ask, for example under
+   `--no-prompt`, it SHOULD refuse to launch, naming each missing secret
+   and the plugin that declares it.
 3. **Run.** Read the values over a pipe from
    `secretspec export -f <launch file> --profile default --format json`.
    Add them to the environment, and exec the agent client, or the
@@ -263,9 +265,10 @@ A launcher that resolves secrets:
 5. SHOULD warn when two plugins declare one secret, naming both
    plugins.
 6. SHOULD NOT extend a plugin's `secretspec.toml` that holds other
-   keys than these: `name` and `revision` in `[project]`, and each
-   secret's `description` and `required` in `[profiles.default]`. It
-   SHOULD report such a file, naming the plugin and each other key.
+   keys. The allowed keys are `name` and `revision` in `[project]`,
+   and each secret's `description` and `required` in
+   `[profiles.default]`. It SHOULD report such a file, naming the
+   plugin and each other key.
    SecretSpec merges `[providers]` and `[defaults]` from an extended
    file. A secret's `generate` can run a shell command, and its `ref`
    can read any value the provider holds. Its `default` can set a
@@ -277,8 +280,8 @@ A launcher that resolves secrets:
 This subsection is non-normative.
 
 In the reference implementation, a plugin's fields are recorded in
-its package's `default.json` by the import step (ADR 0011). `secrets` goes beside
-`requiredRuntimes`:
+its package's `default.json` by the import step (ADR 0011). `secrets`
+goes beside `requiredRuntimes`:
 
 ```json
 "secrets": [
