@@ -170,7 +170,9 @@ agent-sandbox-<sandbox-name> [--options '<json>'] -- <agent client> [args]
 The sandbox package does all the work that depends on one sandbox. It
 writes the effective configuration in the sandbox's own format, outside
 the stack. It adds what the agent client itself needs: its API and
-authentication hosts, and its state directories. The launcher knows
+authentication hosts, and its state directories. It adds its own
+defaults, which SHOULD deny credentials such as `~/.ssh` whatever the
+sandbox's own default is (Appendix A.3). The launcher knows
 nothing of any one sandbox. This is how the reference implementation
 divides the work (its ADR 0007). Appendix B lists what each of the two
 tested sandboxes needs.
