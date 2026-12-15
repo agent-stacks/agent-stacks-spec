@@ -156,7 +156,8 @@ for local plugins can follow
    `--` or not, names the agent, as today.
 5. `sandbox-options`: the file's, then the variable's, then the flag's,
    laid over each other: objects key by key, a later list adding the
-   items an earlier one lacks, anything else from the later source,
+   items an earlier one lacks, compared by value (`1` and `1.0` are one
+   item), anything else from the later source,
    and a key repeated within one object keeping its last value; a
    flag's or variable's options alone reach the sandbox as written,
    unless the launch hands the agent a model gateway (Proposal 0002).
