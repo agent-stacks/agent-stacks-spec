@@ -2,7 +2,8 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.3, and the sections it
-  would touch: §4, §6.3, §6.4, §7
+  would touch: §4, §5.1, §6.3, §6.4, §7, §9, §10, Appendix A and
+  Appendix B
 - Scope: the secrets a stack's plugins read, resolved when the stack
   launches.
 
@@ -237,6 +238,26 @@ its package's `source.json` by the import step. `secrets` goes beside
 
 A stack expression and an environment manifest do not change. They
 name the plugin, and the plugin brings its declaration with it.
+
+### 7. Other changes to the specification
+
+- §4 gains SecretSpec ([§1](#1-composed-specification)).
+- §5.1 gains the plugin file in [§2](#2-layout):
+  `<plugin root>/org.agent-stacks/secretspec.toml`.
+- §6.3 gains the field `secrets`, and §6.4 narrows its line on what
+  the agent client is allowed to read ([§3](#3-declaration)).
+- §7 gains the launch step in [§5](#5-launch).
+- §9 gains the recommendations for a launcher that resolves secrets
+  ([§5](#5-launch)).
+- §10 gains the builder recommendations in [§4](#4-build).
+- §11.3's **Secrets** item closes "how a stack refers to it without
+  containing it". "What an agent is allowed to read" stays open
+  ([Out of scope](#out-of-scope)).
+- Appendix A gains these lines: "names the secrets its plugins read,
+  and holds none of their values" and "resolves secrets at launch,
+  and hands values to the agent client only through its environment".
+- Appendix B gains this proposal's
+  [Appendix A](#appendix-a-proposed-upstream) as a new item.
 
 ## Open questions
 
