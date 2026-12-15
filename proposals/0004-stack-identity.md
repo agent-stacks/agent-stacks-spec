@@ -181,9 +181,9 @@ caveman-stack/
 
 The record is a JSON object with a closed schema, published at
 `https://agent-stacks.org/schemas/<version>/stack.schema.json`. Its
-shape follows the Agent Plugins manifest (§5): `$schema` versioning,
-the same name constraints (§5.5), and a reverse-domain `extensions`
-object (§8.1).
+shape follows the Agent Plugins manifest (Agent Plugins §5): `$schema`
+versioning, the same name constraints (Agent Plugins §5.5), and a
+reverse-domain `extensions` object (Agent Plugins §8.1).
 
 Required:
 
