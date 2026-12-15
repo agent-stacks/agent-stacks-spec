@@ -2,7 +2,7 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.1(4),
-  §6.1, §6.5 and §9.2. Defers one question to §11.2, with §5.4
+  §6.1, §6.5 and §9(2). Defers one question to §11.2, with §5.4
   unchanged (see Out of scope).
 - Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
   more than one source. See "Relation to Proposal 0005".
@@ -147,7 +147,7 @@ sources.
   active environment's `share/agent-plugins/`". It gains: "With
   layered environments it reads each one's stack as a source, in the
   order §7 gives."
-- **§9.2** reads "scan a stack's plugins once per launch". It becomes
+- **§9(2)** reads "scan a stack's plugins once per launch". It becomes
   "scan each plugin source once per launch".
 
 ## Relation to Proposal 0005
