@@ -257,9 +257,9 @@ for local plugins can follow
 - Proposal 0006's order, in its rule 1, gains a sentence after the
   other stacks and before the local sources: "Then each `dir` entry in
   the `stack.json` the launch reads, in the file's order." After the
-  order it gains: "A share folder the consumer names in place of the
-  environments' own replaces the active environments' share folders
-  and the `dir` entries; a local source still adds."
+  order it gains: "Share folders named in place of the environments'
+  own replace the active environments' share folders and the `dir`
+  entries; a local source still adds."
 - Proposal 0006's Out of scope item on which agent client runs when
   the sources are two stacks gains: "For a stack assembled at launch,
   Proposal 0007 answers it: the agent client named at launch, else the
@@ -336,9 +336,9 @@ once it reads the file.
 - `--dir` and its variable replace the `dir` entries because they
   mean "read exactly these share folders", as they do today. That
   drops `dir` only when one of them is set: a reader finds the active
-  environments' share folders itself, as `flox agent` does, or is
-  handed them by the program that starts it, never as `--dir` or its
-  variable.
+  environments' share folders itself, as `flox agent` finds
+  `$FLOX_ENV/share`, or is handed them by the program that starts it,
+  never as `--dir` or its variable.
 - `sandbox-options` are dropped with another sandbox because options
   always belong to one sandbox, and the file's `default-model` with
   its `model-url` because the id named a model at that URL.
