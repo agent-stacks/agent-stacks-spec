@@ -344,13 +344,18 @@ A registration holds:
   through that path, so the path still names its project. A built
   stack's own launcher reads its store path (`--dir "$out/share"` in
   `mkAgentStack`), so its `recordPath` is a store path, which changes
-  on each rebuild.
+  on each rebuild. When the launch read several plugin sources, it is
+  the record of the last source that holds one, as ADR 0073 reads the
+  stack's name.
 - `record`: for a stack assembled for one launch, the record itself.
   Its staged copy is removed with the staging directory, so the
   registration keeps it. A registration has `recordPath` or `record`,
   never both.
-- `sources`: with `record`, the absolute path of each plugin source
-  the launch read, in the order it read them (ADR 0073).
+- `sources`: the absolute path of each plugin source the launch read,
+  stacks and local folders, in the order it read them (ADR 0073,
+  ADR 0074). A registration with `record` always has it. A
+  registration with `recordPath` has it when the launch read more than
+  one source.
 - `agentClientPath`: the absolute path of the agent client executable this
   launch ran, with links resolved. That is the path a process monitor
   sees.
@@ -411,6 +416,11 @@ out.
    path is the stack's digest. Two records that resolve to the same
    store path are the same stack.
 
+A registration with several `sources` describes one launch over all of
+them. A detector SHOULD read the plugins of each source and join them
+by name, the later source winning, as the launcher does (ADR 0073,
+ADR 0074). A plugin that a later source replaced is not loaded.
+
 What a detector reads is what the stack declares, and a detector
 SHOULD NOT present it as more than that. Three things can differ at
 launch:
@@ -460,7 +470,9 @@ process they start inherits the identity.
 1. If the stack has no record, because it was assembled for this
    launch, write one into the per-launch staging directory.
 2. Set `AGENT_STACK_RECORD` to the record's absolute path, so that
-   hooks and plugins running inside the agent client can read it.
+   hooks and plugins running inside the agent client can read it. When
+   the launch read several plugin sources, use the record of the last
+   source that holds one (ADR 0073).
 3. Append to `OTEL_RESOURCE_ATTRIBUTES`, never overwriting a key
    already set:
    - `service.namespace=<stack name>`
