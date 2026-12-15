@@ -35,8 +35,8 @@ agent have no variable at all.
 ## Out of scope
 
 Layering several stacks, where a merge across files must keep the
-move-together rules (4.7 and 4.8) rather than fold key by key; locked
-values and organization policy; a stack record (Proposal 0004);
+move-together rules (rules 4.6, 4.7 and 4.8) rather than fold key by
+key; locked values and organization policy; a stack record (Proposal 0004);
 signing, an author field, a parent stack and a bill of materials;
 generating the file; a start-fresh option that leaves out plugins
 synced from the cloud; and migrating a file across major versions.
