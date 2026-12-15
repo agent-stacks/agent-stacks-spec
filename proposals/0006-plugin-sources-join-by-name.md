@@ -2,7 +2,8 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §5.1(4),
-  §6.1, §6.5 and §9.2. Defers one question to §11.2 (see Out of scope).
+  §6.1, §6.5 and §9.2. Defers one question to §11.2, with §5.4
+  unchanged (see Out of scope).
 - Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
   more than one source. See "Relation to Proposal 0005".
 - Scope: How a launcher combines plugins when they come from more than
@@ -132,8 +133,8 @@ other. A plugin made from two plugins' components is one nobody wrote.
 > naming the source that replaced it, wherever it reports what a launch
 > would do.
 
-This takes the place of Proposal 0005 §4, which asked the same for
-local sources only.
+This takes over what Proposal 0005 said about reporting local
+sources.
 
 ### 6. Sections that assume one source
 
