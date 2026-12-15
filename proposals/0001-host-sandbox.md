@@ -10,7 +10,7 @@
 ## Summary
 
 A stack bounds what its agent client brings with it. It does not bound
-what that agent can reach once it runs (§5.3, §11.3). This proposal
+what that agent client can reach once it runs (§5.3, §11.3). This proposal
 adds the smallest thing that changes that for the common case: running
 the agent client inside a sandbox on the machine where the stack runs.
 
@@ -51,16 +51,17 @@ is the one that reaches them.
 
 Sandboxes come in many shapes: OS process profiles, containers,
 microVMs, full VMs, hosted APIs, egress proxies, and vendor-hosted
-agents that run their own harness. Most of them cannot see the
+agents that run their own agent client. Most of them cannot see the
 consumer's machine, which means they need the stack delivered in a
 different form, usually a Linux build or an image. That is real work,
 and none of it is needed to answer the first question a consumer asks:
-can I run this stack so that the agent cannot read my SSH keys or call
+can I run this stack so that the agent client cannot read my SSH keys or call
 arbitrary hosts?
 
 A host sandbox answers that with the stack exactly as it is. It sees
 the same files, so the stack's plugins and runtimes in the
-content-addressed store are already where the agent expects them. Two
+content-addressed store are already where the agent client expects
+them. Two
 sandboxes of this kind run on both macOS and Linux and accept the
 handoff this proposal needs:
 
@@ -153,7 +154,7 @@ This proposal replaces it with:
 ### 3. Launch
 
 §7 lists four steps. This proposal adds one between resolving the
-agent and executing it.
+agent client and executing it.
 
 **Wrap.** When `share/agent-sandboxes/` holds a sandbox
 configuration, the launcher runs the agent client inside the sandbox
@@ -455,7 +456,7 @@ Each of these was found by a failure, not by reading documentation:
   sandbox-runtime, which otherwise reads the agent client's flags as
   its own.
 - nono's `--no-diagnostics`, or the session ends in an interactive
-  review prompt after the agent exits.
+  review prompt after the agent client exits.
 
 ## Appendix B: Configuration files by sandbox
 
