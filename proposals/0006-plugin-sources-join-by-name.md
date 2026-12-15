@@ -6,7 +6,7 @@
   unchanged (see Out of scope).
 - Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
   more than one source. See "Relation to Proposal 0005".
-- Scope: How a launcher combines plugins when they come from more than
+- Scope: How a launcher joins plugins when they come from more than
   one source. Plugins only.
 
 ## Summary
