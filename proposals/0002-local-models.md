@@ -1545,7 +1545,7 @@ What it showed:
 
 ### Model gateways that do what launch needs
 
-This table grows with each agent client and model gateway tested.
+This table grows with each model gateway tested.
 llama.cpp and oMLX are run by the reference gateway packages; Ollama
 was read from its source at the commit named, in November 2026.
 
