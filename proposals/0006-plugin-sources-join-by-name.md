@@ -83,9 +83,8 @@ rules that disagree.
 > clean. A launcher MAY also resolve links when it compares them.
 >
 > Several stacks merged into one environment share one
-> `share/agent-plugins/` and count as one source. Their clashes are
-> settled when that environment is built, under §6.1, not by this
-> rule.
+> `share/agent-plugins/` and count as one source. The tool that builds
+> that environment decides their collisions, under §6.1, not this rule.
 
 The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 
