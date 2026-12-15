@@ -287,8 +287,8 @@ for local plugins can follow
   can name a sandbox as a launch default. That does not settle where
   the sandbox belongs."
 - §6.5's command-line binding, after "the active environment's
-  `share/agent-plugins/`", gains "and the defaults in the innermost
-  active environment's `stack.json`", and after the
+  `share/agent-plugins/`", gains "and the defaults in the `stack.json`
+  the launch reads", and after the
   environment-manifest binding §6.5 gains: "Such an environment can
   keep a `stack.json` of launch defaults in its project folder. It is
   not a declaration."
