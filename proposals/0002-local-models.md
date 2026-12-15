@@ -5,15 +5,15 @@
   (§5.1, §6.1, §6.2, §6.4, §7, §8, §9, §10). Its sandbox rule fits
   [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)
   if that is adopted, and stands without it.
-- Scope: A stack can have any number of models. Some models are hosted
-  by the stack itself and others are hosted elsewhere and referenced by
-  the stack.
+- Scope: A stack can have any number of models. Some models are
+  carried by the stack and others are hosted elsewhere and referenced
+  by the stack.
 
 ## Summary
 
 Today, a stack is limited to whatever models are provided by an agent
 client. This proposal makes models a first-class feature of a stack,
-either hosted by the stack itself or hosted elsewhere and referenced by
+either carried by the stack or hosted elsewhere and referenced by
 the stack. The words it uses for these, such as carried, borrowed and
 model gateway, are defined in [Terms](#terms).
 
@@ -21,11 +21,11 @@ Defining a model in a stack has four unique considerations:
 
 1. **Layout.** A stack MAY define models under
    `<stack root>/share/agent-models/`, one directory per model, each
-   with a `model.json` that describes it. A model hosted by the stack
+   with a `model.json` that describes it. A carried model
    has its model files beside it, in `files/`. A model hosted
    elsewhere has no files, and its `model.json` says where the model
    is hosted.
-2. **Build.** For models hosted by the stack, the builder fetches each
+2. **Build.** For carried models, the builder fetches each
    model file when it builds the stack, and pins it by digest for
    reproducibility. The
    builder resolves the gateway package that serves them, and links it
@@ -71,21 +71,21 @@ network access at all (e.g. in air-gapped environments).
 ### Architectural implications
 
 1. **The stack names the model.** The agent stack is explicit about
-   what model is used. If the model is hosted by the stack itself, it
+   what model is used. If the stack carries the model, it
    is pinned by digest and downloaded at build time, so that it can be
    launched on a machine with no network access (spec §5.1). If the
    model is hosted elsewhere, the stack says where that model is
    hosted. This allows a third party to
    understand how the models in a stack are configured prior to
    launching the stack.
-2. **The stack carries what serves its models.** If a model is hosted
-   by the stack itself, it needs nothing outside the stack at runtime,
+2. **The stack carries what serves its models.** If the stack carries a
+   model, it needs nothing outside the stack at runtime,
    other than hardware and drivers.
    The stack carries its model gateway, when it names one, and the
    command that runs it;
    the consumer or a service manager decides when it runs.
 3. **A declared model is available, or it is not offered.** A model that can't be served
-   (in the self-contained case) or accessed (in the externally-hosted
+   (a local model) or accessed (in the externally-hosted
    case) is not offered to the agent client, and a launch that needs
    it, because a role names it, stops.
 4. **Models are not responsible for enforcing the behavior of the agent
@@ -108,9 +108,9 @@ An agent stack works with these externally-hosted models too. These models are r
 `model.json` whose `endpoint` says where the model is hosted. See
 [Deployment patterns](#5-deployment-patterns) for more.
 
-### Self-contained models
+### Carried models
 
-A self-contained model consists of:
+A carried model consists of:
 
 1. The model files (e.g. GGUF, MLX).
 2. The inference server (e.g. llama.cpp, Ollama, oMLX, vLLM) and its
@@ -118,7 +118,7 @@ A self-contained model consists of:
    ([Appendix A](#appendix-a-gateway-contract)).
 3. A `bin/<stack>-gateway` executable that serves them.
 
-NOTE: A self-contained model can have specific hardware requirements
+NOTE: A carried model can have specific hardware requirements
 that limit what machines it can run on.
 
 ## Out of scope
@@ -154,14 +154,14 @@ This proposal uses the terms of spec §3, and these:
 - **Model files** — what is on disk for a model that runs locally, in
   a format such as GGUF or MLX. An externally-hosted model has no
   model files.
-- **Self-contained** and **externally-hosted** — whether a stack's
-  model runs on the consumer's machine from model files, or is served
-  elsewhere and only referenced ([Motivation](#motivation)).
+- **Local** and **externally-hosted** — whether a stack's model runs
+  on the consumer's machine from model files, or is served elsewhere
+  and only referenced ([Motivation](#motivation)). A local model is
+  carried or borrowed.
 - **Carried** and **borrowed** — where a local model's files come
   from: the stack's dependency set, or the consumer's own Hugging Face
-  cache ([§4](#a-model-is-carried-or-it-is-borrowed)). A self-contained
-  model is carried; a borrowed model runs locally but is not part of
-  the stack.
+  cache ([§4](#a-model-is-carried-or-it-is-borrowed)). A borrowed
+  model runs locally but is not part of the stack.
 - **Gateway package** — a package that carries an inference server and
   the one command that describes, checks, serves and asks it
   ([Appendix A](#appendix-a-gateway-contract)).
@@ -276,7 +276,7 @@ SHOULD say which agent client to use for the local model.
    model. Model names SHOULD be unique within a stack.
 2. Every model's directory SHOULD contain a `model.json`
    ([below](#modeljson)) that describes the model.
-3. A self-contained model's directory SHOULD also contain `files/`,
+3. A carried model's directory SHOULD also contain `files/`,
    holding the model files exactly as the model's `layout` arranges
    them. What serves them is the stack's gateway package, not the
    model ([Appendix A](#appendix-a-gateway-contract)).
@@ -298,7 +298,7 @@ caveman-stack/
     ├── agent-plugins/
     │   └── caveman/...
     └── agent-models/
-        ├── qwen-qwen3-8b-gguf-q4-k-m/  self-contained
+        ├── qwen-qwen3-8b-gguf-q4-k-m/  carried
         │   ├── model.json
         │   └── files/
         │       ├── Qwen3-8B-Q4_K_M.gguf    link to the model file
@@ -590,16 +590,16 @@ question 1.
 
 ### 3. Build
 
-A builder SHOULD pin a self-contained model's files (a source, spec
+A builder SHOULD pin a carried model's files (a source, spec
 §10.1) by digest. To minimize the cost of adding
-a large self-contained model to a stack:
+a large carried model to a stack:
 
 - A stack SHOULD NOT download a carried model at runtime. A borrowed
   model ([§4](#4-declaration)) is the exception: the consumer downloads
   it into their own cache, and a model gateway MAY fetch it there, so
   launch announces it instead.
 - A builder SHOULD store each model file once per digest, so that
-  every stack with the same self-contained model links to the same
+  every stack with the same carried model links to the same
   file.
 - A builder SHOULD write each carried model's `model.json` when it
   builds the model, reading its facts from the files, and record each
@@ -660,11 +660,11 @@ Spec §6.1 gains three optional fields:
 
 Each model has a `name`, which is its directory under
 `share/agent-models/`. A declaration SHOULD be explicit about whether a
-model is self-contained or externally-hosted:
+model is carried or externally-hosted:
 
-- **Self-contained.** The model is part of the stack's dependency set,
+- **Carried.** The model is part of the stack's dependency set,
   and the stack's gateway serves it, with no network access required. A
-  self-contained model is declared by:
+  carried model is declared by:
   - `source` — where the model files come from, pinned by revision and
     content digest. The builder writes the revision to `model.json`'s
     `source`, and each file's digest to its `files[]`.
@@ -682,8 +682,7 @@ A model that runs locally comes from somewhere, as the agent client
 does in spec §6.2, and a declaration SHOULD make that explicit:
 
 - **Carried.** The model files are part of the stack's dependency set.
-  A self-contained model is carried, and the stack runs the same model
-  on every machine it reaches.
+  The stack runs the same model on every machine it reaches.
 - **Borrowed.** The model files are resolved from the consumer's
   Hugging Face cache (`HF_HUB_CACHE`, by default
   `~/.cache/huggingface/hub`) when the stack runs: whatever has been
@@ -808,7 +807,7 @@ already running. It never starts one, so the gateway's lifetime is not
 tied to any one launch of the agent client.
 
 One stack can declare models with different deployment patterns, such
-as a self-contained model and an externally-hosted one on a team
+as a carried model and an externally-hosted one on a team
 server, but one launch reaches one endpoint
 ([Finding the endpoint](#finding-the-endpoint)). To offer both to one
 agent client, put a router in front of them.
