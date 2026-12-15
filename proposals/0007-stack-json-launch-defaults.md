@@ -30,7 +30,7 @@ a built stack.
 Today a stack's launch settings live on a long command line, such as
 `launch --sandbox nono --sandbox-options '{…}' --default-model <id>
 claude`, or in scattered environment variables. The sandbox and the
-agent have no variable at all.
+agent client have no variable at all.
 
 ## Out of scope
 
@@ -87,8 +87,8 @@ each.
    A reader SHOULD NOT fetch the `$schema` URL; it reads the file with
    a schema it already has.
 4. A minor version only adds keys that a reader can set aside safely.
-   Setting such a key aside does not change which agent, sandbox or
-   endpoint runs, and does not loosen the sandbox. Any other change
+   Setting such a key aside does not change which agent client,
+   sandbox or endpoint runs, and does not loosen the sandbox. Any other change
    takes a new major version.
 
 ### 2. Finding the file
@@ -110,9 +110,9 @@ each.
 5. A reader SHOULD let the consumer see which values it took from the
    file, and the file's path. It SHOULD also note each of the file's
    values it set aside under rules 4.6 to 4.8, and why.
-6. A reader MAY set `AGENT_STACKS_STACK_FILE=none` for the agents it
-   starts, so a launch inside one does not start the file's sandbox
-   again.
+6. A reader MAY set `AGENT_STACKS_STACK_FILE=none` for the agent
+   clients it starts, so a launch inside one does not start the file's
+   sandbox again.
 7. A reader SHOULD say when an outer active environment has a
    `stack.json` it does not read, and name its path. This does not
    apply when `AGENT_STACKS_STACK_FILE` is `none`, which already asks
@@ -122,7 +122,7 @@ each.
 
 | Key | Holds | Flag | Variable |
 | --- | --- | --- | --- |
-| `agent` | an agent name | the agent argument (`launch claude`) | none |
+| `agent` | an agent client's name | the agent argument (`launch claude`) | none |
 | `sandbox` | a sandbox's name (`nono` runs `agent-sandbox-nono`) | `--sandbox` | none |
 | `sandbox-options` | an object | `--sandbox-options` | `AGENT_STACKS_SANDBOX_OPTIONS` |
 | `model-url` | an `http` or `https` URL | `--model-url` | `AGENT_STACKS_MODEL_URL` |
@@ -130,12 +130,13 @@ each.
 | `default-model` | a model id | `--default-model` | `AGENT_STACKS_DEFAULT_MODEL` |
 | `dir` | a list of paths | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
-Flags, variables, agent names and sandbox names are the reference
+Flags, variables, agent client names and sandbox names are the reference
 launcher's until a shared vocabulary exists. Other readers refuse or
 set aside an unknown one under rule 6.2. `agent` and `sandbox` are
 single names, never paths. Keys inside `sandbox-options` are the
 sandbox's own, except `modelGateway`, which the reference launcher
-sets itself for the model gateway it hands the agent. A `plugin` key
+sets itself for the model gateway it hands the agent client. A
+`plugin` key
 for local plugins can follow
 [Proposal 0005](https://github.com/agent-stacks/agent-stacks-spec/pull/15).
 The file has no key for `--config-dir`, for arguments after `--`, or
@@ -151,22 +152,24 @@ key.
    4.6, 4.9, 5.4 and 5.5 say. Otherwise a flag beats its variable.
 3. A value comes from the last layer that sets it, except where a rule
    below says otherwise.
-4. When the file names an agent, an agent argument names another
-   agent. The agent argument is the first positional word before the
-   `--` that ends launch's options. A `--` given as an option's value
-   does not end them. The other agent gets the words after the agent
-   argument, less one leading `--`. A launch with no agent argument, or
-   `launch -- <words>`, starts the file's agent with those words. With
-   no agent in the file, the first positional word names the agent,
-   after `--` or not, as today. A reader SHOULD note when the first
-   word handed to the file's agent names another agent.
+4. When the file names an agent client, an agent argument names
+   another agent client. The agent argument is the first positional
+   word before the `--` that ends launch's options. A `--` given as an
+   option's value does not end them. The other agent client gets the
+   words after the agent argument, less one leading `--`. A launch with
+   no agent argument, or `launch -- <words>`, starts the file's agent
+   client with those words. With no agent client in the file, the first
+   positional word names the agent client, after `--` or not, as today.
+   A reader SHOULD note when the first word handed to the file's agent
+   client names another agent client.
 5. `sandbox-options`: a reader lays the file's, then the variable's,
    then the flag's over each other. It lays objects key by key. A later
    list adds the items an earlier one lacks, compared by value (`1` and
    `1.0` are one item). Any other value comes from the later source. A
    key repeated within one object keeps its last value. A flag's or
    variable's options alone reach the sandbox as written. The exception
-   is a launch that hands the agent a model gateway (Proposal 0002).
+   is a launch that hands the agent client a model gateway (Proposal
+   0002).
 6. `model-url` and `model-api` each come from the flag, else the
    variable. A protocols variable that names no protocol, only commas
    and white space, is unset. When no flag or variable sets either key,
@@ -177,11 +180,11 @@ key.
    that URL. Else 0002's rule for an endpoint named without a protocol
    applies.
 7. A reader sets the file's `default-model` aside when the file names
-   an agent and the launch uses a different one. It also sets it aside
-   when rule 4.6 sets aside the file's `model-url`. A file with no
-   `agent` ties `default-model` to no agent. A file with no `model-url`
-   ties it to no endpoint. The file's `model-url` and `model-api` stay
-   with another agent.
+   an agent client and the launch uses a different one. It also sets
+   it aside when rule 4.6 sets aside the file's `model-url`. A file
+   with no `agent` ties `default-model` to no agent client. A file with
+   no `model-url` ties it to no endpoint. The file's `model-url` and
+   `model-api` stay with another agent client.
 8. A reader sets the file's `sandbox-options` aside when the sandbox in
    use is not the file's, and when the file names no sandbox. It also
    sets them aside when `--sandbox` names the sandbox, even the file's
@@ -264,7 +267,7 @@ key.
      file.
 
 2. A reader MAY refuse a value it cannot use, or set it aside with a
-   warning. An unknown agent name is such a value. So is a sandbox for
+   warning. An unknown agent client name is such a value. So is a sandbox for
    an agent client that cannot run in one. Either way, the reader names
    the value.
 3. An unknown key warns once per launch.
@@ -350,10 +353,11 @@ This subsection is non-normative. It describes the reference launcher
   file stops the launch because skipping it could pick the wrong
   sandbox.
 - The file is read at each launch, so a checked-out branch can change
-  the sandbox and the model endpoint the agent talks to. The reference
-  launcher writes none of the consumer's own credentials for that
-  endpoint, at most a placeholder, but the agent still inherits the
-  consumer's environment, and agents differ: one may send credentials
+  the sandbox and the model endpoint the agent client talks to. The
+  reference launcher writes none of the consumer's own credentials for
+  that endpoint, at most a placeholder, but the agent client still
+  inherits the consumer's environment, and agent clients differ: one
+  may send credentials
   from that environment, such as custom headers, or from its own
   settings (Claude's `apiKeyHelper`, for one) to whatever endpoint it is
   given, the file's included. That is why rule 2.4 trusts the file like
