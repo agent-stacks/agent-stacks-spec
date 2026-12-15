@@ -136,8 +136,8 @@ other. A plugin made from two plugins' components is one nobody wrote.
 
 §7 step 1 gains:
 
-> No plugin source is written to by a launch, and none becomes part of
-> another.
+> A launch writes to no plugin source. It copies no plugin into another
+> source.
 
 ### 5. Replaced plugins are reported
 
