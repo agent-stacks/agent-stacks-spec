@@ -254,7 +254,7 @@ configuration (`secretspec config global init`) or
 `SECRETSPEC_PROVIDER`. A launcher MAY default to `keyring://` when the
 consumer has configured none.
 
-A launcher that resolves secrets:
+**Launch rules.** A launcher that resolves secrets:
 
 1. SHOULD NOT write a value to disk, including the staging directory,
    or pass one as a command-line argument.
