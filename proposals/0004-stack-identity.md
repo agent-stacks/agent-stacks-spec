@@ -428,7 +428,9 @@ out.
 A registration with several `sources` describes one launch over all of
 them. A detector SHOULD read the plugins of each source and join them
 by name, the later source winning, as the launcher does (ADR 0073,
-ADR 0074). A plugin that a later source replaced is not loaded.
+ADR 0074). A plugin that a later source replaced is not loaded. A
+local folder is one plugin, named after the folder. It can have no
+`plugin.json` (ADR 0074).
 
 What a detector reads is what the stack declares, and a detector
 SHOULD NOT present it as more than that. Three things can differ at
