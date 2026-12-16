@@ -106,8 +106,9 @@ source, not the launch. Two local sources of one name are Proposal
 
 ### 3. §5.3, what a stack is not
 
-§5.3 gains one line. A local source named at launch is not part of the
-stack.
+§5.3 gains:
+
+> A local source named at launch is not part of the stack.
 
 ### 4. §9, local plugins are marked
 
