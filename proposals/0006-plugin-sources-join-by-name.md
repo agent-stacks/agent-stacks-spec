@@ -106,14 +106,14 @@ The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 > with the same name, a launcher SHOULD use the later source's plugin.
 > It SHOULD say so, naming both directories.
 >
+> Except when both are local sources: then a launcher SHOULD refuse the
+> launch, naming both directories.
+>
 > A launcher SHOULD hand the joined plugins to the agent client in name
 > order, as it hands one source's.
 >
 > When a launch has several sources and one is missing, a launcher
 > SHOULD name it and load the others.
->
-> When two local sources hold a plugin with the same name, a launcher
-> SHOULD refuse the launch, naming both directories.
 >
 > A plugin that does not load replaces nothing. It does not count
 > toward the refusal above.
