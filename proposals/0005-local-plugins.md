@@ -73,8 +73,9 @@ changing.
 > local plugin under that name, even when its `plugin.json` names it
 > otherwise.
 
-The reference implementation stages a copy of that `plugin.json` with the
-name (ADR 0074).
+The reference implementation stages a copy of the source's
+`plugin.json` with the folder's name in `name`, and in the `name` of its
+`com.openai` extension, which Codex reads first (ADR 0074).
 
 How a consumer names a local source is up to the launcher. A launcher
 SHOULD take more than one, and SHOULD NOT replace the stack's own
