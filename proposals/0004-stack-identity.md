@@ -576,6 +576,10 @@ and offered upstream if this proposal is accepted (open question 3).
 5. Put the header values in `OTEL_EXPORTER_OTLP_HEADERS` when Resolve
    secrets adds the values to the environment (proposal 0003, step 3).
 
+This proposal amends proposal 0003's **Resolve secrets**: it also runs
+when a telemetry policy has `headers`, and its launch file declares
+those secrets.
+
 When the agent client runs in a sandbox (proposal 0001), it has to
 reach the policy's endpoint. This proposal amends proposal 0001's
 **Wrap** step 2: what the stack implies also includes the host of the
@@ -651,6 +655,8 @@ the agent client, and puts that record inline in its registration.
 - §7 gains the **Identify** and **Configure telemetry** steps. Its
   sentence "The launcher name is the only clue, and §11.1 records that
   gap" becomes "The stack's record names its agent client (§5.1)."
+- Proposal 0003's **Resolve secrets** also runs when a telemetry policy
+  has `headers` ([Launch](#launch)).
 - §9 gains the launcher recommendations in
   [Registering a launch](#registering-a-launch) and
   [Where it lives](#where-it-lives).
