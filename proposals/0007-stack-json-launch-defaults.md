@@ -377,9 +377,9 @@ This subsection is non-normative. It describes the reference implementation
   sources because it is the author's explicit choice.
 - `--dir` and its variable replace the `dir` entries because they
   mean "read exactly these share folders", as they do today. That
-  sets `dir` aside only when one of them is set: a reader finds the active
-  environments' share folders itself, as `flox agent` finds
-  `$FLOX_ENV/share`, or is handed them by the program that starts it,
+  sets `dir` aside only when one of them is set. A reader finds the
+  active environments' share folders itself, as `flox agent` finds
+  `$FLOX_ENV/share`. Or the program that starts it hands them over,
   never as `--dir` or its variable.
 - `sandbox-options` are set aside with another sandbox because options
   always belong to one sandbox, and with a sandbox `--sandbox` names,
