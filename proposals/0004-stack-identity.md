@@ -142,7 +142,7 @@ to adapt one policy to each agent client as well.
   and guardrails belong to a sandbox (proposal 0001), a gateway, or the
   agent client's own hooks.
 - **Agent registries and cards.** A2A Agent Cards, MCP Registry
-  entries, and OASF records describe agents published to a directory
+  entries, and OASF entries describe agents published to a directory
   or reachable over a network. A record can be exported to them; it
   does not replace them.
 - **Finding agents that hide.** Records and registrations are written
@@ -708,7 +708,7 @@ or borrowed.
 **An existing format as the record.** An A2A Agent Card describes an
 agent reachable over a network, and its well-known path implies a
 server. CycloneDX and SPDX describe what a stack contains, not what to
-run or how. OASF records belong to a directory. Each is a better
+run or how. OASF entries belong to a directory. Each is a better
 export or companion than a record.
 
 **The plugins' MCP servers and skills restated in the record.** A
