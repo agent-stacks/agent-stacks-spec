@@ -223,20 +223,22 @@ does not need to reach the consumer's provider.
    stacks assembled for one agent client. A consumer who wants one
    value shared by every stack sets a keyring URI whose prefix leaves
    out `{project}`.
-2. **Check.** Run `secretspec check -f <launch file> --profile default`.
-   In a terminal, SecretSpec asks for each missing required secret and
-   stores it with the consumer's provider. A launcher with its own
-   interface MAY ask there instead, and store each answer with
-   `secretspec set NAME -f <launch file> --profile default --from-file -`,
-   the value on standard input. When the launcher cannot ask, for example under
-   `--no-prompt`, it SHOULD refuse to launch, naming each missing secret
-   and the plugin that declares it.
+2. **Check.** Run `secretspec check -f <launch file> --profile default
+   --reason "launch <stack>"`. In a terminal, SecretSpec asks for each
+   missing required secret and stores it with the consumer's provider.
+   A launcher with its own interface MAY ask there instead, and store
+   each answer with
+   `secretspec set NAME -f <launch file> --profile default
+   --reason "launch <stack>" --from-file -`, the value on standard
+   input. When the launcher cannot ask, for example under `--no-prompt`,
+   it SHOULD refuse to launch, naming each missing secret and the plugin
+   that declares it.
 3. **Run.** Read the values over a pipe from
-   `secretspec export -f <launch file> --profile default --format json`.
-   Add them to the environment, and exec the agent client, or the
-   sandbox that runs it (§7 step 4). No `secretspec` process stays
-   between the launcher and the agent client, so the agent client gets
-   its signals as ADR 0030 describes.
+   `secretspec export -f <launch file> --profile default --format json
+   --reason "launch <stack>"`. Add them to the environment, and exec the
+   agent client, or the sandbox that runs it (§7 step 4). No
+   `secretspec` process stays between the launcher and the agent
+   client, so the agent client gets its signals as ADR 0030 describes.
 
    Each command names the profile. Otherwise SecretSpec takes it from
    `SECRETSPEC_PROFILE` or the consumer's configuration, and the
