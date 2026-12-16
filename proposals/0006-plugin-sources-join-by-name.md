@@ -82,7 +82,8 @@ rules that disagree.
 > project's). Then each local source, in the order the consumer names
 > them.
 >
-> A source named more than once is read once, at its first place.
+> A launcher reads a source named more than once only at its first
+> place.
 > Two paths name one source when they match once made absolute and
 > clean. A launcher MAY also resolve links when it compares them.
 >
