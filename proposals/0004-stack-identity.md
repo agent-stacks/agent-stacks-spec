@@ -547,8 +547,9 @@ and offered upstream if this proposal is accepted (open question 3).
   `http/protobuf`).
 - `signals`: which of traces, metrics, and logs to export.
 - `headers`: each header's value, given as the name of a secret. The
-  secret holds the whole value, such as `Bearer <token>`. A policy
-  SHOULD NOT hold a header value.
+  secret holds the whole value, such as `Bearer <token>`. The launcher
+  percent-encodes each value, as W3C Baggage requires. A policy SHOULD
+  NOT hold a header value.
 - `capture`: whether prompt text and tool arguments can be exported.
   Each `capture` key defaults to `false`.
 
