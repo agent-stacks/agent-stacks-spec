@@ -112,8 +112,10 @@ each.
 6. A reader MAY set `AGENT_STACKS_STACK_FILE=none` for the agent
    clients it starts, so a launch inside one does not start the file's
    sandbox again.
-7. A reader SHOULD say when an outer active environment has a
-   `stack.json` it does not read, and name its path. This does not
+7. A reader SHOULD say when the project folder that the innermost
+   active environment was activated from has a `stack.json` it does
+   not read, and name its path. This happens when that environment is
+   not the folder's own, as with `flox activate -r`. This does not
    apply when `AGENT_STACKS_STACK_FILE` is `none`, which already asks
    for no file. When `AGENT_STACKS_STACK_FILE` is `none`, a reader
    SHOULD note the `stack.json` of the innermost active environment
@@ -392,12 +394,11 @@ This subsection is non-normative. It describes the reference implementation
 2. The reference packages' stack launchers set
    `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3). This is
    agent-pkgs PR #236, not yet merged.
-3. The reference implementation says when an outer active environment has a
-   `stack.json` it does not read (rule 2.7). Today it says so only for
-   the `stack.json` of the project folder a `flox activate -r` was
-   started in, and only while `AGENT_STACKS_STACK_FILE` is unset, not
-   for an outer environment's file, such as a home `stack.json` under
-   a project activated on top.
+3. The reference implementation says when the project folder a
+   `flox activate -r` was started in has a `stack.json` it does not
+   read (rule 2.7). Saying so for an outer environment's file, such as
+   a home `stack.json` under a project activated on top, waits for
+   layered `stack.json` files.
 4. The schema is published, and the proposal goes into the
    specification.
 
