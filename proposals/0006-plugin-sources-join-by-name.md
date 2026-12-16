@@ -214,7 +214,7 @@ agent-stacks --dir <default>/share --dir <project>/share \
 | Project environment's stack, second `--dir` | `secrets`, `deploy` |
 | Local source `~/src/myproj/plugins/secrets` | `secrets` |
 
-The agent gets `review`, `deploy` and the local `secrets`. The launcher
+The agent client gets `review`, `deploy` and the local `secrets`. The launcher
 says twice that a `secrets` was replaced, and its report shows both
 replaced copies.
 
