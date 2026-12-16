@@ -304,7 +304,7 @@ key.
   `model-api`". Its "the model keys of the `stack.json` a launch reads
   also name a model" gains "once rules 4.6 and 4.7 of Proposal 0007
   have applied".
-- Proposal 0004's open question 6, on launch defaults, points here.
+- Proposal 0004's open question 5, on launch defaults, points here.
 - [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)'s
   considered alternative "A field in a stack manifest" notes that this
   file's `sandbox` key is a launch default, not that manifest.
