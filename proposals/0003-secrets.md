@@ -197,15 +197,14 @@ does not need to reach the consumer's provider.
    name of the last stack, as `list` names it (ADR 0073). Adding or
    removing a later stack moves the values to another project. A stack
    assembled at launch (§6.5) has no `name`, so its project is the name
-   of its agent client, such as `claude`. It
-   `extends` the `org.agent-stacks/` directory of each such plugin, from
-   any plugin source the launch read. The reference implementation reads
-   several stacks and local folders (ADR 0073, ADR 0074). `extends`
-   lists the plugins by name, in the order the launch sorts them
-   (ADR 0073). When two files declare one secret, SecretSpec uses the later
-   declaration whole. The launch file sets `require_reason = "agents"`.
-   SecretSpec reads it last, so its value wins over one that a plugin
-   sets:
+   of its agent client, such as `claude`. It `extends` the
+   `org.agent-stacks/` directory of each plugin the launch uses, in the
+   order of the plugins' names. The reference implementation joins
+   several stacks and local folders by name, and uses one plugin of
+   each name (ADR 0073, ADR 0074). When two files declare one secret,
+   SecretSpec uses the later declaration whole. The launch file sets
+   `require_reason = "agents"`. SecretSpec reads it last, so its value
+   wins over one that a plugin sets:
 
    ```toml
    [project]
