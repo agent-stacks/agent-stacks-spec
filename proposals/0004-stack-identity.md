@@ -2,8 +2,8 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.1 and related sections:
-  §2, §3, §5.1, §5.2, §6, §7, §9, Appendix A, a new §12 and Appendix C,
-  and two design decisions
+  §3, §5.1, §5.2, §6, §7, §9, Appendix A, a new §12 and Appendix C,
+  and one design decision
 - Scope: This proposal describes how a stack identifies itself on disk
   and at runtime, how a detector can find the stacks present on a
   machine, and how an operator can require telemetry from every stack
@@ -16,7 +16,7 @@ or where it came from, and nothing tells a tool where to look for one.
 As a result, tools that govern, secure, or observe agents have to guess.
 This proposal adds four things:
 
-1. **Record.** A built stack MUST carry a record at
+1. **Record.** A built stack SHOULD carry a record at
    `share/agent-stacks/<stack-name>.json`. The builder writes it. It
    names the specification version, the stack's name (and optionally
    its version), its launcher command, its agent client, and its
@@ -157,9 +157,10 @@ to adapt one policy to each agent client as well.
 
 #### Layout
 
-1. A stack produced by a builder MUST carry exactly one record per
-   launcher, at `<stack root>/share/agent-stacks/<stack-name>.json`,
-   where `<stack-name>` is the launcher's basename (§5.1(4)).
+1. A stack produced by a builder SHOULD carry exactly one record per
+   launcher. The record is at
+   `<stack root>/share/agent-stacks/<stack-name>.json`.
+   `<stack-name>` is the launcher's basename (§5.1(4)).
 2. A directory is a stack root when it holds
    `share/agent-stacks/<name>.json` and `bin/<name>`. A directory with
    several records holds several stacks, as a merged profile does.
@@ -600,14 +601,21 @@ common agent clients set today.
 ### 5. Conformance
 
 §2 says this document defines no requirements of its own. This
-proposal changes that to one:
+proposal keeps §2 as it is. The stack record is a recommendation:
 
 > A stack produced by a builder for this specification at 0.2.0 or
-> later MUST carry one stack record per launcher (§5.1).
+> later SHOULD carry one stack record per launcher (§5.1).
 
 The record is what names the version a stack claims, so every other
 claim a stack makes rests on it. A stack assembled for one launch has
-no builder, and gets its record from the launcher instead.
+no builder, and gets its record from the launcher instead. The
+launcher writes a record at launch for every stack that has none
+(Identify, step 1). A running stack therefore always has a record.
+
+A detector SHOULD treat a stack root that holds no record as an
+unknown stack, and SHOULD say so in its report. It MAY still read the
+directory by the shape of a 0.1.0 stack. It SHOULD then label the
+result as a guess.
 
 The specification's Appendix A gains four lines:
 
@@ -650,7 +658,6 @@ the agent client, and puts that record inline in its registration.
 
 ### 7. Other changes to the specification
 
-- §2 changes as [Conformance](#5-conformance) says.
 - §3 gains *detector*, *operator*, *record*, and *registration*, with
   the meanings this proposal gives them.
 - §5.1 gains the record in its layout ([Layout](#layout)) and its
@@ -689,9 +696,6 @@ the agent client, and puts that record inline in its registration.
   [Motivation](#motivation): detectors now read a record, and the
   builder writes it, so it is not a second source of truth. It gains:
   "The name `stack.json` is used for an author's launch defaults."
-- The design decision "Why recommendations rather than requirements"
-  gains: "One requirement is the exception. A built stack carries its
-  record (§2), because every other claim a stack makes rests on it."
 
 ## Considered alternatives
 
@@ -763,7 +767,7 @@ stack to find out.
    which configure export in different ways (environment and config
    file), as a test of whether the adapter boundary is in the right
    place.
-3. **Into the specification.** The record and its requirement in
+3. **Into the specification.** The record and its recommendation in
    0.2.0, with the open questions below answered or restated.
 
 ## Open questions
