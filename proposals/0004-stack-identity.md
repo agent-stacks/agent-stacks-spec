@@ -280,7 +280,7 @@ learns what they are by reading files.
    directory that stacks are installed into. These are the system and
    per-user prefixes of the package managers in use, and each user's
    profiles.
-   [Appendix B](#appendix-b-where-installed-stacks-land) lists the ones
+   [Appendix A](#appendix-a-where-installed-stacks-land) lists the ones
    known today. The list will grow, which is why it is an appendix.
 2. A detector MAY also look in a content-addressed store
    (`/nix/store/*/share/agent-stacks/*.json`). That finds stacks that
@@ -497,7 +497,7 @@ semantic conventions define agent attributes only on spans, and are
 still in development, so the `agent_stack.*` names are proposed here
 and offered upstream if this proposal is accepted (open question 3).
 
-### 5. Conformance
+### 4. Conformance
 
 §2 says this document defines no requirements of its own. This
 proposal keeps §2 as it is. The stack record is a recommendation:
@@ -525,7 +525,7 @@ The specification's Appendix A gains three lines:
 - stamps the stack's identity on the agent client's environment at
   launch
 
-### 6. Bindings
+### 5. Bindings
 
 This subsection is non-normative.
 
@@ -553,7 +553,7 @@ As a command line, `agent-stacks launch claude` writes a record into
 its staging directory, with `provenance` taken from how it resolved
 the agent client, and puts that record inline in its registration.
 
-### 7. Other changes to the specification
+### 6. Other changes to the specification
 
 - §3 gains *detector*, *record*, and *registration*, with
   the meanings this proposal gives them.
@@ -581,9 +581,9 @@ the agent client, and puts that record inline in its registration.
   [Where records are](#where-records-are),
   [Reading a stack](#reading-a-stack), and
   [What a detector can trust](#what-a-detector-can-trust).
-- Appendix A gains the lines in [Conformance](#5-conformance).
+- Appendix A gains the lines in [Conformance](#4-conformance).
 - A new Appendix C gains this proposal's
-  [Appendix B](#appendix-b-where-installed-stacks-land).
+  [Appendix A](#appendix-a-where-installed-stacks-land).
 - The design decision "Why a stack has no manifest yet" keeps its
   heading. Its text becomes the argument of this proposal's
   [Motivation](#motivation): detectors now read a record, and the
@@ -646,7 +646,7 @@ discovery does not depend on it.
    stacks and report back on the fields. A detector in the reference
    implementation that lists the stacks on a machine is the first test
    of whether [Discovery](#2-discovery) is enough.
-3. **Into the specification.** The record and its recommendation in
+2. **Into the specification.** The record and its recommendation in
    0.2.0, with the open questions below answered or restated.
 
 ## Open questions
@@ -662,22 +662,22 @@ discovery does not depend on it.
    listing every file's digest), the store's own signatures, or both?
 3. **Attribute names.** Keep `agent_stack.*` here, or propose agent
    resource attributes to the OTel GenAI semantic conventions first?
-5. **Nested stacks (§11.2).** Does an outer stack's record name its
+4. **Nested stacks (§11.2).** Does an outer stack's record name its
    inner stacks? When an outer launcher starts an inner one, the inner
    identity replaces the outer's (Identify, step 3), as
    `AGENT_STACK_RECORD` does. Should the outer's be kept as well?
-6. **Launch defaults.** Settled: they live in the author's `stack.json`
+5. **Launch defaults.** Settled: they live in the author's `stack.json`
    (ADR 0075, Proposal 0007), so the record carries none.
-8. **Namespace.** The schema URI and the `agent_stack` prefix assume
+6. **Namespace.** The schema URI and the `agent_stack` prefix assume
    the project's domain, agent-stacks.org, as proposal 0003 does for
    `org.agent-stacks`. Is agent-stacks.org the namespace to use?
-9. **Agent client names.** `agentClient.name` has no shared vocabulary,
+7. **Agent client names.** `agentClient.name` has no shared vocabulary,
    and a detector that matches on it needs one. Should this
    specification keep a non-normative list of names for common agent
    clients, or should the record carry a package URL (purl) beside the
    name?
 
-## Appendix B: Where installed stacks land
+## Appendix A: Where installed stacks land
 
 This appendix is non-normative. It lists where a stack's record ends
 up when it is installed the ways known as of November 2026, so that a
