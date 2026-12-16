@@ -191,7 +191,7 @@ Required:
   specification the stack was built against.
 - `name`: the stack's name, under the Agent Plugins name constraints.
 - `launcher`: the launcher's path relative to the stack root,
-  `bin/<name>`.
+  `bin/<name>`. Only a record that a builder writes has it.
 - `agentClient`: an object with `name`, `provenance` (`carried` or
   `borrowed`, §6.2), and `version` when carried.
 
@@ -474,7 +474,9 @@ process they start inherits the identity.
 
 1. If no plugin source the launch read holds a record, such as a stack
    assembled for this launch or one built without one, write one into
-   the per-launch staging directory.
+   the per-launch staging directory. Its `name` is the stack's name as
+   ADR 0073 reads it, else the agent client's name, as in proposal 0003.
+   It has no `launcher`.
 2. Set `AGENT_STACK_RECORD` to the record's absolute path, so that
    hooks and plugins running inside the agent client can read it. When
    the launch read several plugin sources, use the record of the last
