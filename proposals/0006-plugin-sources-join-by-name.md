@@ -63,10 +63,10 @@ rules that disagree.
 
 - **Plugin source**: one place a launcher reads plugins from, such as a
   stack's `share/agent-plugins/` or a local source.
-- **Local source**: a plugin folder the consumer names when launching,
+- **Local source**: a plugin directory the consumer names when launching,
   outside any stack.
 - **Plugin name**: for a stack plugin, its directory name (§6.1). For a
-  local source, the folder's name.
+  local source, the directory's name.
 
 ## Proposal
 
@@ -119,7 +119,7 @@ The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 > A plugin that does not load replaces nothing. It does not count
 > toward the refusal above.
 >
-> A launcher MAY warn when a local source's folder name differs from
+> A launcher MAY warn when a local source's directory name differs from
 > the `name` in its `plugin.json`.
 
 The name order follows agent-stacks-cli ADR 0073: what the agent
