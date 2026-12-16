@@ -92,12 +92,11 @@ the names. Only the consumer knows where the values are.
 It governs `secretspec.toml`, the providers, and how SecretSpec
 resolves one against the other.
 
-A stack whose plugins carry a `secretspec.toml` SHOULD carry
-`secretspec` at this release in its dependency set (§8). Its launcher
-SHOULD run that `secretspec`, not one from the consumer's `PATH`. A
-later release can change what a launch relies on. Open question 2
-would rely on `secretspec run`, which pipes its command's output from
-0.22.0.
+Build rule 5 ([§4](#4-build)) and Launch rule 7 ([§5](#5-launch))
+recommend that a stack carry `secretspec` at this release and that
+its launcher run it. A later release can change what a launch relies
+on. Open question 2 would rely on `secretspec run`, which pipes its
+command's output from 0.22.0.
 
 ### 2. Layout
 
@@ -182,6 +181,9 @@ provider (see above).
    neither a declared secret nor `${PLUGIN_ROOT}` or `${PLUGIN_DATA}`.
    This is the prototype's scan, moved to build time, where it checks
    the declaration rather than standing in for it.
+5. When a stack's plugins carry a `secretspec.toml`, a builder SHOULD
+   carry `secretspec` in the stack's dependency set (§8). It SHOULD
+   carry the release that [§1](#1-composed-specification) names.
 
 ### 5. Launch
 
@@ -284,6 +286,8 @@ consumer has configured none.
    or `_` followed by letters, digits and `_`. It SHOULD report such a
    file, naming the plugin. SecretSpec rejects the name, and one such
    file stops resolution for every plugin.
+7. SHOULD run the `secretspec` that the stack carries, not one from
+   the consumer's `PATH`.
 
 ### 6. Bindings
 
