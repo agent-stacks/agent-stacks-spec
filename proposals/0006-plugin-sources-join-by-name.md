@@ -107,7 +107,8 @@ The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 > It SHOULD say so, naming both directories.
 >
 > Except when both are local sources: then a launcher SHOULD refuse the
-> launch, naming both directories.
+> launch, naming both directories. This is the one case that stops a
+> launch.
 >
 > A launcher SHOULD hand the joined plugins to the agent client in name
 > order, as it hands one source's.
@@ -170,6 +171,8 @@ it reports a launch".
   "Scan each plugin source once".
 - **§9(2)** reads "scan a stack's plugins once per launch". It becomes
   "scan each plugin source once per launch".
+- **§9(2)** also gains: "Two local sources of one name are the
+  exception; §7 step 1 refuses that launch."
 - **Proposal 0004**'s list of what can differ at launch gains: "A
   plugin that another source adds or replaces."
 
