@@ -2,7 +2,8 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.1 and related sections:
-  §2, §5.1, §5.2, §6, §7, §9, Appendix A, and two design decisions
+  §2, §3, §5.1, §5.2, §6, §7, §9, Appendix A, a new §12 and Appendix C,
+  and two design decisions
 - Scope: This proposal describes how a stack identifies itself on disk
   and at runtime, how a detector can find the stacks present on a
   machine, and how an operator can require telemetry from every stack
@@ -648,11 +649,17 @@ the agent client, and puts that record inline in its registration.
 ### 7. Other changes to the specification
 
 - §2 changes as [Conformance](#5-conformance) says.
-- §5.1 gains the record in its layout ([Layout](#layout)).
+- §3 gains *detector*, *operator*, *record*, and *registration*, with
+  the meanings this proposal gives them.
+- §5.1 gains the record in its layout ([Layout](#layout)) and its
+  fields ([Fields](#fields)).
 - §5.2's second paragraph becomes: "A stack needs nothing else. A
   built stack carries one generated record per launcher (§5.1). There
   is no per-agent-client configuration tree. `share/agent-plugins/`
-  lists the plugins, and each plugin describes itself."
+  lists the plugins, and each plugin describes itself." Its tree gains
+  `share/agent-stacks/caveman-stack.json`, the record.
+- §6.1 gains the stack fields `version` and `source`
+  ([Fields](#fields)).
 - §6 gains [Build](#build): a builder writes the record from the
   declaration.
 - §7 gains the **Identify** and **Configure telemetry** steps. Its
@@ -667,7 +674,14 @@ the agent client, and puts that record inline in its registration.
   built stack carries a record (§5.1), and §7 and §9 say how a tool
   finds it and reads it. The name `stack.json` is used for an author's
   launch defaults."
+- A new §12, Discovery, gains
+  [Where records are](#where-records-are),
+  [Reading a stack](#reading-a-stack), and
+  [What a detector can trust](#what-a-detector-can-trust).
 - Appendix A gains the lines in [Conformance](#5-conformance).
+- A new Appendix C gains this proposal's
+  [Appendix B](#appendix-b-where-installed-stacks-land). This
+  proposal's Appendix A stays here, because it belongs to adapters.
 - The design decision "Why a stack has no manifest yet" keeps its
   heading. Its text becomes the argument of this proposal's
   [Motivation](#motivation): detectors now read a record, and the
