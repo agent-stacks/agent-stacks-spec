@@ -115,7 +115,9 @@ each.
 7. A reader SHOULD say when an outer active environment has a
    `stack.json` it does not read, and name its path. This does not
    apply when `AGENT_STACKS_STACK_FILE` is `none`, which already asks
-   for no file.
+   for no file. When `AGENT_STACKS_STACK_FILE` is `none`, a reader
+   SHOULD note the `stack.json` of the innermost active environment
+   that it would read otherwise, and name its path (ADR 0075).
 
 ### 3. The keys
 
