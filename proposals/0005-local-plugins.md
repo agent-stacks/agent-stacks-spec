@@ -66,7 +66,8 @@ changing.
 > A local source is one directory, laid out as Agent Plugins
 > defines. A local plugin is the plugin a launcher reads from it.
 > A launcher reads a local source without a `plugin.json` as a plugin
-> whose `plugin.json` holds only its name. A local plugin's name is
+> whose `plugin.json` holds only the `$schema` and the name that Agent
+> Plugins requires. A local plugin's name is
 > always the last part of the local source's path, made absolute and
 > clean, without following links (ADR 0074). A launcher SHOULD stage a
 > local plugin under that name, even when its `plugin.json` names it
