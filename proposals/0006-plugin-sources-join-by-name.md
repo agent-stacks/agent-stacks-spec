@@ -175,8 +175,9 @@ it reports a launch".
   "scan each plugin source once per launch".
 - **§9(2)** also gains: "Two local sources of one name are the
   exception; §7 step 1 refuses that launch."
-- **Proposal 0004**'s list of what can differ at launch gains: "A
-  plugin that another source adds or replaces."
+- **Proposal 0004**'s list of what can differ at launch gains a fourth
+  item: "A plugin that another source adds or replaces." "Three things"
+  becomes "Four things".
 
 ## Relation to Proposal 0005
 
