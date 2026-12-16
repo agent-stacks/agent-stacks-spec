@@ -170,7 +170,8 @@ key.
    key repeated within one object keeps its last value. A flag's or
    variable's options alone reach the sandbox as written. The exception
    is a launch that hands the agent client a model gateway (Proposal
-   0002).
+   0002). Options from the variable or the flag that set a top-level
+   `modelGateway` stop the launch (ADR 0061).
 6. `model-url` and `model-api` each come from the flag, else the
    variable. A protocols variable that names no protocol, only commas
    and white space, is unset. When no flag or variable sets either key,
