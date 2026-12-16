@@ -86,8 +86,8 @@ rules that disagree.
 > clean. A launcher MAY also resolve links when it compares them.
 >
 > Several stacks merged into one environment share one
-> `share/agent-plugins/` and count as one source. The tool that builds
-> that environment decides their collisions, under §6.1, not this rule.
+> `share/agent-plugins/` and count as one source. That environment's
+> builder decides their collisions, under §6.1, not this rule.
 >
 > Whether a launcher reads stacks other than its own is up to the
 > launcher. A built stack's launcher (`bin/<stack-name>`) SHOULD read
