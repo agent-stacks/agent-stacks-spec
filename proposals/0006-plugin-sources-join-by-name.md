@@ -54,8 +54,8 @@ rules that disagree.
   Codex. §7 step 3 still needs one answer, and §5.4 still holds. This
   proposal leaves that answer to §11.2.
 - The sandbox and secrets when stacks combine.
-- Which stack's record (Proposal 0004) a launch from several stacks
-  reports. That belongs with §11.2.
+- Which record a launch from several sources reports. Proposal 0004
+  answers it: the last source that holds one (ADR 0073).
 - How a consumer names a source. That is up to the launcher.
 
 ## Terms
