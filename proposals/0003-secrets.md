@@ -280,6 +280,10 @@ A launcher that resolves secrets:
    can read any value the provider holds. Its `default` can set a
    variable such as `NODE_OPTIONS`, and its `as_path` writes the value
    to a temporary file.
+   It SHOULD NOT extend a file with a secret name that is not a letter
+   or `_` followed by letters, digits and `_`. It SHOULD report such a
+   file, naming the plugin. SecretSpec rejects the name, and one such
+   file stops resolution for every plugin.
 
 ### 6. Bindings
 
