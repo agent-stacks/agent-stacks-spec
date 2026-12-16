@@ -354,10 +354,9 @@ rule 4 asks for to `env_vars` (ADR 0045).
    its whole environment to stdio MCP servers (checked with 2.1.310).
    An agent client that passes only an allow-list needs the launcher
    to name the secrets in that client's configuration when it stages.
-   Launch rule 4 recommends it. For Codex, which starts a stdio server
-   with a cleared environment, the reference implementation writes
-   `env_vars` (ADR 0045). A form that Agent Plugins defines stays
-   open.
+   Launch rule 4 recommends it, and [§6](#6-bindings) says what the
+   reference implementation writes for Codex. A form that Agent
+   Plugins defines stays open.
 4. **Secrets no plugin declares.** These include the token for an
    externally hosted model (Proposal 0002, open question 1), or a
    value the consumer adds. A model directory could carry its own
