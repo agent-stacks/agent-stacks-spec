@@ -382,9 +382,9 @@ This subsection is non-normative. It describes the reference implementation
   `$FLOX_ENV/share`. Or the program that starts it hands them over,
   never as `--dir` or its variable.
 - `sandbox-options` are set aside with another sandbox because options
-  always belong to one sandbox, and with a sandbox `--sandbox` names,
-  even the file's own, because the consumer chose that sandbox at
-  launch and the file's options never widen it. The file's
+  always belong to one sandbox. They are also set aside with a sandbox
+  that `--sandbox` names, even the file's own. The consumer chose that
+  sandbox at launch, and the file's options never widen it. The file's
   `default-model` is set aside with its `model-url` because the id named
   a model at that URL.
 
