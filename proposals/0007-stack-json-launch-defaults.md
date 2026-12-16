@@ -325,12 +325,12 @@ key.
 - §11.3's **Sandboxing** item gains: "A `stack.json` (Proposal 0007)
   can name a sandbox as a launch default. That does not settle where
   the sandbox belongs."
-- §6.5's command-line binding, after "the active environment's
-  `share/agent-plugins/`", gains "and the defaults in the `stack.json`
-  the launch reads", and after the
-  environment-manifest binding §6.5 gains: "Such an environment can
-  keep a `stack.json` of launch defaults in its project folder. It is
-  not a declaration."
+- §6.5's command-line binding gains "and the defaults in the
+  `stack.json` the launch reads", after "the active environment's
+  `share/agent-plugins/`".
+- After the environment-manifest binding, §6.5 gains: "Such an
+  environment can keep a `stack.json` of launch defaults in its project
+  folder. It is not a declaration."
 - If Proposal 0004 is adopted, its text for §11.1 and for "Why a stack
   has no manifest yet" already carries the note, and this item does
   nothing. Otherwise §11.1's "It would be a `stack.json` that names"
