@@ -363,8 +363,8 @@ A registration holds:
   sees.
 - `provenance`: `carried` or `borrowed`, as resolved at this launch. It
   can differ from the record's. A stack built to carry its agent client
-  can still find another one first on `PATH` (§9(3)), and a detector
-  that compares the two sees it.
+  can still find another one first on `PATH` (§9(3)). A detector that
+  compares the two sees it.
 - `launched`: the time of the most recent launch, in RFC 3339 UTC.
 
 It holds nothing else. Arguments to the agent client can carry a
