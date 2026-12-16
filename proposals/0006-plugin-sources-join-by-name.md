@@ -171,10 +171,9 @@ it reports a launch".
 - **§6.5** describes `agent-stacks launch` taking plugins from "the
   active environment's `share/agent-plugins/`". It gains: "It reads
   each `--dir`, or each entry of `AGENT_STACKS_PLUGIN_DIR`, as a
-  source, in the order given (ADR 0073)." Reading the stack of each
-  of several active environments waits until `flox agent` passes
-  those stacks; the reference implementation reads one
-  `$FLOX_ENV/share` today.
+  source, in the order given (ADR 0073)." Reading each active
+  environment's stack waits until `flox agent` passes them. The
+  reference implementation reads one `$FLOX_ENV/share` today.
 - **§7 step 1** reads "Scan `share/agent-plugins/` once". It becomes
   "Scan each plugin source once".
 - **§9(2)** reads "scan a stack's plugins once per launch". It becomes
