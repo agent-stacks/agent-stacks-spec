@@ -201,10 +201,17 @@ laid out, and that its `plugin.json` is optional.
 
 ## Example
 
+The consumer names both stacks, default first:
+
+```sh
+agent-stacks --dir <default>/share --dir <project>/share \
+  launch --plugin ~/src/myproj/plugins/secrets claude
+```
+
 | Source, in order | Plugins |
 | --- | --- |
-| Default environment's stack | `secrets`, `review` |
-| Project environment's stack | `secrets`, `deploy` |
+| Default environment's stack, first `--dir` | `secrets`, `review` |
+| Project environment's stack, second `--dir` | `secrets`, `deploy` |
 | Local source `~/src/myproj/plugins/secrets` | `secrets` |
 
 The agent gets `review`, `deploy` and the local `secrets`. The launcher
