@@ -112,14 +112,13 @@ each.
 6. A reader MAY set `AGENT_STACKS_STACK_FILE=none` for the agent
    clients it starts, so a launch inside one does not start the file's
    sandbox again.
-7. A reader SHOULD say when the project folder that the innermost
-   active environment was activated from has a `stack.json` it does
-   not read, and name its path. This happens when that environment is
-   not the folder's own, as with `flox activate -r`. This does not
-   apply when `AGENT_STACKS_STACK_FILE` is `none`, which already asks
-   for no file. When `AGENT_STACKS_STACK_FILE` is `none`, a reader
-   SHOULD note the `stack.json` of the innermost active environment
-   that it would read otherwise, and name its path (ADR 0075).
+7. A consumer can activate the innermost active environment from a
+   project folder that is not its own, as with `flox activate -r`.
+   When that folder has a `stack.json`, a reader SHOULD note that it
+   does not read the file, and name its path. This does not apply when
+   `AGENT_STACKS_STACK_FILE` is `none`, which already asks for no file.
+   When `AGENT_STACKS_STACK_FILE` is `none`, a reader SHOULD note the
+   `stack.json` it would read otherwise, and name its path (ADR 0075).
 
 ### 3. The keys
 
