@@ -17,8 +17,8 @@ As a result, tools that govern, secure, or observe agents have to guess.
 This proposal adds four things:
 
 1. **Record.** A built stack MUST carry a record at
-   `share/agent-stacks/<stack-name>.json`, written by the builder,
-   naming the specification version, the stack's name (and optionally
+   `share/agent-stacks/<stack-name>.json`. The builder writes it. It
+   names the specification version, the stack's name (and optionally
    its version), its launcher command, its agent client, and its
    plugins.
 2. **Discovery.** A *detector*, any tool that looks for the stacks on
