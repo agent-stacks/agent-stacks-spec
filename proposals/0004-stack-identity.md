@@ -325,11 +325,11 @@ A stack can be installed and launched at once.
 2. The launcher SHOULD write one file per stack key. A stack's key is
    its record's path and the name of the agent client it ran. For a
    registration that holds its `record`, the plugin sources the launch
-   read take the place of the record's path. Launching the same stack again replaces its
-   registration, so the directory grows with the stacks, and the builds
-   of them, that a user runs, not with launches. The file name is the
-   launcher's choice, and a detector reads every `*.json` in the
-   directory.
+   read take the place of the record's path. Launching the same stack
+   again replaces its registration, so the directory grows with the
+   stacks, and the builds of them, that a user runs, not with launches.
+   The file name is the launcher's choice, and a detector reads every
+   `*.json` in the directory.
 3. The launcher SHOULD write the file atomically: it writes a
    temporary file in the same directory, then renames it into place. A
    detector then never reads half of one.
