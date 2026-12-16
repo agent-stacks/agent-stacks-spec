@@ -34,12 +34,15 @@ agent client have no variable at all.
 
 ## Out of scope
 
-Layering several stacks, where a merge across files keeps the
-move-together rules (rules 4.6, 4.7 and 4.8) rather than fold key by
-key; locked values and organization policy; a stack record (Proposal 0004);
-signing, an author field, a parent stack and a bill of materials;
-generating the file; a start-fresh option that leaves out plugins
-synced from the cloud; and migrating a file across major versions.
+- Layering several stacks, where a merge across files keeps the
+  move-together rules (rules 4.6, 4.7 and 4.8) rather than folding key
+  by key.
+- Locked values and organization policy.
+- A stack record (Proposal 0004).
+- Signing, an author field, a parent stack and a bill of materials.
+- Generating the file.
+- A start-fresh option that leaves out plugins synced from the cloud.
+- Migrating a file across major versions.
 
 ## Terms
 
