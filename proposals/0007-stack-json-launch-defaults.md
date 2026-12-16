@@ -132,7 +132,7 @@ each.
 | `dir` | a list of paths | `--dir` | `AGENT_STACKS_PLUGIN_DIR` |
 
 Flags, variables, agent client names and sandbox names are the reference
-launcher's until a shared vocabulary exists. Other readers refuse or
+implementation's until a shared vocabulary exists. Other readers refuse or
 set aside an unknown one under rule 6.2. `agent` and `sandbox` are
 single names, never paths. Keys inside `sandbox-options` are the
 sandbox's own, except `modelGateway`, which the reference implementation
