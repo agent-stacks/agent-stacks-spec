@@ -214,17 +214,18 @@ key.
 
 1. Once a reader reads `dir` as plugin sources of
    [Proposal 0006](https://github.com/agent-stacks/agent-stacks-spec/pull/16),
-   it reads the `dir` entries in the order that the change to 0006 in
+   it reads the `dir` entries in a set order. The change to 0006 in
    [Changes to the spec and other proposals](#7-changes-to-the-spec-and-other-proposals)
-   gives. The reference implementation does not read them yet.
+   gives that order. The reference implementation does not read them
+   yet.
 2. Until then, a reader checks `dir` as rule 6.1 says. When the file
    sets a non-empty `dir`, the reader warns once per launch that it
    does not use it. It reads plugins as today, from the innermost
    active environment's share folder.
-3. Once read, each entry is a share folder, as `--dir` takes, and
-   supplies only its `agent-plugins/<name>`. A reader sets aside, with
-   a warning, an entry that is missing or not a folder. Such an entry
-   does not stop the launch.
+3. Once a reader reads `dir`, each entry is a share folder, as `--dir`
+   takes, and supplies only its `agent-plugins/<name>`. A reader sets
+   aside, with a warning, an entry that is missing or not a folder.
+   Such an entry does not stop the launch.
 4. Models come from the last share folder that holds an
    `agent-models/` folder. A reader looks among the `--dir` folders
    when there are any. Else it looks among those the variable names.
@@ -233,15 +234,15 @@ key.
    (rule 5.3).
 5. `--dir`, else its variable, replaces the environment share folders
    that plugins come from. These are the innermost environment's
-   share folder, and later every active environment's. Once `dir` is
-   read (rule 5.1), `--dir` or its variable also replaces the `dir`
-   entries. `--dir` and its variable both mean "read exactly these
-   share folders". A reader finds the active environments' share
+   share folder, and later every active environment's. Once a reader
+   reads `dir` (rule 5.1), `--dir` or its variable also replaces the
+   `dir` entries. `--dir` and its variable both mean "read exactly
+   these share folders". A reader finds the active environments' share
    folders itself, or gets them from the program that starts it. That
    program hands them over as the environment share folders, never as
-   `--dir` or its variable. So, once `dir` is read, a launch with no
-   `--dir` and no variable reads the `dir` entries after those
-   folders, in the order rule 5.1 gives.
+   `--dir` or its variable. So, once a reader reads `dir`, a launch
+   with no `--dir` and no variable reads the `dir` entries after those
+   folders. It reads them in the order rule 5.1 gives.
 6. A reader joins a relative path to the folder of the file's path. It
    cleans each path as text: it removes `.` and `..` and does not
    resolve links.
