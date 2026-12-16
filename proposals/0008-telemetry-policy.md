@@ -6,7 +6,9 @@
   from every stack on a machine.
 - Depends on: [Proposal 0004](0004-stack-identity.md) (runtime
   identity, the OpenTelemetry resource attributes), and
-  [Proposal 0003](0003-secrets.md) (secrets for headers). It amends
+  Proposal 0003, still open as
+  [#8](https://github.com/agent-stacks/agent-stacks-spec/pull/8)
+  (secrets for headers). It amends
   [Proposal 0001](0001-host-sandbox.md): the sandbox lets the
   endpoint through.
 - Origin: Split out of Proposal 0004 (#9) by the spec owner's
