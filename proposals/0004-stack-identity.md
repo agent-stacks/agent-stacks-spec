@@ -177,13 +177,13 @@ Always present:
 - `$schema`: the schema URI. Its version is the version of this
   specification the stack was built against.
 - `name`: the stack's name, under the Agent Plugins name constraints.
-- `launcher`: the launcher's path relative to the stack root,
-  `bin/<name>`. Only a record that a builder writes has it.
 - `agentClient`: an object with `name`, `provenance` (`carried` or
   `borrowed`, §6.2), and `version` when carried and known.
 
 Recommended:
 
+- `launcher`: the launcher's path relative to the stack root,
+  `bin/<name>`. Only a record that a builder writes has it.
 - `version`: the stack's own version.
 - `plugins`: one entry per plugin, with `name`, `version` (from its
   `plugin.json`, when it has one), `path` relative to the stack root,
