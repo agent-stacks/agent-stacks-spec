@@ -92,8 +92,9 @@ The reference implementation stages a copy of the source's
 > directory. It SHOULD NOT load one whose `plugin.json` cannot be
 > read. It SHOULD NOT load one whose name is not a plugin name as
 > Agent Plugins §5.5 defines it. It SHOULD NOT load one that has no
-> `plugin.json` and no component at a location Agent Plugins defines.
-> It SHOULD say why.
+> `plugin.json` and nothing the launcher stages: no skill, agent,
+> command, hook or MCP server, and nothing in `bin/` or an agent
+> client's namespace. It SHOULD say why.
 > A launcher does not read a `SKILL.md` at a local source's root as a
 > skill. For a local source without a `plugin.json`, a launcher SHOULD
 > say to move it to `skills/<skill>/SKILL.md`.
