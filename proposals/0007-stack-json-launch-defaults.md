@@ -390,10 +390,10 @@ This subsection is non-normative. It describes the reference implementation
 
 ## Rollout
 
-1. The reference implementation reads the file, warns about an unused `dir`
-   (rule 5.2), reads `launch --dir -- codex` as rule 4.4 says, and shows
-   the values it took from the file, and the file's path, in `doctor`
-   (rule 2.5).
+1. The reference implementation reads the file and warns about an
+   unused `dir` (rule 5.2). It reads `launch --dir -- codex` as rule
+   4.4 says. Its `doctor` shows the values it took from the file, and
+   the file's path (rule 2.5).
 2. The reference packages' stack launchers set
    `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3). This is
    agent-pkgs PR #236, not yet merged.
