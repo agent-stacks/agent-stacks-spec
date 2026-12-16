@@ -130,8 +130,8 @@ also names a missing source and loads the others.
 
 §7 step 1 gains:
 
-> A launcher uses one whole plugin for each name, and SHOULD NOT combine
-> the components of two plugins that share a name.
+> A launcher SHOULD use one whole plugin for each name. It SHOULD NOT
+> combine the components of two plugins that share a name.
 
 A plugin's skills, `mcp.json`, hooks, agents and commands refer to each
 other. A plugin made from two plugins' components is one nobody wrote.
