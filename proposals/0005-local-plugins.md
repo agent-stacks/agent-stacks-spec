@@ -106,10 +106,10 @@ stack.
 
 ### 4. §9, local plugins are marked
 
-§9 gains:
+§9 gains item 6, after Proposal 0006's item 5:
 
-> A launcher SHOULD mark each local plugin with its source wherever it
-> reports what a launch would do.
+> 6. An agent stack client SHOULD mark each local plugin with its
+>    source wherever it reports what a launch would do.
 
 Proposal 0006 reports only a replaced plugin. A local plugin with a
 new name needs the mark too, or it passes for a published one. The
