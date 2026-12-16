@@ -243,7 +243,10 @@ does not need to reach the consumer's provider.
 
    Each command names the profile. Otherwise SecretSpec takes it from
    `SECRETSPEC_PROFILE` or the consumer's configuration, and the
-   launch file defines only `default`.
+   launch file defines only `default`. The launcher SHOULD remove
+   `SECRETSPEC_SCOPE` from the environment of the `secretspec`
+   processes it runs. The launch file defines no scopes, and SecretSpec
+   refuses a scope it does not define.
 
 The provider is the consumer's choice, read from SecretSpec's user
 configuration (`secretspec config global init`) or
