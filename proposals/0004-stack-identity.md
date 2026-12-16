@@ -567,8 +567,8 @@ and offered upstream if this proposal is accepted (open question 3).
 1. Translate it into the agent client's own settings for this launch
    only, through its environment or a config file in the staging
    directory. Never edit the consumer's agent configuration (§9(1)).
-2. Set every capture setting the agent client has explicitly, to off
-   where the policy says off, rather than relying on its defaults.
+2. Set each capture setting of the agent client explicitly. Set it to
+   off where the policy says off, rather than relying on its defaults.
 3. When `required` is `true` and the launcher cannot configure the
    agent client to export, refuse to launch. Name the agent client and
    the policy file. The launcher cannot configure an agent client that
