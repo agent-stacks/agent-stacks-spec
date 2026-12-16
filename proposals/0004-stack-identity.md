@@ -321,10 +321,10 @@ A stack can be installed and launched at once.
    detector has one path to check per user. The reference
    implementation already keeps its own state under
    `$XDG_STATE_HOME/agent-stacks/`.
-2. The launcher SHOULD write one file per stack location. A stack's
-   location is its record's path. For a stack assembled for one launch,
-   it is the plugin sources the launch read and the name of the agent
-   client it ran. Launching the same stack again replaces its
+2. The launcher SHOULD write one file per stack key. A stack's key is
+   its record's path and the name of the agent client it ran. For a
+   registration that holds its `record`, the plugin sources the launch
+   read take the place of the record's path. Launching the same stack again replaces its
    registration, so the directory grows with the stacks, and the builds
    of them, that a user runs, not with launches. The file name is the
    launcher's choice, and a detector reads every `*.json` in the
@@ -369,6 +369,9 @@ A registration holds:
 It holds nothing else. Arguments to the agent client can carry a
 prompt and its environment can carry secrets, and a registration is
 readable by anything running as its user, so neither goes in.
+
+The record's `agentClient` is what the builder composed. A
+registration's `agentClientPath` and `provenance` are what ran.
 
 ```json
 {
@@ -693,7 +696,7 @@ that want one.
 **An append-only launch log** (`launches.jsonl`, one line per launch).
 It grows without bound, needs a rule for how long lines are kept, and
 a detector has to read all of it to learn which stacks exist. One file
-per stack location is bounded by the stacks, and the builds of them,
+per stack key is bounded by the stacks, and the builds of them,
 that a user runs, needs no rotation, and is read with a directory
 listing.
 
