@@ -75,7 +75,8 @@ rules that disagree.
 §7 step 1, "Read the layout", gains:
 
 > When a launch has more than one plugin source, read them from the
-> most general to the most specific. The running stack comes first.
+> most general to the most specific. A launcher's own stack, if it
+> has one, comes first.
 > Then come any other stacks the launcher reads, general before
 > specific (for example a default environment's stack before a
 > project's). Then each local source, in the order the consumer names
@@ -118,6 +119,9 @@ The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
 >
 > A plugin that does not load replaces nothing. It does not count
 > toward the refusal above.
+>
+> A launcher MAY leave out the problems of a plugin that a later
+> source replaces.
 >
 > A launcher MAY warn when a local source's directory name differs from
 > the `name` in its `plugin.json`.
