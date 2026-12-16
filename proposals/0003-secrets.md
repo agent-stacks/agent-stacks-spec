@@ -254,7 +254,7 @@ configuration (`secretspec config global init`) or
 `SECRETSPEC_PROVIDER`. A launcher MAY default to `keyring://` when the
 consumer has configured none.
 
-**Launch rules.** A launcher that resolves secrets:
+**Launch rules.** An agent stack client that resolves secrets:
 
 1. SHOULD NOT write a value to disk, including the staging directory,
    or pass one as a command-line argument.
@@ -266,9 +266,7 @@ consumer has configured none.
    launched from inside an agent client session is such a case.
    SecretSpec records the reason in its audit log.
 4. SHOULD name each declared secret in the staged configuration of
-   an agent client that clears a server's environment. For Codex, the
-   reference implementation writes such a name to `env_vars`
-   (ADR 0045).
+   an agent client that clears a server's environment.
 5. SHOULD warn when two plugins declare one secret, naming both
    plugins.
 6. SHOULD NOT extend a plugin's `secretspec.toml` that holds other
@@ -304,6 +302,9 @@ goes beside `requiredRuntimes`:
 A stack expression and an environment manifest do not change. They
 name the plugin, and the plugin brings its `secretspec.toml` with it.
 
+For Codex, the reference implementation writes each name that Launch
+rule 4 asks for to `env_vars` (ADR 0045).
+
 ### 7. Other changes to the specification
 
 - §4 gains SecretSpec ([§1](#1-composed-specification)).
@@ -312,8 +313,8 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
 - §6.3 gains the field `secrets`, and §6.4 narrows its line on what
   the agent client is allowed to read ([§3](#3-declaration)).
 - §7 gains the launch step in [§5](#5-launch).
-- §9 gains the recommendations for a launcher that resolves secrets
-  ([§5](#5-launch)).
+- §9 gains the recommendations for an agent stack client that
+  resolves secrets ([§5](#5-launch)).
 - §10 gains the builder recommendations in [§4](#4-build).
 - §11.3's **Secrets** item closes "how a stack refers to it without
   containing it". "What an agent is allowed to read" stays open
