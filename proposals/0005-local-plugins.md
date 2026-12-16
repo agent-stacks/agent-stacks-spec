@@ -89,7 +89,7 @@ The reference implementation stages a copy of the source's
 §7 step 1 gains:
 
 > A launcher SHOULD NOT load a local source whose path is not a
-> directory. It SHOULD NOT load one whose `plugin.json` cannot be
+> directory. It SHOULD NOT load one whose `plugin.json` it cannot
 > read. It SHOULD NOT load one whose name is not a plugin name as
 > Agent Plugins §5.5 defines it. It SHOULD NOT load one that has no
 > `plugin.json` and nothing the launcher stages: no skill, agent,
