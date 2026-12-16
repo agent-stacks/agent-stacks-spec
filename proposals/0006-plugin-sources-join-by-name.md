@@ -159,9 +159,9 @@ it reports a launch".
 
 ### 6. Sections that assume one source
 
-- **§3** defines a launcher as starting its agent "with the stack's
-  plugins available". It gains: "and the plugins of any other sources
-  §7 reads".
+- **§3** defines a launcher as starting its agent client "with the
+  stack's plugins available". It gains: "and the plugins of any other
+  sources §7 reads".
 - **§5.1(4)** reads "with the stack's plugins available to it". It gains:
   "and the plugins of any other sources §7 reads".
 - **§6.1** says two plugins in one stack SHOULD NOT share a name. That
