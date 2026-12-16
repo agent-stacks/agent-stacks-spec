@@ -95,8 +95,9 @@ resolves one against the other.
 A stack whose plugins carry a `secretspec.toml` SHOULD carry
 `secretspec` at this release in its dependency set (§8). Its launcher
 SHOULD run that `secretspec`, not one from the consumer's `PATH`. A
-later release can change what a launch relies on: from 0.22.0,
-`secretspec run` pipes the output of the command it runs.
+later release can change what a launch relies on. Open question 2
+would rely on `secretspec run`, which pipes its command's output from
+0.22.0.
 
 ### 2. Layout
 
