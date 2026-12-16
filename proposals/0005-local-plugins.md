@@ -1,8 +1,8 @@
 # Proposal 0005: Local plugins
 
 - Status: Draft
-- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3
-  and a line in §9.
+- Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with a note in §5.3,
+  a line in §9 and two lines in Appendix A.
 - Depends on: [Proposal 0006](0006-plugin-sources-join-by-name.md),
   which defines a local source, the order sources are read in, what
   happens when two share a name, and how a replaced plugin is reported.
@@ -37,7 +37,8 @@ before or without a published package.
 
 **Trying an upstream plugin.** Someone wants to see what an upstream
 repository's plugin does in their agent before importing it. Today
-that takes an import and a build first.
+that takes an import and a build first. A local source can be a
+checkout of it, when it is laid out as Agent Plugins defines.
 
 ### Why §7 already allows it
 
@@ -71,14 +72,17 @@ changing.
 > the local source's path, made absolute and clean, without following
 > links (ADR 0074). A launcher SHOULD stage a local plugin under that
 > name, even when its `plugin.json` names it otherwise.
+>
+> How a consumer names a local source is up to the launcher. A launcher
+> SHOULD take more than one, and SHOULD NOT replace the stack's own
+> layout when one is named.
+
+Appendix A gains: "stages each local plugin under its directory's
+name".
 
 The reference implementation stages a copy of the source's
 `plugin.json` with the folder's name in `name`, and in the `name` of its
 `com.openai` extension, which Codex reads first (ADR 0074).
-
-How a consumer names a local source is up to the launcher. A launcher
-SHOULD take more than one, and SHOULD NOT replace the stack's own
-layout when one is named.
 
 ### 2. A local source that does not load
 
@@ -109,6 +113,9 @@ stack.
 
 > 6. An agent stack client SHOULD mark each local plugin with its
 >    source wherever it reports what a launch would do.
+
+Appendix A gains: "marks each local plugin with its source, wherever
+it reports a launch".
 
 Proposal 0006 reports only a replaced plugin. A local plugin with a
 new name needs the mark too, or it passes for a published one. The
