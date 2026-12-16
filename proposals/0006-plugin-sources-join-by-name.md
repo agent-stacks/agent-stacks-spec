@@ -2,8 +2,9 @@
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to §3,
-  §5.1(4), §6.1, §6.5 and §9(2). Defers one question to §11.2, with §5.4
-  unchanged (see Out of scope).
+  §5.1(4), §6.1, §6.5, §9(2), a new §9(5) and Appendix A. Also amends
+  Proposal 0004's launch differences. Defers two questions to §11.2,
+  with §5.4 unchanged (see Out of scope).
 - Amends: [Proposal 0005](0005-local-plugins.md), taking over its rules for
   more than one source. See "Relation to Proposal 0005".
 - Scope: How a launcher joins plugins when they come from more than
