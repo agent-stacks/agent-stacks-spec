@@ -193,7 +193,7 @@ Required:
 - `launcher`: the launcher's path relative to the stack root,
   `bin/<name>`. Only a record that a builder writes has it.
 - `agentClient`: an object with `name`, `provenance` (`carried` or
-  `borrowed`, §6.2), and `version` when carried.
+  `borrowed`, §6.2), and `version` when carried and known.
 
 Recommended:
 
