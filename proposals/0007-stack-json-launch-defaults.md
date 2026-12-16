@@ -98,7 +98,7 @@ each.
 2. `AGENT_STACKS_STACK_FILE` overrides that, whether or not an
    environment is active. An absolute path names another file, `none`
    means no file, and an empty value means unset.
-3. A stack's own launcher (`bin/<stack-name>`) SHOULD set
+3. A stack's own launcher (`bin/<stack-name>`) MAY set
    `AGENT_STACKS_STACK_FILE=none` when that variable is unset. Then a
    built stack reads no file unless the caller names one. So does
    every launch that inherits its environment, even from a project
@@ -390,8 +390,8 @@ This subsection is non-normative. It describes the reference implementation
    the values it took from the file, and the file's path, in `doctor`
    (rule 2.5).
 2. The reference packages' stack launchers set
-   `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3), no later
-   than step 1.
+   `AGENT_STACKS_STACK_FILE=none` when it is unset (rule 2.3). This is
+   agent-pkgs PR #236, not yet merged.
 3. The reference implementation says when an outer active environment has a
    `stack.json` it does not read (rule 2.7). Today it says so only for
    the `stack.json` of the project folder a `flox activate -r` was
