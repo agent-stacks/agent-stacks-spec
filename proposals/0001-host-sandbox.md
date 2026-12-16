@@ -3,33 +3,34 @@
 - Status: Draft, for discussion. Experimental; like everything before
   1.0.0, anything here may change or be withdrawn.
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.3, and the sections it
-  would touch: §6.1, §6.4, §7, §9
+  would touch: §5.1, §5.3, §6.1, §6.4, §7, §9, Appendix A
 - Scope: one kind of sandbox, on one host. Everything else is listed
   under [Non-goals](#non-goals).
 
 ## Summary
 
 A stack bounds what its agent client brings with it. It does not bound
-what that agent can reach once it runs (§5.3, §11.3). This proposal
+what that agent client can reach once it runs (§5.3, §11.3). This proposal
 adds the smallest thing that changes that for the common case: running
 the agent client inside a sandbox on the machine where the stack runs.
 
 Three parts, each small enough to change later:
 
-1. **Layout.** A stack MAY carry one sandbox configuration at
+1. **Layout.** A stack can hold one sandbox configuration at
    `<stack root>/share/agent-sandboxes/<sandbox-name>/`, in that
    sandbox's own format.
 2. **Declaration.** The vocabulary in §6.1 gains an optional `sandbox`
    field. A builder satisfies it by placing the configuration above, in
    whatever form the builder uses for everything else.
-3. **Launch.** When a stack carries a sandbox, the launcher writes the
-   configuration the sandbox will actually enforce, which is the stack's
-   base plus what the stack implies plus the consumer's overrides, into
-   its per-launch staging directory, and then executes
-   `<sandbox> [options] -- <agent client> [args]` instead of the agent
-   client alone.
+3. **Launch.** When a stack holds a sandbox configuration, the
+   launcher runs the agent client inside that sandbox. It execs
+   `agent-sandbox-<sandbox-name> [--options '<json>'] -- <agent client>`.
+   The sandbox package writes the configuration that the sandbox
+   enforces: the stack's base, what the stack implies, and the
+   consumer's overrides.
 
-No new policy format is proposed. Each sandbox keeps its own.
+This proposal adds no new configuration format. Each sandbox keeps
+its own.
 
 ## Motivation
 
@@ -50,16 +51,17 @@ is the one that reaches them.
 
 Sandboxes come in many shapes: OS process profiles, containers,
 microVMs, full VMs, hosted APIs, egress proxies, and vendor-hosted
-agents that run their own harness. Most of them cannot see the
+agents that run their own agent client. Most of them cannot see the
 consumer's machine, which means they need the stack delivered in a
 different form, usually a Linux build or an image. That is real work,
 and none of it is needed to answer the first question a consumer asks:
-can I run this stack so that the agent cannot read my SSH keys or call
+can I run this stack so that the agent client cannot read my SSH keys or call
 arbitrary hosts?
 
 A host sandbox answers that with the stack exactly as it is. It sees
 the same files, so the stack's plugins and runtimes in the
-content-addressed store are already where the agent expects them. Two
+content-addressed store are already where the agent client expects
+them. Two
 sandboxes of this kind run on both macOS and Linux and accept the
 handoff this proposal needs:
 
@@ -81,8 +83,7 @@ Appendix A reports what they did when tested against a real stack.
 - A common, sandbox-neutral policy format. See
   [Considered alternatives](#considered-alternatives).
 - Combining two sandboxes by nesting one inside the other. On macOS
-  only one Seatbelt profile applies to a process, so it fails there
-  (Appendix A).
+  only one Seatbelt profile applies to a process, so it fails there.
 - Agents that run inside a vendor's own runtime, where the stack never
   launches the agent client.
 
@@ -90,18 +91,20 @@ Appendix A reports what they did when tested against a real stack.
 
 ### 1. Layout
 
-1. A stack MAY carry a sandbox configuration at
+1. A stack MAY hold a sandbox configuration at
    `<stack root>/share/agent-sandboxes/<sandbox-name>/`.
-2. A stack SHOULD carry at most one. A stack names one agent client
-   (§5.4), and one sandbox around it; two would ask the launcher to
+2. A stack SHOULD hold at most one. A stack names one agent client
+   (§5.4), and one sandbox around it. Two would ask the launcher to
    choose, which is the ambiguity §5.4 rules out.
 3. The directory SHOULD hold that sandbox's configuration in the
-   sandbox's own format, under the file name the sandbox documents or,
-   where it documents none, the name listed for it in Appendix B.
-4. The configuration is a base, not the final policy. It SHOULD hold
-   what the stack's author decided: which hosts beyond the stack's own
-   needs to allow, which paths to deny. What the stack itself implies
-   is added at launch (§3 below), so the author does not restate it.
+   sandbox's own format. The file name SHOULD be the one the sandbox
+   documents. Where it documents none, the file name SHOULD be the one
+   Appendix B lists.
+4. The configuration is a base, not the effective configuration. It
+   SHOULD hold what the stack's author decided: which hosts beyond the
+   stack's own needs to allow, which paths to deny. The launcher adds
+   what the stack implies ([Launch](#3-launch)), so the author does not
+   restate it.
 
 ```text
 caveman-stack/
@@ -127,57 +130,102 @@ runs exactly as it does today.
 - `sandbox` — the sandbox to run the agent client under, and its base
   configuration.
 
-The carried and borrowed distinction of §6.2 applies to the sandbox's
-executable as it does to the agent client's. A stack that carries
-`nono` in its dependency set runs the same sandbox everywhere; a stack
-that relies on the host's runs whatever is installed there, and the
-launcher SHOULD say so, as §9.3 asks for the agent client.
+The carried and borrowed distinction of §6.2 applies to the sandbox
+package as it does to the agent client. A stack that carries
+`agent-sandbox-nono` in its dependency set runs the same sandbox
+everywhere. A stack that borrows it from the host runs whatever is
+installed there. The launcher SHOULD say so at every launch, as §9.3
+asks for the agent client.
 
-§6.4 currently lists "a sandbox" among the things a declaration does
-not say. This proposal replaces that line with the narrower statement
-that a declaration does not say what any sandbox other than this one
-allows, and does not choose between sandboxes at launch.
+§6.4 currently says:
+
+> **A sandbox, or what the agent client is allowed to read.** Both are
+> configuration around the agent client. Neither is specified yet. See
+> §11.3.
+
+This proposal replaces it with:
+
+> **Another sandbox, or what the agent client is allowed to read.** A
+> declaration names at most one sandbox. It does not say what any other
+> sandbox allows, and it does not choose between sandboxes at launch.
+> What the agent client is allowed to read is not specified yet. See
+> §11.3.
 
 ### 3. Launch
 
 §7 lists four steps. This proposal adds one between resolving the
-agent and executing it.
+agent client and executing it.
 
-**Wrap.** When `share/agent-sandboxes/` holds a sandbox:
+**Wrap.** When `share/agent-sandboxes/` holds a sandbox
+configuration, the launcher runs the agent client inside the sandbox
+package of that name:
 
-1. **Resolve the effective configuration** from three inputs, in
-   this order:
-   - the stack's base configuration;
-   - what the stack implies, which the launcher already knows from the
-     scan in step 1: read access to the dependency set, the hosts named
-     in the plugins' `mcp.json`, and what the agent client itself needs
-     to run (its API and authentication hosts, its state directories);
-   - the consumer's overrides (§4 below).
-2. **Write it** into the per-launch staging directory §7 already
-   creates, never inside the stack.
-3. **Execute** `<sandbox> [options] -- <agent client> [args]`, passing
-   the staged plugins to the agent client exactly as it would without
-   a sandbox.
+```text
+agent-sandbox-<sandbox-name> [--options '<json>'] -- <agent client> [args]
+```
+
+1. **Find the sandbox package.** The stack carries
+   `agent-sandbox-<sandbox-name>`, or the launcher finds it on the
+   consumer's `PATH` ([Declaration](#2-declaration)).
+2. **Pass the inputs.** The sandbox package reads the stack's base
+   configuration from `share/agent-sandboxes/<sandbox-name>/`. The
+   launcher passes the other inputs as options:
+   - what the stack implies, which the launcher knows from the scan in
+     step 1: read access to the dependency set, the hosts of the
+     remote servers in the plugins' `mcp.json`, and where the model
+     gateway listens when launch hands the agent client one (ADR 0061);
+     a consumer cannot set this input;
+   - the consumer's overrides ([Consumer overrides](#4-consumer-overrides)).
+3. **Exec.** The launcher execs the sandbox package. The package runs
+   the agent client with the staged plugins, as the launcher would
+   without a sandbox.
+
+The sandbox package does all the work that depends on one sandbox. It
+writes the effective configuration in the sandbox's own format, outside
+the stack. It adds what the agent client itself needs: its API and
+authentication hosts, and its state directories. It adds its own
+defaults, which SHOULD deny credentials such as `~/.ssh` whatever the
+sandbox's own default is (Appendix A.3). The launcher knows
+nothing of any one sandbox. This is how the reference implementation
+divides the work (its ADR 0007). Appendix B lists what each of the two
+tested sandboxes needs.
 
 A launcher that wraps an agent client:
 
-- SHOULD refuse to launch, with a message naming the reason, when the
-  sandbox cannot run on this system or cannot honor part of the
-  effective configuration. It SHOULD NOT fall back to running the agent
-  unsandboxed without being told to.
-- SHOULD make the effective configuration inspectable before launch,
-  for example with a command that prints the file it would write.
+- SHOULD refuse to launch when the sandbox package is missing, cannot
+  run on this system, or rejects its options. The message SHOULD name
+  the reason.
+- SHOULD NOT run the agent client without the sandbox, unless the
+  consumer tells it to.
+
+A sandbox package:
+
+- SHOULD say on standard error, at every launch, which part of its
+  inputs it cannot honor.
+- SHOULD make the effective configuration inspectable before launch.
+  For example, the reference packages print it when
+  `AGENT_SANDBOX_<NAME>_DRY_RUN=1` is set.
 - SHOULD prepare what the sandbox cannot grant later. Landlock, for
   one, cannot grant access to a path that does not exist when the
-  sandbox starts, so an agent client's state directory has to be
-  created first.
+  sandbox starts. The package therefore creates an agent client's state
+  directory first.
 
-The per-sandbox work, meaning what "read access to the dependency set"
-or "an allowed host" looks like in this sandbox's format, belongs in a
-small adapter per sandbox. Whether that adapter lives in the agent
-stack client or ships beside the configuration is left to
-implementations; Appendix B lists what each of the two tested sandboxes
-needs from it.
+#### What runs today
+
+No sandbox package reads a base configuration from
+`share/agent-sandboxes/` yet, and none carries one (the reference
+implementation's ADR 0053). That implementation calls its own answer a
+stopgap (ADR 0036), so the design above stays. Meanwhile:
+
+- A sandbox runs only when `--sandbox`, the `sandbox` key of a
+  `stack.json` (Proposal 0007, ADR 0075), or a stack's own launcher
+  names it. A configuration in the stack does not start one.
+- The stack's options come from the `sandbox-options` key of a
+  `stack.json` and from the `AGENT_STACKS_SANDBOX_OPTIONS` variable. A
+  launch's `--sandbox-options` is laid over them. Objects are laid key
+  by key, and lists are joined (ADR 0036, ADR 0075).
+- Each sandbox package writes its whole configuration at each launch,
+  including what the stack implies.
 
 ### 4. Consumer overrides
 
@@ -187,23 +235,40 @@ sandbox off to debug. The launcher MAY accept, in increasing
 precedence:
 
 1. a consumer overlay file in the sandbox's own format;
-2. command-line flags or environment variables, including one that
-   disables the sandbox for a launch, which the launcher SHOULD
-   announce on every launch where it applies.
+2. command-line flags or environment variables.
 
-The two sandboxes compose differently, which is why the merge belongs
-to the launcher rather than to the sandbox: nono profiles inherit
-through `extends`, but only by name and not by path, while
-sandbox-runtime reads exactly one settings file and does not layer
-them. Writing one resolved file per launch works the same for both.
+One flag or variable MAY turn the sandbox off for a launch. The
+launcher SHOULD announce that on every launch where it applies.
+
+The two sandboxes compose differently. nono profiles inherit through
+`extends`, but only by name and not by path. sandbox-runtime reads
+exactly one settings file and does not layer them. The sandbox package
+therefore merges the layers and writes one resolved file per launch,
+which works the same for both. Today the layers are options, not files
+in the sandbox's format ([What runs today](#what-runs-today)).
 
 Whether a stack author can set limits a consumer cannot loosen is left
-open (see [Open questions](#open-questions)).
+open (see [Open questions](#open-questions)). In the reference
+implementation a consumer can loosen every limit: the stack's options
+are a variable, and a variable is no boundary (ADR 0036).
 
-### 5. Bindings
+### 5. Other changes to the specification
+
+- §5.1 gains the layout in [Layout](#1-layout).
+- §5.3 keeps "Not a sandbox" and adds that a stack can hold the
+  configuration of a sandbox that bounds what the agent client can
+  reach.
+- §9 gains the recommendations for a launcher that wraps an agent
+  client ([Launch](#3-launch)).
+- Appendix A gains a line: "runs the agent client inside the sandbox
+  configuration it holds, and refuses to launch without it".
+
+### 6. Bindings
 
 This subsection is non-normative. It follows §6.5: the same field,
-spelled the way each builder spells everything else.
+spelled the way each builder spells everything else. The first two
+bindings are proposed: no builder or sandbox package supports them yet
+(ADR 0053).
 
 As a Nix function argument:
 
@@ -250,11 +315,14 @@ directly rather than through a launch command never passes the flag.
 would be one obvious place. §11.1 explains why there is no stack
 manifest yet, and this proposal does not need one: listing
 `share/agent-sandboxes/` answers the same question. If a manifest
-arrives, it can name the directory that is already there.
+arrives, it can name the directory that is already there. Since then,
+a `stack.json` (Proposal 0007, ADR 0075) can name a sandbox and its
+options as a launch default. That file is not the stack manifest of
+§11.1.
 
 **A common policy format.** One sandbox-neutral description of what an
-agent needs (files, hosts, credentials) that every sandbox adapter
-translates. It is the right shape once several sandboxes of different
+agent client needs (files, hosts, credentials) that every sandbox
+package translates. It is the right shape once several sandboxes of different
 kinds are supported, and it is deferred until then, because a format
 specified before two sandboxes have been driven from it would be
 specified from imagination, the same reasoning §11.1 gives for the
@@ -263,13 +331,14 @@ documented by the people who maintain the sandbox.
 
 **The agent client's own sandbox.** Rejected for stacks, for the reason
 in the Motivation: it covers less of what a stack carries, and it is
-specific to one agent client, while a stack's sandbox should not change
+specific to one agent client, while a stack's sandbox does not change
 when its agent client does.
 
 **Nesting two sandboxes** (one for files, one for network). Rejected:
-on macOS a process gets one Seatbelt profile, and every nesting we
-tried failed. Both tested sandboxes filter hosts themselves, so there
-is nothing left for a second one to do on the host.
+on macOS a process gets one Seatbelt profile, so a second Seatbelt
+sandbox cannot nest inside the first. Both tested sandboxes filter
+hosts themselves, so there is nothing left for a second one to do on
+the host.
 
 ## Rollout
 
@@ -279,14 +348,18 @@ Each step is usable on its own, and each tells the next what to keep.
    carries `share/agent-sandboxes/nono/`, and starting the agent client
    runs it inside nono with the stack's plugins. nono first because it
    is the one tested sandbox that needs no administrator access on
-   either OS (Appendix A).
+   either OS (Appendix A). Built in the reference implementation as
+   `launch --sandbox nono` and the `agent-sandbox-nono` package (ADR
+   0007). The carried configuration is still to come.
 2. **A second sandbox.** sandbox-runtime. It needs no administrator
    access on macOS, and on Ubuntu 24.04 and later one host change that
    an administrator or fleet tooling makes once (Appendix A). A second
    sandbox with a different configuration model is the test of whether
-   the adapter boundary in §3 is in the right place.
+   the sandbox package boundary in [Launch](#3-launch) is in the right
+   place. Built as `agent-sandbox-srt`.
 3. **Overrides and inspection.** The overlay file, flags, the disable
-   switch, and printing the effective configuration.
+   switch, and printing the effective configuration. Options and the
+   dry-run print are built (ADR 0036, ADR 0075).
 4. **Into the specification.** Fold what survives into a numbered
    version, with the open questions below answered or restated.
 
@@ -296,17 +369,16 @@ Each step is usable on its own, and each tells the next what to keep.
    consumer cannot loosen, such as hosts that stay blocked? A platform
    team distributing a stack will want that; a developer debugging one
    will not. nono can partly express it; sandbox-runtime cannot without
-   the launcher enforcing it.
-2. **Where does the adapter live?** In the agent stack client, keyed by
-   sandbox name, or in a package beside the configuration that the
-   launcher calls through `<adapter> [options] -- <command>`?
-3. **What does an agent client need?** Its API and authentication hosts,
+   the launcher enforcing it. Today the consumer can loosen every limit
+   (ADR 0036), and `--sandbox` sets aside the options of a `stack.json`
+   (ADR 0075).
+2. **What does an agent client need?** Its API and authentication hosts,
    state directories, and terminal access are facts about the agent
    client, not the stack, and change with its releases. Where should
-   they be recorded so every adapter does not rediscover them?
-4. **Two sandboxes in one stack.** This proposal says SHOULD NOT. Is
-   refusing to launch the right response when it happens anyway, or
-   should an override pick one?
+   they be recorded so every sandbox package does not rediscover them?
+3. **Two sandboxes in one stack.** This proposal says a stack SHOULD
+   hold at most one. Is refusing to launch the right response when it
+   happens anyway, or should an override pick one?
 
 ## Appendix A: What the two sandboxes did
 
@@ -317,13 +389,15 @@ kernel 7.0), 8 October 2026. Every check below was run on both, in a
 script, headless and in an interactive terminal session.
 
 The environment, configurations, test scripts, and recorded output
-are in [jbayer/agent-stacks-sandbox-lab](https://github.com/jbayer/agent-stacks-sandbox-lab),
-whose README says how to run them again.
+are in [jbayer/agent-stacks-sandbox-lab][lab], whose README says how
+to run them again.
+
+[lab]: https://github.com/jbayer/agent-stacks-sandbox-lab
 
 ### A.1 Platform
 
-| | nono, macOS | srt, macOS | nono, Linux | srt, Linux |
-|---|---|---|---|---|
+| | nono, macOS | sandbox-runtime, macOS | nono, Linux | sandbox-runtime, Linux |
+| --- | --- | --- | --- | --- |
 | Mechanism | Seatbelt | Seatbelt | Landlock | bubblewrap + seccomp |
 | Runs without administrator access | yes | yes | yes | **no, on Ubuntu 24.04+** |
 | Agent client + store plugin, headless | yes | yes | yes | yes, after the host change |
@@ -343,7 +417,7 @@ Either of two root-level changes fixes it, and both were tested:
 ### A.2 Configuration
 
 | | nono | sandbox-runtime |
-|---|---|---|
+| --- | --- | --- |
 | Format | JSON profile with a schema and a validator | flat JSON, strict schema (empty lists required) |
 | Loaded from a read-only store path | yes, `--profile <path>` | yes, `--settings <path>` |
 | Invalid or missing configuration | refuses to run | refuses to run |
@@ -355,7 +429,7 @@ Either of two root-level changes fixes it, and both were tested:
 ### A.3 Defaults
 
 | | nono | sandbox-runtime |
-|---|---|---|
+| --- | --- | --- |
 | Network with no rules | **open** | closed |
 | Reads outside the project | denied unless granted | **allowed** unless denied |
 | `~/.ssh` | denied by a built-in group | denied only if listed |
@@ -363,8 +437,9 @@ Either of two root-level changes fixes it, and both were tested:
 | Hostname allowlist | enforced through its proxy | enforced through its proxy |
 
 The two disagree on exactly the defaults a stack author would assume,
-which is an argument for the launcher writing the effective
-configuration out in full (§3) rather than relying on either default.
+which is an argument for the sandbox package writing the effective
+configuration out in full ([Launch](#3-launch)) rather than relying on
+either default.
 
 ### A.4 What an adapter had to add
 
@@ -385,7 +460,7 @@ Each of these was found by a failure, not by reading documentation:
   sandbox-runtime, which otherwise reads the agent client's flags as
   its own.
 - nono's `--no-diagnostics`, or the session ends in an interactive
-  review prompt after the agent exits.
+  review prompt after the agent client exits.
 
 ## Appendix B: Configuration files by sandbox
 
@@ -393,6 +468,6 @@ This appendix is non-normative, and grows with each sandbox a stack
 can carry.
 
 | Sandbox | Directory | File | Passed as |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | nono | `share/agent-sandboxes/nono/` | `profile.json` | `nono run --profile <file> -- …` |
 | sandbox-runtime | `share/agent-sandboxes/srt/` | `settings.json` | `srt --settings <file> -- …` |
