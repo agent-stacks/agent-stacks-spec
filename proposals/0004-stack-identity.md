@@ -347,7 +347,8 @@ A registration holds:
   on each rebuild. When the launch read several plugin sources, it is
   the record of the last source that holds one, as ADR 0073 reads the
   stack's name.
-- `record`: for a stack assembled for one launch, the record itself.
+- `record`: for a stack whose sources hold no record, the record
+  itself.
   Its staged copy is removed with the staging directory, so the
   registration keeps it. A registration has `recordPath` or `record`,
   never both.
@@ -471,8 +472,9 @@ process they start inherits the identity.
 
 **Identify.**
 
-1. If the stack has no record, because it was assembled for this
-   launch, write one into the per-launch staging directory.
+1. If no plugin source the launch read holds a record, such as a stack
+   assembled for this launch or one built without one, write one into
+   the per-launch staging directory.
 2. Set `AGENT_STACK_RECORD` to the record's absolute path, so that
    hooks and plugins running inside the agent client can read it. When
    the launch read several plugin sources, use the record of the last
