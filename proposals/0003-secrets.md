@@ -23,7 +23,8 @@ SecretSpec provider they use.
    every declared secret from the consumer's provider, asks for any
    that are missing, and refuses to launch without a required one.
    Values reach the agent client's process tree through its
-   environment, never the stack or the command line.
+   environment. The launcher never puts one in the stack or on a
+   command line.
 
 ## Motivation
 
