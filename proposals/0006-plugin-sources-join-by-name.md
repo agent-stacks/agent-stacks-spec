@@ -94,8 +94,8 @@ rules that disagree.
 > Whether a launcher reads stacks other than its own is up to the
 > launcher. A built stack's launcher (`bin/<stack-name>`) SHOULD read
 > only its own stack and the local sources the consumer names. That way,
-> running it inside an environment does not quietly pick up that
-> environment's plugins. An agent stack client that assembles a stack
+> running it inside an environment does not pick up that environment's
+> plugins without saying so. An agent stack client that assembles a stack
 > at launch (§6.5) MAY read the stacks it finds.
 
 The path comparison follows agent-stacks-cli ADR 0073 and ADR 0074.
