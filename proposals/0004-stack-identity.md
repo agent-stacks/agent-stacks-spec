@@ -1,50 +1,48 @@
-# Proposal 0004: Stack identity, discovery, and telemetry
+# Proposal 0004: Stack identity and discovery
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.1 and related sections:
-  §2, §5.1, §6, §7, §9, Appendix A
+  §3, §5.1, §5.2, §6, §7, §9, Appendix A, a new §12 and Appendix C,
+  and one design decision
 - Scope: This proposal describes how a stack identifies itself on disk
-  and at runtime, how a governance tool can find the stacks present on
-  a machine, and how an operator can require telemetry from every stack
-  on a machine.
+  and at runtime, and how a detector can find the stacks present on a
+  machine.
 
 ## Summary
 
 In the current spec, a stack doesn't carry a record of what it contains
 or where it came from, and nothing tells a tool where to look for one.
 As a result, tools that govern, secure, or observe agents have to guess.
-This proposal adds four things:
+This proposal adds three things:
 
-1. **Record.** A built stack MUST carry a record at
-   `share/agent-stacks/<stack-name>.json`, written by the builder,
-   naming the specification version, the stack's name (and optionally
-   its version), its launcher command, its agent client (harness), and
-   its plugins.
-2. **Discovery.** A tool SHOULD find records under the `share/`
-   directories that stacks are installed into, and the launcher
-   registers each launch in a known directory per user, so that stacks
-   with no fixed location (e.g. a project's environment, a stack
-   assembled for one launch) can be found too. Everything a tool needs
-   to determine what's in a stack can be read from files. It never has
-   to run anything in the stack.
+1. **Record.** A built stack SHOULD carry a record at
+   `share/agent-stacks/<stack-name>.json`. The builder writes it. It
+   names the specification version, the stack's name (and optionally
+   its version), its launcher command, its agent client, and its
+   plugins.
+2. **Discovery.** A *detector*, any tool that looks for the stacks on
+   a machine, SHOULD find records under the `share/` directories that
+   stacks are installed into. The launcher registers each launch in a
+   known directory per user. A detector then also finds stacks with no
+   fixed location, such as a project's environment or a stack assembled
+   for one launch. Everything a detector needs to determine what's in a
+   stack can be read from files. It never has to run anything in the
+   stack.
 3. **Runtime identity.** Before it runs the agent client, the launcher
-   MUST put the stack's identity into the agent client's environment and
-   its OpenTelemetry resource attributes.
-4. **Telemetry policy.** An operator MAY require telemetry from every
-   stack on a machine. The launcher translates that policy into each
-   agent client's own settings, and refuses to launch an agent client
-   it cannot configure.
+   SHOULD put the stack's identity into the agent client's environment
+   and its OpenTelemetry resource attributes.
 
 ## Motivation
 
-### Governance tools provide a valid use case for adding a stack manifest
+### Detectors provide a valid use case for adding a stack record
 
-§11.1 deferred a stack manifest until something would read it: "a
-format specified before it has a consumer is specified from
-imagination." Three kinds of reader exist now, and each is stuck
-without one.
+The specification deferred a stack record, which it calls a stack
+manifest, until something would read it. Its design decision "Why a
+stack has no manifest yet" says: "a format specified before it has a
+consumer is specified from imagination." Three kinds of reader exist
+now, and each is stuck without one.
 
-- **Discovery tools** inventory the agents on developer machines for
+- **Detectors** inventory the agents on developer machines for
   security and governance teams. They look for known client paths
   under the home directory: `~/.claude`, `~/.local/bin/claude`, an npm
   package, an editor extension. A carried agent client runs from the
@@ -63,7 +61,7 @@ without one.
   specification asks for is what makes a stack invisible to them.
 - **Observability backends** key traces and metrics on OpenTelemetry
   resource attributes, usually `service.name`. An agent client sets its
-  own (`claude-code`, `codex-cli`), so a trace says which agent ran,
+  own (`claude-code`, `codex-cli`), so a trace says which agent client ran,
   but not which stack, which version of it, or which plugins it
   carried.
 - **Gateways and allowlists** match MCP servers by exact command,
@@ -75,7 +73,9 @@ without one.
 §11.1 sketched a `stack.json` at the stack root. Stacks are installed
 side by side (§5.4), and with Nix or Flox that usually means several
 stacks merged into one profile or environment. A fixed name at the
-root collides on the second stack installed.
+root collides on the second stack installed. The name `stack.json` is
+now taken by an author's launch defaults, a hand-written file beside an
+environment and never inside a built stack (ADR 0075, Proposal 0007).
 
 A record named for its stack follows the pattern the layout already
 uses for plugins (`share/agent-plugins/<name>/`) and that proposal 0001
@@ -113,17 +113,6 @@ root, or a trace that reaches a collector with no file attached. The
 launcher is the one step every binding passes through, so it is where
 identity is stamped.
 
-### Why the operator owns telemetry
-
-Requiring telemetry is an organization's decision. A stack's author
-cannot know where a given organization sends its telemetry, or whether
-it allows prompt text to leave the machine. Agent clients expose
-telemetry in different ways (environment variables, a config file, a
-vendor's admin console), and they disagree on defaults: one logs
-prompts unless told not to. The launcher already adapts the neutral
-layout to each agent client at launch (§7), so it is the natural place
-to adapt one policy to each agent client as well.
-
 ## Out of scope
 
 - **Signing.** A file cannot carry its own digest. Signing a stack
@@ -133,18 +122,19 @@ to adapt one policy to each agent client as well.
 - **Span conventions.** Which span attributes an agent client emits
   (OTel GenAI semantic conventions, OpenInference, its own names) is
   the agent client's business. Collectors translate between them.
-- **Enforcement inside the agent.** Blocking tool calls, kill switches,
+- **Enforcement inside the agent client.** Blocking tool calls, kill switches,
   and guardrails belong to a sandbox (proposal 0001), a gateway, or the
   agent client's own hooks.
 - **Agent registries and cards.** A2A Agent Cards, MCP Registry
-  entries, and OASF records describe agents published to a directory
+  entries, and OASF entries describe agents published to a directory
   or reachable over a network. A record can be exported to them; it
   does not replace them.
 - **Finding agents that hide.** Records and registrations are written
   by tools that follow this specification. Someone who wants to run an
-  agent unseen can run it without either. Discovery here is
+  agent client unseen can run it without either. Discovery here is
   cooperative. Catching an agent that avoids it is the job of endpoint
   monitoring, which watches processes rather than files.
+- An operator's telemetry policy: [Proposal 0008](0008-telemetry-policy.md).
 
 ## Proposal
 
@@ -152,9 +142,10 @@ to adapt one policy to each agent client as well.
 
 #### Layout
 
-1. A stack produced by a builder MUST carry exactly one record per
-   launcher, at `<stack root>/share/agent-stacks/<stack-name>.json`,
-   where `<stack-name>` is the launcher's basename (§5.1(4)).
+1. A stack produced by a builder SHOULD carry exactly one record per
+   launcher. The record is at
+   `<stack root>/share/agent-stacks/<stack-name>.json`.
+   `<stack-name>` is the launcher's basename (§5.1(4)).
 2. A directory is a stack root when it holds
    `share/agent-stacks/<name>.json` and `bin/<name>`. A directory with
    several records holds several stacks, as a merged profile does.
@@ -175,24 +166,24 @@ caveman-stack/
 
 #### Fields
 
-The record is a JSON object with a closed schema, published at
+The record is a JSON object with an open schema, published at
 `https://agent-stacks.org/schemas/<version>/stack.schema.json`. Its
-shape follows the Agent Plugins manifest (§5): `$schema` versioning,
-the same name constraints (§5.5), and a reverse-domain `extensions`
-object (§8.1).
+shape follows the Agent Plugins manifest (Agent Plugins §5): `$schema`
+versioning, the same name constraints (Agent Plugins §5.5), and a
+reverse-domain `extensions` object (Agent Plugins §8.1).
 
-Required:
+Always present:
 
 - `$schema`: the schema URI. Its version is the version of this
   specification the stack was built against.
 - `name`: the stack's name, under the Agent Plugins name constraints.
-- `launcher`: the launcher's path relative to the stack root,
-  `bin/<name>`.
 - `agentClient`: an object with `name`, `provenance` (`carried` or
-  `borrowed`, §6.2), and `version` when carried.
+  `borrowed`, §6.2), and `version` when carried and known.
 
 Recommended:
 
+- `launcher`: the launcher's path relative to the stack root,
+  `bin/<name>`. Only a record that a builder writes has it.
 - `version`: the stack's own version.
 - `plugins`: one entry per plugin, with `name`, `version` (from its
   `plugin.json`, when it has one), `path` relative to the stack root,
@@ -206,16 +197,21 @@ Optional:
 - `description`: one line for a human.
 - `sandbox`: the name of the sandbox under `share/agent-sandboxes/`
   (proposal 0001).
+- `models`: the name of each model under `share/agent-models/`
+  (proposal 0002).
+- `gateway`: the gateway's path relative to the stack root,
+  `bin/<name>-gateway`, when the stack has one (proposal 0002).
 - `bom`: a path relative to the stack root of a bill of materials,
   such as a CycloneDX document, which carries per-component hashes and
   the MCP servers each plugin declares.
 - `extensions`: data keyed by reverse-domain namespace, processed as
-  Agent Plugins §8.1 processes manifest extensions. A discovery or
-  governance tool MAY read its own namespace, such as an owner or a
-  risk tier an organization adds when it repackages a stack.
+  Agent Plugins §8.1 processes manifest extensions. A detector MAY read
+  its own namespace, such as an owner or a risk tier an organization
+  adds when it repackages a stack.
 
-A reader SHOULD report and ignore a field it does not know, so that a
-newer record still reads.
+A reader SHOULD warn of each field it does not know and ignore it, so
+that a newer record still reads. The reference implementation reads
+`stack.json` this way (ADR 0075).
 
 ```json
 {
@@ -265,8 +261,8 @@ them.
 
 1. A builder SHOULD write the record from the declaration (§6). An
    author SHOULD NOT write one by hand.
-2. A builder SHOULD validate the record against its schema and fail
-   the build rather than emit one that does not validate, as §10(3)
+2. A builder SHOULD validate the record against its schema. A builder
+   SHOULD fail the build on a record that does not validate, as §10(3)
    asks of the plugin tree.
 3. A builder MAY write a bill of materials beside the record and name
    it in `bom`.
@@ -281,9 +277,10 @@ learns what they are by reading files.
 #### Where records are
 
 1. A detector SHOULD look for `agent-stacks/*.json` under each `share/`
-   directory that stacks are installed into: the system and per-user
-   prefixes of the package managers in use, and each user's profiles.
-   [Appendix B](#appendix-b-where-installed-stacks-land) lists the ones
+   directory that stacks are installed into. These are the system and
+   per-user prefixes of the package managers in use, and each user's
+   profiles.
+   [Appendix A](#appendix-a-where-installed-stacks-land) lists the ones
    known today. The list will grow, which is why it is an appendix.
 2. A detector MAY also look in a content-addressed store
    (`/nix/store/*/share/agent-stacks/*.json`). That finds stacks that
@@ -311,16 +308,17 @@ A stack can be installed and launched at once.
    detector has one path to check per user. The reference
    implementation already keeps its own state under
    `$XDG_STATE_HOME/agent-stacks/`.
-2. The launcher writes one file per stack location: the record's path,
-   or for a stack assembled for one launch, the plugin directory it read
-   together with the agent client it ran. Launching the same stack again
-   replaces its registration, so the directory grows with the number of
-   stacks a user runs, not the number of launches. The file name is the
-   launcher's choice, and a detector reads every `*.json` in the
-   directory.
-3. The launcher writes the file atomically (to a temporary file in the
-   same directory, then renamed into place), so a detector never reads
-   half of one.
+2. The launcher SHOULD write one file per stack key. A stack's key is
+   its record's path and the name of the agent client it ran. For a
+   registration that holds its `record`, the plugin sources the launch
+   read take the place of the record's path. Launching the same stack
+   again replaces its registration, so the directory grows with the
+   stacks, and the builds of them, that a user runs, not with launches.
+   The file name is the launcher's choice, and a detector reads every
+   `*.json` in the directory.
+3. The launcher SHOULD write the file atomically: it writes a
+   temporary file in the same directory, then renames it into place. A
+   detector then never reads half of one.
 4. A launcher that cannot write a registration SHOULD warn and launch
    anyway.
 
@@ -328,40 +326,58 @@ A registration holds:
 
 - `$schema`: the registration schema URI, versioned with the record's.
 - `recordPath`: the record's absolute path as the launcher found it,
-  without resolving links, so that a project environment's path still
-  names its project.
-- `record`: for a stack assembled for one launch, the record itself.
+  without resolving links. A launch that reads an environment's
+  `share/`, such as `$FLOX_ENV/share` (ADR 0073), finds the record
+  through that path, so the path still names its project. A built
+  stack's own launcher reads its store path (`--dir "$out/share"` in
+  `mkAgentStack`), so its `recordPath` is a store path, which changes
+  on each rebuild. When the launch read several plugin sources, it is
+  the record of the last source that holds one, as ADR 0073 reads the
+  stack's name.
+- `record`: for a stack whose sources hold no record, the record
+  itself.
   Its staged copy is removed with the staging directory, so the
   registration keeps it. A registration has `recordPath` or `record`,
   never both.
-- `agentClient`: the absolute path of the agent client executable this
+- `sources`: the absolute path of each plugin source the launch read,
+  stacks and local folders, in the order it read them (ADR 0073,
+  ADR 0074). A registration with `record` always has it. A
+  registration with `recordPath` has it when the launch read more than
+  one source.
+- `agentClientPath`: the absolute path of the agent client executable this
   launch ran, with links resolved. That is the path a process monitor
   sees.
 - `provenance`: `carried` or `borrowed`, as resolved at this launch. It
   can differ from the record's. A stack built to carry its agent client
-  can still find another one first on `PATH` (§9(3)), and a detector
-  that compares the two sees it.
+  can still find another one first on `PATH` (§9(3)). A detector that
+  compares the two sees it.
 - `launched`: the time of the most recent launch, in RFC 3339 UTC.
 
 It holds nothing else. Arguments to the agent client can carry a
 prompt and its environment can carry secrets, and a registration is
 readable by anything running as its user, so neither goes in.
 
+The record's `agentClient` is what the builder composed. A
+registration's `agentClientPath` and `provenance` are what ran.
+
 ```json
 {
   "$schema": "https://agent-stacks.org/schemas/0.2.0/registration.schema.json",
   "recordPath": "/home/alex/src/app/.flox/run/x86_64-linux.app.dev/share/agent-stacks/caveman-stack.json",
-  "agentClient": "/nix/store/<hash>-claude-code-2.1.310/bin/claude",
+  "agentClientPath": "/nix/store/<hash>-claude-code-2.1.310/bin/claude",
   "provenance": "carried",
   "launched": "2026-11-09T16:41:27Z"
 }
 ```
 
-A launcher MAY remove a registration whose record no longer exists,
-and SHOULD NOT remove any other. A detector SHOULD report such a
-registration as stale rather than as a stack. A project environment
-keeps its path when it is rebuilt, so its registration stays current.
-A stack run straight from a store path leaves a stale registration
+A registration is stale when its `recordPath` no longer exists. A
+registration that holds its `record` is stale when one of its
+`sources` no longer exists. A launcher MAY remove a stale
+registration, and SHOULD NOT remove any other. A detector SHOULD
+report a stale registration as stale rather than as a stack. A project
+environment keeps its path when it is rebuilt, so the registration of
+a launch through that path stays current. A stack run through its own
+launcher, or straight from a store path, leaves a stale registration
 behind once the store is collected.
 
 Registrations are per user. A detector that runs as an administrator
@@ -382,14 +398,25 @@ out.
    client and how it is obtained, and each plugin with its source,
    digest, and path.
 2. For each plugin, read `plugin.json` and `mcp.json` at the plugin's
-   path, and list its `skills/`. Agent Plugins fixes where each of
+   path, and list its `skills/`. Resolve the path against the directory
+   that the record resolves into, such as its store path. Do not
+   resolve it against a merged profile's root, where two stacks can
+   each hold a plugin of one name. Agent Plugins fixes where each of
    these is. Together they say which MCP servers the agent client will
    start or connect to, and which skills it will load.
 3. If the record names a `bom`, read it for package identifiers and
    per-component digests.
-4. If the record resolves into a content-addressed store, the store
-   path is the stack's digest. Two records that resolve to the same
-   store path are the same stack.
+4. If the record resolves into a store path that holds only this
+   stack, the store path is the stack's digest. An environment's store
+   path can hold several stacks, so it is not one stack's digest. Two
+   records that resolve to the same file are the same stack.
+
+A registration with several `sources` describes one launch over all of
+them. A detector SHOULD read the plugins of each source and join them
+by name, the later source winning, as the launcher does (ADR 0073,
+ADR 0074). A plugin that a later source replaced is not loaded. A
+local folder is one plugin, named after the folder. It can have no
+`plugin.json` (ADR 0074).
 
 What a detector reads is what the stack declares, and a detector
 SHOULD NOT present it as more than that. Three things can differ at
@@ -437,12 +464,17 @@ process they start inherits the identity.
 
 **Identify.**
 
-1. If the stack has no record, because it was assembled for this
-   launch, write one into the per-launch staging directory.
+1. If no plugin source the launch read holds a record, such as a stack
+   assembled for this launch or one built without one, write one into
+   the per-launch staging directory. Its `name` is the stack's name as
+   ADR 0073 reads it, else the agent client's name, as in proposal 0003.
+   It has no `launcher`.
 2. Set `AGENT_STACK_RECORD` to the record's absolute path, so that
-   hooks and plugins running inside the agent client can read it.
-3. Append to `OTEL_RESOURCE_ATTRIBUTES`, never overwriting a key
-   already set:
+   hooks and plugins running inside the agent client can read it. When
+   the launch read several plugin sources, use the record of the last
+   source that holds one (ADR 0073).
+3. Set these keys in `OTEL_RESOURCE_ATTRIBUTES`. Replace a key of the
+   same name, as a nested launch inherits, and keep every other key:
    - `service.namespace=<stack name>`
    - `agent_stack.name=<stack name>`
    - `agent_stack.version=<version>`, when the record has one
@@ -454,88 +486,37 @@ process they start inherits the identity.
 A launcher SHOULD NOT set `service.name`. The agent client names
 itself, so a backend sees which agent client ran inside which stack.
 
-Every value above is restricted to the name constraints, and a value
-outside them is left out rather than escaped, because some agent
-clients drop resource attributes whose values contain spaces.
+A launcher SHOULD restrict each name above to the name constraints. It
+SHOULD restrict each version to letters, digits, `.`, `-` and `+`, the
+characters of a semantic version. It SHOULD leave out a value outside
+its set, not escape it. Some agent clients drop resource attributes
+whose values contain spaces.
 
 `service.namespace` is a stable OpenTelemetry attribute. The OTel GenAI
 semantic conventions define agent attributes only on spans, and are
 still in development, so the `agent_stack.*` names are proposed here
 and offered upstream if this proposal is accepted (open question 3).
 
-### 4. Telemetry policy
-
-#### Where it lives
-
-1. A launcher SHOULD read a telemetry policy from a system location,
-   `/etc/agent-stacks/policy.json` on Linux and
-   `/Library/Application Support/agent-stacks/policy.json` on macOS,
-   and from a user location, `$XDG_CONFIG_HOME/agent-stacks/policy.json`.
-   Where both set a field, the system file wins, because it is the one
-   an operator deploys, typically through device management.
-2. A stack SHOULD NOT carry a telemetry policy, and a launcher SHOULD
-   ignore one that it does.
-
-#### What it says
-
-```json
-{
-  "telemetry": {
-    "required": true,
-    "endpoint": "https://otel.example.com",
-    "protocol": "http/protobuf",
-    "signals": ["traces", "metrics", "logs"],
-    "headers": { "Authorization": { "secret": "OTEL_AUTHORIZATION" } },
-    "capture": { "prompts": false, "toolDetails": false }
-  }
-}
-```
-
-- `required`: whether a stack may run without exporting telemetry.
-- `endpoint`, `protocol`: an OTLP endpoint and protocol (`grpc` or
-  `http/protobuf`).
-- `signals`: which of traces, metrics, and logs to export.
-- `headers`: header values given as references to secrets, resolved
-  the way proposal 0003 resolves a plugin's secrets. A policy SHOULD
-  NOT hold a header value.
-- `capture`: whether prompt text and tool arguments may be exported.
-  Every class defaults to `false`.
-
-#### Launch
-
-§7 gains a second step after **Identify**.
-
-**Configure telemetry.** When a policy exists:
-
-1. Translate it into the agent client's own settings for this launch
-   only, through its environment or a config file in the staging
-   directory. Never edit the consumer's agent configuration (§9(1)).
-2. Set every capture setting the agent client has explicitly, to off
-   where the policy says off, rather than relying on its defaults.
-3. When `required` is `true` and the agent client cannot be configured
-   to export (it is unknown to the launcher, or its export is set only
-   in its vendor's admin console), refuse to launch, naming the agent
-   client and the policy file.
-
-When no policy exists, change nothing.
-
-The per-agent-client work belongs in a small adapter, as it does for
-sandboxes in proposal 0001. Appendix A lists what the adapters for
-common agent clients set today.
-
-### 5. Conformance
+### 4. Conformance
 
 §2 says this document defines no requirements of its own. This
-proposal changes that to one:
+proposal keeps §2 as it is. The stack record is a recommendation:
 
 > A stack produced by a builder for this specification at 0.2.0 or
-> later MUST carry one stack record per launcher (§5.1).
+> later SHOULD carry one stack record per launcher (§5.1).
 
 The record is what names the version a stack claims, so every other
 claim a stack makes rests on it. A stack assembled for one launch has
-no builder, and gets its record from the launcher instead.
+no builder, and gets its record from the launcher instead. The
+launcher writes a record at launch for every stack that has none
+(Identify, step 1). A running stack therefore always has a record.
 
-The specification's Appendix A gains four lines:
+A detector SHOULD treat a stack root that holds no record as an
+unknown stack, and SHOULD say so in its report. It MAY still read the
+directory by the shape of a 0.1.0 stack. It SHOULD then label the
+result as a guess.
+
+The specification's Appendix A gains three lines:
 
 - carries a generated record per launcher at
   `share/agent-stacks/<name>.json`
@@ -543,23 +524,26 @@ The specification's Appendix A gains four lines:
   prompt, argument, or secret
 - stamps the stack's identity on the agent client's environment at
   launch
-- applies the operator's telemetry policy, refusing to launch when it
-  is required and cannot be applied
 
-### 6. Bindings
+### 5. Bindings
 
 This subsection is non-normative.
 
-As a Nix function, nothing changes in the expression. `mkAgentStack`
-already has every field the record needs, and writes
-`$out/share/agent-stacks/${name}.json` from its arguments. Installed
-with `nix profile`, the record shows up in
-`~/.nix-profile/share/agent-stacks/`, where a detector already looks.
+As a Nix function, `mkAgentStack` writes no record today. To write
+`$out/share/agent-stacks/${name}.json`, it gains `version` and `source`
+arguments. It reads each plugin's `source` from
+`passthru.agentPlugin.{sourceUrl,rev,hash}`, which is null for a
+plugin built from a local path. Until it gains the two arguments, its
+record leaves out `version` and `source`. When its `harness` argument
+is a path string, the record leaves out `agentClient.version`, because
+a path names no version. Installed with `nix profile`, the record
+shows up in `~/.nix-profile/share/agent-stacks/`, where a detector
+already looks.
 
 As an environment manifest, the environment is the declaration (§6.5).
 A stack package installed into it brings its own record. Where the
-environment itself composes the agent client and plugins, the tool
-that builds the environment can write the record when it builds; until
+environment itself composes the agent client and plugins, the
+environment's builder can write the record when it builds; until
 it does, the launcher writes one per launch, as for a stack assembled
 from the command line. A project environment lives in its project, so
 its record is under that project's `.flox/run/`, which no fixed list
@@ -568,6 +552,43 @@ of prefixes reaches. Registration is how a detector finds it.
 As a command line, `agent-stacks launch claude` writes a record into
 its staging directory, with `provenance` taken from how it resolved
 the agent client, and puts that record inline in its registration.
+
+### 6. Other changes to the specification
+
+- §3 gains *detector*, *record*, and *registration*, with
+  the meanings this proposal gives them.
+- §5.1 gains the record in its layout ([Layout](#layout)) and its
+  fields ([Fields](#fields)).
+- §5.2's second paragraph becomes: "A stack needs nothing else. A
+  built stack carries one generated record per launcher (§5.1). There
+  is no per-agent-client configuration tree. `share/agent-plugins/`
+  lists the plugins, and each plugin describes itself." Its tree gains
+  `share/agent-stacks/caveman-stack.json`, the record.
+- §6.1 gains the stack fields `version` and `source`
+  ([Fields](#fields)).
+- §6 gains [Build](#build): a builder writes the record from the
+  declaration.
+- §7 gains the **Identify** step. Its
+  sentence "The launcher name is the only clue, and §11.1 records that
+  gap" becomes "The stack's record names its agent client (§5.1)."
+- §9 gains the launcher recommendations in
+  [Registering a launch](#registering-a-launch).
+- §11.1 keeps its heading. Its text becomes: "Answered in 0.2.0. A
+  built stack carries a record (§5.1), and §7 and §9 say how a tool
+  finds it and reads it. The name `stack.json` is used for an author's
+  launch defaults."
+- A new §12, Discovery, gains
+  [Where records are](#where-records-are),
+  [Reading a stack](#reading-a-stack), and
+  [What a detector can trust](#what-a-detector-can-trust).
+- Appendix A gains the lines in [Conformance](#4-conformance).
+- A new Appendix C gains this proposal's
+  [Appendix A](#appendix-a-where-installed-stacks-land).
+- The design decision "Why a stack has no manifest yet" keeps its
+  heading. Its text becomes the argument of this proposal's
+  [Motivation](#motivation): detectors now read a record, and the
+  builder writes it, so it is not a second source of truth. It gains:
+  "The name `stack.json` is used for an author's launch defaults."
 
 ## Considered alternatives
 
@@ -584,7 +605,7 @@ or borrowed.
 **An existing format as the record.** An A2A Agent Card describes an
 agent reachable over a network, and its well-known path implies a
 server. CycloneDX and SPDX describe what a stack contains, not what to
-run or how. OASF records belong to a directory. Each is a better
+run or how. OASF entries belong to a directory. Each is a better
 export or companion than a record.
 
 **The plugins' MCP servers and skills restated in the record.** A
@@ -597,8 +618,9 @@ that want one.
 **An append-only launch log** (`launches.jsonl`, one line per launch).
 It grows without bound, needs a rule for how long lines are kept, and
 a detector has to read all of it to learn which stacks exist. One file
-per stack location is bounded by the number of stacks a user runs,
-needs no rotation, and is read with a directory listing.
+per stack key is bounded by the stacks, and the builds of them,
+that a user runs, needs no rotation, and is read with a directory
+listing.
 
 **A registry shared by all users** (`/var/lib/agent-stacks/`). Every
 user would need to write to it, which lets any user forge or delete
@@ -614,17 +636,7 @@ of that agent client rather than only the stack's.
 **Walking the filesystem** for `share/agent-stacks/`. It finds project
 environments without any help from the launcher, at the cost of
 reading the whole disk on every scan. A detector MAY do it, but
-discovery should not depend on it.
-
-**Requiring a span convention**, such as OpenInference or the OTel GenAI
-conventions. This specification cannot make an agent client emit one.
-It can configure where telemetry goes and which resource attributes it
-carries, and backends already convert between conventions.
-
-**Telemetry declared by the stack.** It puts the destination in the
-hands of an author who cannot know it, and a stack that exports
-prompts somewhere is something a consumer would have to inspect the
-stack to find out.
+discovery does not depend on it.
 
 ## Rollout
 
@@ -634,11 +646,7 @@ stack to find out.
    stacks and report back on the fields. A detector in the reference
    implementation that lists the stacks on a machine is the first test
    of whether [Discovery](#2-discovery) is enough.
-2. **Telemetry policy for two agent clients.** Claude Code and Codex,
-   which configure export in different ways (environment and config
-   file), as a test of whether the adapter boundary is in the right
-   place.
-3. **Into the specification.** The record and its requirement in
+2. **Into the specification.** The record and its recommendation in
    0.2.0, with the open questions below answered or restated.
 
 ## Open questions
@@ -648,63 +656,35 @@ stack to find out.
    cannot read that user's environment, so it checks the default path
    and misses registrations written elsewhere. Should registrations
    always go to `~/.local/state/agent-stacks/launched/`, whatever
-   `XDG_STATE_HOME` says? And can an operator's policy make a failed
-   registration refuse the launch, as `telemetry.required` does for
-   telemetry?
+   `XDG_STATE_HOME` says?
 2. **Signing.** A detached signature over the stack directory (for
    example OpenSSF Model Signing, which signs an in-toto statement
    listing every file's digest), the store's own signatures, or both?
 3. **Attribute names.** Keep `agent_stack.*` here, or propose agent
    resource attributes to the OTel GenAI semantic conventions first?
-4. **Author and operator.** Can an author mark a stack as requiring
-   telemetry, for a platform team's stack, or is that only ever the
-   operator's call?
-5. **Nested stacks (§11.2).** Does an outer stack's record name its
-   inner stacks? When an outer launcher starts an inner one, does the
-   inner identity append to the outer's attributes or replace them?
-6. **Launch defaults.** Should the record carry a default command or
-   arguments for the launcher?
-7. **Agent clients' own managed settings.** Some agent clients read an
-   organization's settings file of their own (Claude Code's managed
-   settings, for one). When both set telemetry, which wins?
-8. **Namespace.** The schema URI and the `agent_stack` prefix assume
+4. **Nested stacks (§11.2).** Does an outer stack's record name its
+   inner stacks? When an outer launcher starts an inner one, the inner
+   identity replaces the outer's (Identify, step 3), as
+   `AGENT_STACK_RECORD` does. Should the outer's be kept as well?
+5. **Launch defaults.** Settled: they live in the author's `stack.json`
+   (ADR 0075, Proposal 0007), so the record carries none.
+6. **Namespace.** The schema URI and the `agent_stack` prefix assume
    the project's domain, agent-stacks.org, as proposal 0003 does for
-   `org.agent-stacks`.
-9. **Agent client names.** `agentClient.name` has no shared vocabulary,
+   `org.agent-stacks`. Is agent-stacks.org the namespace to use?
+7. **Agent client names.** `agentClient.name` has no shared vocabulary,
    and a detector that matches on it needs one. Should this
    specification keep a non-normative list of names for common agent
    clients, or should the record carry a package URL (purl) beside the
    name?
 
-## Appendix A: Agent client telemetry settings
-
-This appendix is non-normative. It records what an adapter would set
-for each agent client as of October 2026, from each agent client's own
-documentation. It belongs to adapters, not to this specification, and
-will go stale.
-
-| Agent client | How export is turned on | Prompt text by default | Launcher can configure it |
-|---|---|---|---|
-| Claude Code | `CLAUDE_CODE_ENABLE_TELEMETRY=1` and the standard `OTEL_*` variables; traces are in beta | Off | Yes, through the environment |
-| Codex CLI | The `[otel]` table in its config file | Off | Yes, through a staged config file |
-| Gemini CLI | `telemetry.*` settings or `GEMINI_TELEMETRY_*` variables | On | Yes; the adapter has to turn prompt logging off |
-| Cursor | Configured by an administrator in Cursor's own console | Off | No |
-
-Sources:
-
-- Claude Code: <https://code.claude.com/docs/en/monitoring-usage>
-- Codex CLI: <https://learn.chatgpt.com/docs/config-file/config-advanced>
-- Gemini CLI: <https://geminicli.com/docs/cli/telemetry/>
-- Cursor: <https://cursor.com/docs/enterprise/opentelemetry-export>
-
-## Appendix B: Where installed stacks land
+## Appendix A: Where installed stacks land
 
 This appendix is non-normative. It lists where a stack's record ends
 up when it is installed the ways known as of November 2026, so that a
 detector knows where to look. It will grow.
 
 | Installed with | Where the record lands |
-|---|---|
+| --- | --- |
 | `nix profile` | `~/.nix-profile/share/agent-stacks/`, or `$XDG_STATE_HOME/nix/profile/share/agent-stacks/` when Nix's `use-xdg-base-directories` is set |
 | The default Nix profile | `/nix/var/nix/profiles/default/share/agent-stacks/` |
 | NixOS or nix-darwin system packages | `/run/current-system/sw/share/agent-stacks/` |
