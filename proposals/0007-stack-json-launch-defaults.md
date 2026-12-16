@@ -191,10 +191,11 @@ key.
    with no `agent` ties `default-model` to no agent client. A file with
    no `model-url` ties it to no endpoint. The file's `model-url` and
    `model-api` stay with another agent client.
-8. A reader sets the file's `sandbox-options` aside when the sandbox in
-   use is not the file's, and when the file names no sandbox. It also
-   sets them aside when `--sandbox` names the sandbox, even the file's
-   own. So the file's options never widen a sandbox chosen at launch.
+8. A reader sets the file's `sandbox-options` aside when the file
+   names no sandbox. It also sets them aside when the sandbox in use
+   is not the file's. It does the same when `--sandbox` names the
+   sandbox, even the file's own. So the file's options never widen a
+   sandbox chosen at launch.
 9. With no sandbox from any layer, the file's included,
    `--sandbox-options` is an error. A reader then sets the variable's
    options aside.
