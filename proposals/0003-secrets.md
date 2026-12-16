@@ -168,7 +168,7 @@ provider (see above).
    variable to the server. A builder MAY remove it. That removes the
    placeholder Agent Plugins does not define. The server still depends
    on a variable from its environment, which Agent Plugins §9.1 does
-   not allow either; this proposal's Appendix A proposes the
+   not allow either. This proposal's Appendix A proposes the
    amendment. Codex starts a
    stdio server with a cleared environment (ADR 0045). Launch rule 4
    gives the server the variable there.
@@ -226,13 +226,12 @@ does not need to reach the consumer's provider.
 2. **Check.** Run `secretspec check -f <launch file> --profile default
    --reason "launch <stack>"`. In a terminal, SecretSpec asks for each
    missing required secret and stores it with the consumer's provider.
-   A launcher with its own interface MAY ask there instead, and store
-   each answer with
-   `secretspec set NAME -f <launch file> --profile default
-   --reason "launch <stack>" --from-file -`, the value on standard
-   input. When the launcher cannot ask, for example under `--no-prompt`,
-   it SHOULD refuse to launch, naming each missing secret and the plugin
-   that declares it.
+   A launcher with its own interface MAY ask there instead. It stores
+   each answer with `secretspec set NAME -f <launch file> --profile
+   default --reason "launch <stack>" --from-file -`, the value on
+   standard input. When the launcher cannot ask, for example under
+   `--no-prompt`, it SHOULD refuse to launch. It names each missing
+   secret and the plugin that declares it.
 3. **Run.** Read the values over a pipe from
    `secretspec export -f <launch file> --profile default --format json
    --reason "launch <stack>"`. Add them to the environment, and exec the
