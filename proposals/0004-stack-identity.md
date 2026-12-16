@@ -1,20 +1,19 @@
-# Proposal 0004: Stack identity, discovery, and telemetry
+# Proposal 0004: Stack identity and discovery
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.1 and related sections:
   §3, §5.1, §5.2, §6, §7, §9, Appendix A, a new §12 and Appendix C,
   and one design decision
 - Scope: This proposal describes how a stack identifies itself on disk
-  and at runtime, how a detector can find the stacks present on a
-  machine, and how an operator can require telemetry from every stack
-  on a machine.
+  and at runtime, and how a detector can find the stacks present on a
+  machine.
 
 ## Summary
 
 In the current spec, a stack doesn't carry a record of what it contains
 or where it came from, and nothing tells a tool where to look for one.
 As a result, tools that govern, secure, or observe agents have to guess.
-This proposal adds four things:
+This proposal adds three things:
 
 1. **Record.** A built stack SHOULD carry a record at
    `share/agent-stacks/<stack-name>.json`. The builder writes it. It
@@ -32,10 +31,6 @@ This proposal adds four things:
 3. **Runtime identity.** Before it runs the agent client, the launcher
    SHOULD put the stack's identity into the agent client's environment
    and its OpenTelemetry resource attributes.
-4. **Telemetry policy.** An operator, the person or organization that
-   administers a machine, MAY require telemetry from every stack on it.
-   The launcher translates that policy into each agent client's own
-   settings, and refuses to launch an agent client it cannot configure.
 
 ## Motivation
 
@@ -118,17 +113,6 @@ root, or a trace that reaches a collector with no file attached. The
 launcher is the one step every binding passes through, so it is where
 identity is stamped.
 
-### Why the operator owns telemetry
-
-Requiring telemetry is an organization's decision. A stack's author
-cannot know where a given organization sends its telemetry, or whether
-it allows prompt text to leave the machine. Agent clients expose
-telemetry in different ways (environment variables, a config file, a
-vendor's admin console), and they disagree on defaults: one logs
-prompts unless told not to. The launcher already adapts the neutral
-layout to each agent client at launch (§7), so it is the place
-to adapt one policy to each agent client as well.
-
 ## Out of scope
 
 - **Signing.** A file cannot carry its own digest. Signing a stack
@@ -150,6 +134,7 @@ to adapt one policy to each agent client as well.
   agent client unseen can run it without either. Discovery here is
   cooperative. Catching an agent that avoids it is the job of endpoint
   monitoring, which watches processes rather than files.
+- An operator's telemetry policy: [Proposal 0008](0008-telemetry-policy.md).
 
 ## Proposal
 
@@ -512,92 +497,6 @@ semantic conventions define agent attributes only on spans, and are
 still in development, so the `agent_stack.*` names are proposed here
 and offered upstream if this proposal is accepted (open question 3).
 
-### 4. Telemetry policy
-
-#### Where it lives
-
-1. A launcher SHOULD read a telemetry policy from one of two
-   locations:
-
-   - The system location is `/etc/agent-stacks/policy.json` on Linux,
-     and `/Library/Application Support/agent-stacks/policy.json` on
-     macOS.
-   - The user location is `$XDG_CONFIG_HOME/agent-stacks/policy.json`,
-     or `~/.config/agent-stacks/policy.json` when `XDG_CONFIG_HOME` is
-     unset or relative.
-
-   When the system file exists, the launcher SHOULD use it alone and
-   ignore the user file. When the system file exists but cannot be
-   read or parsed, the launcher SHOULD refuse to launch, naming the
-   file. An operator deploys the system file, for example through
-   device management.
-2. A launcher SHOULD read a policy only from these locations.
-
-#### What it says
-
-```json
-{
-  "telemetry": {
-    "required": true,
-    "endpoint": "https://otel.example.com",
-    "protocol": "http/protobuf",
-    "signals": ["traces", "metrics", "logs"],
-    "headers": { "Authorization": { "secret": "OTEL_AUTHORIZATION" } },
-    "capture": { "prompts": false, "toolDetails": false }
-  }
-}
-```
-
-- `required`: whether a stack can run without exporting telemetry.
-- `endpoint`, `protocol`: an OTLP endpoint and protocol (`grpc` or
-  `http/protobuf`).
-- `signals`: which of traces, metrics, and logs to export.
-- `headers`: each header's value, given as the name of a secret. The
-  secret holds the whole value, such as `Bearer <token>`. The launcher
-  percent-encodes each value, as W3C Baggage requires. A policy SHOULD
-  NOT hold a header value.
-- `capture`: whether prompt text and tool arguments can be exported.
-  Each `capture` key defaults to `false`.
-
-#### Launch
-
-§7 gains a second step after **Identify**.
-
-**Configure telemetry.** When a policy exists:
-
-1. Translate it into the agent client's own settings for this launch
-   only, through its environment or a config file in the staging
-   directory. Never edit the consumer's agent configuration (§9(1)).
-2. Set each capture setting of the agent client explicitly. Set it to
-   off where the policy says off, rather than relying on its defaults.
-3. When `required` is `true` and the launcher cannot configure the
-   agent client to export, refuse to launch. Name the agent client and
-   the policy file. The launcher cannot configure an agent client that
-   it does not know, or one whose export is set only in its vendor's
-   admin console. It also cannot give `headers` to an agent client that
-   reads them only from a config file, because proposal 0003 writes no
-   value to disk.
-4. When the policy has `headers`, declare each secret it names in the
-   launch file of proposal 0003. Do this when no plugin carries a
-   `secretspec.toml` as well.
-5. Put the header values in `OTEL_EXPORTER_OTLP_HEADERS` when Resolve
-   secrets adds the values to the environment (proposal 0003, step 3).
-
-This proposal amends proposal 0003's **Resolve secrets**: it also runs
-when a telemetry policy has `headers`, and its launch file declares
-those secrets.
-
-When the agent client runs in a sandbox (proposal 0001), it has to
-reach the policy's endpoint. This proposal amends proposal 0001's
-**Wrap** step 2: what the stack implies also includes the host of the
-policy's `endpoint`.
-
-When no policy exists, change nothing.
-
-The per-agent-client work belongs in an adapter, as it does for
-sandboxes in proposal 0001. Appendix A lists what the adapters for
-common agent clients set today.
-
 ### 5. Conformance
 
 §2 says this document defines no requirements of its own. This
@@ -617,7 +516,7 @@ unknown stack, and SHOULD say so in its report. It MAY still read the
 directory by the shape of a 0.1.0 stack. It SHOULD then label the
 result as a guess.
 
-The specification's Appendix A gains four lines:
+The specification's Appendix A gains three lines:
 
 - carries a generated record per launcher at
   `share/agent-stacks/<name>.json`
@@ -625,8 +524,6 @@ The specification's Appendix A gains four lines:
   prompt, argument, or secret
 - stamps the stack's identity on the agent client's environment at
   launch
-- applies the operator's telemetry policy, refusing to launch when it
-  is required and cannot be applied
 
 ### 6. Bindings
 
@@ -658,7 +555,7 @@ the agent client, and puts that record inline in its registration.
 
 ### 7. Other changes to the specification
 
-- §3 gains *detector*, *operator*, *record*, and *registration*, with
+- §3 gains *detector*, *record*, and *registration*, with
   the meanings this proposal gives them.
 - §5.1 gains the record in its layout ([Layout](#layout)) and its
   fields ([Fields](#fields)).
@@ -671,14 +568,11 @@ the agent client, and puts that record inline in its registration.
   ([Fields](#fields)).
 - §6 gains [Build](#build): a builder writes the record from the
   declaration.
-- §7 gains the **Identify** and **Configure telemetry** steps. Its
+- §7 gains the **Identify** step. Its
   sentence "The launcher name is the only clue, and §11.1 records that
   gap" becomes "The stack's record names its agent client (§5.1)."
-- Proposal 0003's **Resolve secrets** also runs when a telemetry policy
-  has `headers` ([Launch](#launch)).
 - §9 gains the launcher recommendations in
-  [Registering a launch](#registering-a-launch) and
-  [Where it lives](#where-it-lives).
+  [Registering a launch](#registering-a-launch).
 - §11.1 keeps its heading. Its text becomes: "Answered in 0.2.0. A
   built stack carries a record (§5.1), and §7 and §9 say how a tool
   finds it and reads it. The name `stack.json` is used for an author's
@@ -689,8 +583,7 @@ the agent client, and puts that record inline in its registration.
   [What a detector can trust](#what-a-detector-can-trust).
 - Appendix A gains the lines in [Conformance](#5-conformance).
 - A new Appendix C gains this proposal's
-  [Appendix B](#appendix-b-where-installed-stacks-land). This
-  proposal's Appendix A stays here, because it belongs to adapters.
+  [Appendix B](#appendix-b-where-installed-stacks-land).
 - The design decision "Why a stack has no manifest yet" keeps its
   heading. Its text becomes the argument of this proposal's
   [Motivation](#motivation): detectors now read a record, and the
@@ -745,16 +638,6 @@ environments without any help from the launcher, at the cost of
 reading the whole disk on every scan. A detector MAY do it, but
 discovery does not depend on it.
 
-**Requiring a span convention**, such as OpenInference or the OTel GenAI
-conventions. This specification cannot make an agent client emit one.
-It can configure where telemetry goes and which resource attributes it
-carries, and backends already convert between conventions.
-
-**Telemetry declared by the stack.** It puts the destination in the
-hands of an author who cannot know it, and a stack that exports
-prompts somewhere is something a consumer would have to inspect the
-stack to find out.
-
 ## Rollout
 
 1. **Record, discovery, and identity.** The reference implementation
@@ -763,10 +646,6 @@ stack to find out.
    stacks and report back on the fields. A detector in the reference
    implementation that lists the stacks on a machine is the first test
    of whether [Discovery](#2-discovery) is enough.
-2. **Telemetry policy for two agent clients.** Claude Code and Codex,
-   which configure export in different ways (environment and config
-   file), as a test of whether the adapter boundary is in the right
-   place.
 3. **Into the specification.** The record and its recommendation in
    0.2.0, with the open questions below answered or restated.
 
@@ -777,26 +656,18 @@ stack to find out.
    cannot read that user's environment, so it checks the default path
    and misses registrations written elsewhere. Should registrations
    always go to `~/.local/state/agent-stacks/launched/`, whatever
-   `XDG_STATE_HOME` says? And can an operator's policy make a failed
-   registration refuse the launch, as `telemetry.required` does for
-   telemetry?
+   `XDG_STATE_HOME` says?
 2. **Signing.** A detached signature over the stack directory (for
    example OpenSSF Model Signing, which signs an in-toto statement
    listing every file's digest), the store's own signatures, or both?
 3. **Attribute names.** Keep `agent_stack.*` here, or propose agent
    resource attributes to the OTel GenAI semantic conventions first?
-4. **Author and operator.** Can an author mark a stack as requiring
-   telemetry, for a platform team's stack, or is that only ever the
-   operator's call?
 5. **Nested stacks (§11.2).** Does an outer stack's record name its
    inner stacks? When an outer launcher starts an inner one, the inner
    identity replaces the outer's (Identify, step 3), as
    `AGENT_STACK_RECORD` does. Should the outer's be kept as well?
 6. **Launch defaults.** Settled: they live in the author's `stack.json`
    (ADR 0075, Proposal 0007), so the record carries none.
-7. **Agent clients' own managed settings.** Some agent clients read an
-   organization's settings file of their own (Claude Code's managed
-   settings, for one). When both set telemetry, which wins?
 8. **Namespace.** The schema URI and the `agent_stack` prefix assume
    the project's domain, agent-stacks.org, as proposal 0003 does for
    `org.agent-stacks`. Is agent-stacks.org the namespace to use?
@@ -805,27 +676,6 @@ stack to find out.
    specification keep a non-normative list of names for common agent
    clients, or should the record carry a package URL (purl) beside the
    name?
-
-## Appendix A: Agent client telemetry settings
-
-This appendix is non-normative. It records what an adapter would set
-for each agent client as of October 2026, from each agent client's own
-documentation. It belongs to adapters, not to this specification, and
-will go stale.
-
-| Agent client | How export is turned on | Prompt text by default | Launcher can configure it |
-| --- | --- | --- | --- |
-| Claude Code | `CLAUDE_CODE_ENABLE_TELEMETRY=1` and the standard `OTEL_*` variables; traces are in beta | Off | Yes, through the environment |
-| Codex CLI | The `[otel]` table in its config file | Off | Yes, through a staged config file |
-| Gemini CLI | `telemetry.*` settings or `GEMINI_TELEMETRY_*` variables | On | Yes; the adapter has to turn prompt logging off |
-| Cursor | Configured by an administrator in Cursor's own console | Off | No |
-
-Sources:
-
-- Claude Code: <https://code.claude.com/docs/en/monitoring-usage>
-- Codex CLI: <https://learn.chatgpt.com/docs/config-file/config-advanced>
-- Gemini CLI: <https://geminicli.com/docs/cli/telemetry/>
-- Cursor: <https://cursor.com/docs/enterprise/opentelemetry-export>
 
 ## Appendix B: Where installed stacks land
 
