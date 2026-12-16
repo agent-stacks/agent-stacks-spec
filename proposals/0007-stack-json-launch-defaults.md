@@ -308,10 +308,12 @@ key.
 - [Proposal 0001](https://github.com/agent-stacks/agent-stacks-spec/pull/4)'s
   considered alternative "A field in a stack manifest" notes that this
   file's `sandbox` key is a launch default, not that manifest.
-- §5.4 gains, after its first paragraph: "A default agent client for a
-  launch, overridden on the command line, does not widen a stack. A
-  stack assembled for one launch has one agent client: the one named
-  at launch, else the one its `stack.json` names."
+- §5.4's first paragraph becomes: "A stack names one agent client.
+  Not a list, and not a set to choose from at launch." It then gains:
+  "A default agent client for a launch, overridden on the command
+  line, does not widen a stack. A stack assembled for one launch has
+  one agent client: the one named at launch, else the one its
+  `stack.json` names."
 - §6's "There is deliberately no file here" becomes "There is
   deliberately no file for a declaration here"; §6.4 stays.
 - §11.3's **Sandboxing** item gains: "A `stack.json` (Proposal 0007)
