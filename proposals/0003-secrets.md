@@ -295,7 +295,9 @@ This subsection is non-normative.
 
 In the reference implementation, a plugin's fields are recorded in
 its package's `default.json` by the import step (ADR 0011). `secrets`
-goes beside `requiredRuntimes`:
+goes beside `requiredRuntimes`. `buildAgentPlugin` has to take
+`secrets` before import records it, because the builder rejects a key
+it does not declare (ADR 0011):
 
 ```json
 "secrets": [
