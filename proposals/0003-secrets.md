@@ -368,9 +368,9 @@ name the plugin, and the plugin brings its `secretspec.toml` with it.
 
 Target: Agent Plugins §7.2.1 and §9.1.
 
-What: Let a plugin declare the secrets its content reads, and let a
-agent client supply each one, as an environment variable of that name, to
-the plugin's subprocesses. Amend §9.1 so that a plugin MAY depend on a
+What: Let a plugin declare the secrets its content reads, and let an
+agent client supply each one, as an environment variable of that name,
+to the plugin's subprocesses. Amend §9.1 so that a plugin MAY depend on a
 base-environment variable it declares as a secret.
 
 Why: §7.2.1 makes secret storage the agent client's job, but gives a
