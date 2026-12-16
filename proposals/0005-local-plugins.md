@@ -12,10 +12,10 @@
 
 ## Summary
 
-Today a plugin reaches an agent only through the stack. It is built,
-installed under `share/agent-plugins/`, and read by the launcher
-(§7). That is right for what a stack ships, and slow for what someone
-is still writing.
+Today a plugin reaches an agent client only through the stack. It is
+built, installed under `share/agent-plugins/`, and read by the
+launcher (§7). That is right for what a stack ships, and slow for what
+someone is still writing.
 
 This proposal lets the consumer name a directory at launch, a
 **local source** (Proposal 0006). The launcher reads it as one plugin
@@ -27,8 +27,8 @@ it goes in the order and what it replaces.
 ### Use cases
 
 **Writing a skill.** Someone edits a `SKILL.md` and wants to see what
-the agent does with it. Today each edit means a build and an install.
-With a local source, they edit and relaunch.
+the agent client does with it. Today each edit means a build and an
+install. With a local source, they edit and relaunch.
 
 **A skill kept beside its code.** A team keeps a skill in the
 repository it describes, such as a guide to a service's secrets in
@@ -36,17 +36,17 @@ that service's repository. They want it to work from a checkout,
 before or without a published package.
 
 **Trying an upstream plugin.** Someone wants to see what an upstream
-repository's plugin does in their agent before importing it. Today
-that takes an import and a build first. A local source can be a
+repository's plugin does in their agent client before importing it.
+Today that takes an import and a build first. A local source can be a
 checkout of it, when it is laid out as Agent Plugins defines.
 
 ### Why §7 already allows it
 
-§7 makes the layout an interchange form, never what an agent reads,
-and has the launcher stage a fresh tree outside the stack on every
-launch. A source outside the stack can be staged the same way, and an
-edit to it reaches the agent on the next launch with nothing else
-changing.
+§7 makes the layout an interchange form, never what an agent client
+reads, and has the launcher stage a fresh tree outside the stack on
+every launch. A source outside the stack can be staged the same way,
+and an edit to it reaches the agent client on the next launch with
+nothing else changing.
 
 ## Out of scope
 
