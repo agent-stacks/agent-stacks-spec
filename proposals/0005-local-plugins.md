@@ -81,7 +81,7 @@ Appendix A gains: "stages each local plugin under its directory's
 name".
 
 The reference implementation stages a copy of the source's
-`plugin.json` with the folder's name in `name`, and in the `name` of its
+`plugin.json` with the directory's name in `name`, and in the `name` of its
 `com.openai` extension, which Codex reads first (ADR 0074).
 
 ### 2. A local source that does not load
