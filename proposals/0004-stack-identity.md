@@ -325,8 +325,8 @@ A stack can be installed and launched at once.
    location is its record's path. For a stack assembled for one launch,
    it is the plugin sources the launch read and the name of the agent
    client it ran. Launching the same stack again replaces its
-   registration, so the directory grows with the number of stacks a
-   user runs, not the number of launches. The file name is the
+   registration, so the directory grows with the stacks, and the builds
+   of them, that a user runs, not with launches. The file name is the
    launcher's choice, and a detector reads every `*.json` in the
    directory.
 3. The launcher SHOULD write the file atomically: it writes a
@@ -693,8 +693,9 @@ that want one.
 **An append-only launch log** (`launches.jsonl`, one line per launch).
 It grows without bound, needs a rule for how long lines are kept, and
 a detector has to read all of it to learn which stacks exist. One file
-per stack location is bounded by the number of stacks a user runs,
-needs no rotation, and is read with a directory listing.
+per stack location is bounded by the stacks, and the builds of them,
+that a user runs, needs no rotation, and is read with a directory
+listing.
 
 **A registry shared by all users** (`/var/lib/agent-stacks/`). Every
 user would need to write to it, which lets any user forge or delete
