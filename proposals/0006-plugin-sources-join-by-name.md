@@ -186,7 +186,8 @@ Both proposals amend the same §7 step 1 sentence. This one covers what
 - **The order of local sources.** Rule 1 here gives the whole order.
 - **A local plugin replacing a stack plugin of the same name.** Rule 2
   here covers it as one case of the general rule.
-- **Reporting local sources.** Rule 5 here covers it.
+- **Reporting a local plugin that replaces another.** Rule 5 here
+  covers it. 0005 marks the other local plugins.
 - **The definition of a local source.** It is defined here.
 
 0005 keeps what is only about local sources: how a local source is
