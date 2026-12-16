@@ -59,7 +59,7 @@ changing.
 
 ## Proposal
 
-### 1. A local source is one plugin folder
+### 1. A local source is one directory
 
 §7 step 1 gains:
 
