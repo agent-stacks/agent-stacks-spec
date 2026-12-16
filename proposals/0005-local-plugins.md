@@ -88,9 +88,9 @@ layout when one is named.
 > A launcher SHOULD NOT load a local source whose path is not a
 > directory. It SHOULD NOT load one whose `plugin.json` cannot be
 > read. It SHOULD NOT load one whose name is not a plugin name as
-> Agent Plugins §5.5 defines it. It SHOULD NOT load one without a
-> `plugin.json` that has nothing to load: no component at a location
-> Agent Plugins defines. It SHOULD say why.
+> Agent Plugins §5.5 defines it. It SHOULD NOT load one that has no
+> `plugin.json` and no component at a location Agent Plugins defines.
+> It SHOULD say why.
 > A launcher does not read a `SKILL.md` at a local source's root as a
 > skill. For a local source without a `plugin.json`, a launcher SHOULD
 > say to move it to `skills/<skill>/SKILL.md`.
