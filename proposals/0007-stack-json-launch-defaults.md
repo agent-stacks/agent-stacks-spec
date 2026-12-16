@@ -283,8 +283,8 @@ key.
   reads a `stack.json`. It reads the file of the consumer's innermost
   active environment, the one entered last, or the file the consumer
   names instead, if any. A launch through a stack's own launcher
-  (§5.1) SHOULD read none unless the caller names one. Any launch that
-  inherits that launcher's environment SHOULD read none too. A broken
+  (§5.1) MAY read none unless the caller names one. Any launch that
+  inherits that launcher's environment then reads none too. A broken
   `stack.json` stops the launch, unlike an invalid component. Its
   values sit under the launch's flags and the variables that stand for
   them."
