@@ -66,7 +66,7 @@ now, and each is stuck without one.
   specification asks for is what makes a stack invisible to them.
 - **Observability backends** key traces and metrics on OpenTelemetry
   resource attributes, usually `service.name`. An agent client sets its
-  own (`claude-code`, `codex-cli`), so a trace says which agent ran,
+  own (`claude-code`, `codex-cli`), so a trace says which agent client ran,
   but not which stack, which version of it, or which plugins it
   carried.
 - **Gateways and allowlists** match MCP servers by exact command,
