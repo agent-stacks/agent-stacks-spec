@@ -172,7 +172,7 @@ shape follows the Agent Plugins manifest (Agent Plugins §5): `$schema`
 versioning, the same name constraints (Agent Plugins §5.5), and a
 reverse-domain `extensions` object (Agent Plugins §8.1).
 
-Required:
+Always present:
 
 - `$schema`: the schema URI. Its version is the version of this
   specification the stack was built against.
