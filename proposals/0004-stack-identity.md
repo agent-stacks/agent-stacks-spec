@@ -523,8 +523,10 @@ and offered upstream if this proposal is accepted (open question 3).
      unset or relative.
 
    When the system file exists, the launcher SHOULD use it alone and
-   ignore the user file. An operator deploys the system file, for
-   example through device management.
+   ignore the user file. When the system file exists but cannot be
+   read or parsed, the launcher SHOULD refuse to launch, naming the
+   file. An operator deploys the system file, for example through
+   device management.
 2. A launcher SHOULD read a policy only from these locations.
 
 #### What it says
