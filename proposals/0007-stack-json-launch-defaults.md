@@ -78,7 +78,7 @@ each.
    is an object, text values are non-empty strings, and no key it names
    takes `null`.
 2. The file has its own version, starting at 1.0.0. A version is three
-   numbers without leading zeros. Once this proposal is accepted,
+   numbers without leading zeros. Once the maintainers accept this proposal,
    agent-stacks.org serves the schema at
    `https://agent-stacks.org/schemas/stack-file/<version>/stack-file.schema.json`.
 3. A reader reads the file with the newest schema it knows of the same
