@@ -80,27 +80,31 @@ A reader folds the layer files from the most general to the most
 specific. The result is one set of values, which meets the invocation
 under 0007 section 4.
 
-1. A single value comes from the last file that sets it.
+1. A single value comes from the last file that sets it. Rule 2.6 is the
+   exception.
 2. `dir` entries from all files form one list, in file order. A reader
    resolves each entry against the folder of its own file (0007
    rule 5.6).
 3. `sandbox-options` are laid over each other, file by file, key by
    key. Lists inside them join as 0007 rule 4.5 says.
 4. A value stays with its own file when the values belong together
-   (ADR 0075). Rules 2.5 to 2.7 say which.
+   (ADR 0075). Rules 2.5 to 2.8 say which.
 5. A file's `sandbox-options` join the others only when the sandbox in
    use is that file's own sandbox. This applies 0007 rule 4.8 to each
    file in turn.
-6. A file's `default-model` applies only when two things hold. The
+6. `model-url` and `model-api` fold as a pair. A later file that sets
+   either one replaces both. So a URL never pairs with the protocol of
+   another file.
+7. A file's `default-model` applies only when two things hold. The
    agent client that launches is that file's agent client, or the file
    names none. The `model-url` in use is that file's, or the file names
    none. Otherwise a reader sets it aside (0007 rule 4.7).
-7. When more than one file's `default-model` applies, the last one
+8. When more than one file's `default-model` applies, the last one
    wins. When the last file's `default-model` is set aside, an earlier
    file's `default-model` that applies comes back.
-8. A reader SHOULD let the consumer see, for each value, the file it
+9. A reader SHOULD let the consumer see, for each value, the file it
    came from (0007 rule 2.5). It SHOULD name each value of a file that
-   a later file or rule 2.6 set aside.
+   a later file or rule 2.7 set aside.
 
 | Default file | Project file | Launch | Model |
 | --- | --- | --- | --- |
@@ -169,10 +173,15 @@ under 0007 section 4.
 - A file's values that belong together stay with that file because a
   model id names a model at one URL, for one agent client. Taking a
   later file's `agent` with an earlier file's `default-model` starts
-  an agent client with a model it cannot run. Rule 2.7 gives the
+  an agent client with a model it cannot run. Rule 2.8 gives the
   earlier model back when the later file's does not apply, so a
   `launch claude` under a project that names codex keeps the default's
   model.
+- `model-url` and `model-api` fold as a pair because a protocol names how
+  to talk to one endpoint (ADR 0075). A file that sets only a protocol
+  replaces the URL too. The reader then finds the URL as 0007 rule 4.6
+  says. Otherwise an earlier file's URL would be spoken to in a
+  protocol its author never chose.
 - Different major versions stop the launch because the reader has no
   rule to fold a file it cannot read. It names both files so the
   consumer can see which to change.
