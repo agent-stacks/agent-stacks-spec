@@ -106,11 +106,10 @@ section 4.
 4. A value stays with its own file when the values belong together
    (ADR 0075). Rules 2.5 to 2.8 say which.
 5. A file's `sandbox-options` take part only when the sandbox in use
-   is that file's own sandbox, and `--sandbox` does not name it. A file
-   that names no sandbox has none
-   of its own. A reader sets its `sandbox-options` aside, even when an
-   earlier file names the sandbox in use. This applies 0007 rule 4.8
-   to each file in turn.
+   is that file's own sandbox, and `--sandbox` does not name it. A
+   file that names no sandbox has none of its own. A reader sets its
+   `sandbox-options` aside, even when an earlier file names the
+   sandbox in use. This applies 0007 rule 4.8 to each file in turn.
 6. `model-url` and `model-api` fold as a pair. A later file that sets
    either one replaces both. So a URL never pairs with the protocol of
    another file.
