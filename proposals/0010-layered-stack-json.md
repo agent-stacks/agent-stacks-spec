@@ -214,12 +214,16 @@ implementation.
   cache, in `<cache>/remote/<owner>/<name>/.flox`. A path inside a
   `.flox` folder does not make a project.
 - Flox also sets `_FLOX_ACTIVE_ENVIRONMENTS`, a JSON array with one
-  object for each active environment. An object of type `dot-flox`
-  gives the path of its `.flox` folder, and the parent of that folder
-  is the project folder. An object of type `remote` gives no layer
-  file (rule 1.3). Flox calls the variable an implementation detail
-  that can change. The reference implementation does not use it yet.
-  Its order is not checked.
+  object for each active environment. Like `FLOX_ENV_DIRS`, it lists
+  the most recently activated environment first. So a reader reverses
+  it to get the order of rule 1.1.
+- Each object holds an `environment` object. Older Flox wrote that
+  object without the wrapper. When its `type` is `dot-flox`, its
+  `path` is the `.flox` folder, and the parent of that folder is the
+  project folder. When its `type` is `remote`, the environment gives
+  no layer file (rule 1.3).
+- Flox calls the variable an implementation detail that can change.
+  The reference implementation does not use it yet.
 - Neither source says which folder started an outer environment. So a
   reader cannot give the note of 0007 rule 2.7 for one.
 
