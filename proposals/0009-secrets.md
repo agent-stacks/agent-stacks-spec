@@ -1,4 +1,4 @@
-# Proposal 0003: Secrets
+# Proposal 0009: Secrets
 
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §11.3, and the sections it
