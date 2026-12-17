@@ -29,14 +29,15 @@ A consumer's default environment sets `agent: claude` and
 launch reads only the project's file, so it starts no agent client by
 default and loses the default environment's choices.
 
-[Proposal 0006](0006-plugin-sources-join-by-name.md) already joins the
-plugins of every active environment. The launch defaults need the same
-treatment.
+[Proposal 0006](0006-plugin-sources-join-by-name.md) already lets a launcher
+join the plugins of every active environment. The launch defaults need
+the same treatment.
 
 ## Out of scope
 
 - Locked values and organization policy, where a layer sets a value
   that a later layer cannot replace.
+- An inner file clearing a value that an outer file sets.
 - Naming a parent stack in the file.
 - Migrating a file across major versions.
 - Carrying `stack.json` with `flox push`.
@@ -47,10 +48,9 @@ This proposal uses the terms of 0007.
 
 - **Outer, inner**: the outermost active environment is the one the
   consumer entered first. The innermost is the one entered last.
-  Outer is also *general*, and inner is also *specific*.
-- **Layer**: one step in the order of Proposal 0006. It is an active
-  environment, or the invocation. The invocation is the last layer. An
-  environment with no layer file is a layer with no file.
+- **Layer**: an active environment, or the invocation, in the order of
+  rule 1.1. The invocation is the last layer. An environment with no
+  layer file is a layer with no file.
 - **Layer file**: the `stack.json` that a layer's environment gives
   (rule 1.2).
 
@@ -63,7 +63,8 @@ A reader SHOULD follow all of them.
 
 1. The layers are the active environments, outer first, then the
    invocation.
-2. An environment inside a project's `.flox` folder gives the layer
+2. A project environment, one whose `.flox` folder sits in its
+   project folder, gives the layer
    file `<project>/stack.json`, as 0007 rule 2.1 finds it for one
    environment.
 3. Any other environment, such as one a consumer activates from
@@ -81,7 +82,7 @@ A reader SHOULD follow all of them.
    started an outer environment, so it gives no note for one.
 7. A project folder that has no `stack.json` gives no layer file and
    no message. A project folder that does not exist gives no layer
-   file, and a reader SHOULD note it. Any other failure to look at a
+   file. A reader SHOULD note it. Any other failure to look at a
    layer file stops the launch and names the file.
    `AGENT_STACKS_STACK_FILE` bypasses this.
 8. A reader reads a layer file named more than once only at its first
@@ -100,9 +101,9 @@ section 4.
 2. `dir` entries from all files form one list, in file order. A reader
    resolves each entry against the folder of its own file (0007
    rule 5.6).
-3. `sandbox-options` are laid over each other, file by file, key by
-   key. Only the files that rule 2.5 keeps take part. A later list
-   adds the items an earlier one lacks (0007 rule 4.5).
+3. A reader lays the `sandbox-options` over each other, file by file,
+   key by key. Only the files that rule 2.5 keeps take part. A later
+   list adds the items an earlier one lacks (0007 rule 4.5).
 4. A value stays with its own file when the values belong together
    (ADR 0075). Rules 2.5 to 2.8 say which.
 5. A file's `sandbox-options` take part only when the sandbox in use
@@ -147,15 +148,17 @@ section 4.
    one, counting outer first. A `dir` entry never supplies models.
 3. `--dir` and `AGENT_STACKS_PLUGIN_DIR` keep the meaning that 0007
    rule 5.5 gives. They replace the environment share folders and
-   every file's `dir` entries. Open question 2 asks whether they
-   should.
+   every file's `dir` entries. Open question 2 asks to change this.
 
 ### 4. Changes to the spec and other proposals
 
 - Where 0007 section 4 says "the file", it means the folded values of
   section 2 here. Rules 2.5 to 2.8 here say where a rule holds for
-  each file. 0007 rules 4.1 and 4.10 count the folded files as one
-  layer.
+  each file. 0007 rules 4.1 and 4.10 count the folded files as the
+  one file layer.
+- Where 0007 section 7 names "the `stack.json` the launch reads" or
+  "its `stack.json`" (§5.4, §6.5 and the item in Proposal 0006's Out
+  of scope), it means the folded values of section 2.
 - 0007 rule 2.1 reads "from the project folder of the innermost active
   environment". It becomes "from the project folder of each active
   environment".
@@ -187,8 +190,8 @@ section 4.
 
 1. Layer files on different major versions stop the launch. The
    message names both files and both versions.
-2. Every error in 0007 section 6 applies to each layer file, and
-   stops the launch as rule 1.7 says. The message names the file.
+2. Every error in 0007 rule 6.1 about a file applies to each layer file,
+   and stops the launch. The message names the file.
    A reader judges a value under 0007 rule 6.2 only when it is the
    value in use after folding.
 3. A layer file in a reader's supported major version can differ in
@@ -197,7 +200,7 @@ section 4.
 
 ### 6. Bindings
 
-This subsection is non-normative. It describes the reference
+This section is non-normative. It describes the reference
 implementation.
 
 - In Flox, the reference implementation finds the active environments
@@ -234,8 +237,8 @@ implementation.
 - `dir` entries append because each file names folders it needs. A
   later file adds to them, and does not hide the earlier file's.
 - `dir` entries come after every environment's share folder because
-  they are the author's explicit additions. So a `dir` entry of a
-  general file replaces a plugin of the same name from a more specific
+  they are the author's explicit additions. So a `dir` entry of an
+  outer file replaces a plugin of the same name from an inner
   environment. This is the order of 0007.
 - A file's values that belong together stay with that file because a
   model id names a model at one URL, for one agent client. Taking a
@@ -291,7 +294,7 @@ specification.
 
 1. **Built launchers (0007 open question 6).** The maintainers
    expected a built stack's launcher, which calls the CLI, to find and
-   apply a `stack.json`. 0007 rule 2.3 has the launcher read none
+   apply a `stack.json`. 0007 rule 2.3 lets the launcher read none
    unless the caller names one. Recommendation: keep 0007's choice. A
    built stack already says what it runs, and the project's file would
    change its sandbox and model.
@@ -306,12 +309,13 @@ specification.
    read exactly some folders sets `AGENT_STACKS_STACK_FILE=none` and
    passes `--dir`.
 3. **Variables against files (0007 open question 2).** Today
-   `AGENT_STACKS_MODEL_URL`, `AGENT_STACKS_MODEL_API` and
+   `AGENT_STACKS_MODEL_URL`, `AGENT_STACKS_MODEL_PROTOCOLS` and
    `AGENT_STACKS_DEFAULT_MODEL` beat the file's values.
    `AGENT_STACKS_SANDBOX_OPTIONS` is laid over the file's options.
    `agent` and `sandbox` have no variable. Flox merges the variables of
    every active environment, so a reader cannot tell which environment
    set one. With layered files, three things follow:
+
    - A home manifest's model URL beats a project's file and drops its
      `default-model`.
    - A home environment's options for `nono` land on the project's
@@ -322,8 +326,8 @@ specification.
    shell, above every file. A stack carries its launch defaults in
    `stack.json`, not in manifest `[vars]`. So a stack's sandbox options
    move from `[vars]` (ADR 0036) to its `stack.json`. A reader already
-   says when a variable set a file's value aside, but not which
-   environment set the variable.
+   notes a file value that a variable set aside (0007 rule 2.5), but
+   not which environment set the variable.
 4. **Unreadable outer files.** Rule 1.7 stops the launch when any layer
    file cannot be read, and the consumer can only bypass that with
    `AGENT_STACKS_STACK_FILE`. Should a reader instead warn and skip an
