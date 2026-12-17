@@ -83,16 +83,6 @@ A reader SHOULD follow all of them.
    started an outer environment, so it gives no note for one. With
    `none`, a reader skips the files of outer environments with no
    note.
-7. A project folder that has no `stack.json` gives no layer file and
-   no message. A project folder that does not exist gives no layer
-   file. A reader SHOULD note it. Any other failure to look at a
-   layer file stops the launch. The message names the file, or the
-   folder when the folder cannot be looked at.
-   `AGENT_STACKS_STACK_FILE` bypasses this, and the note too.
-8. A reader reads a layer file named more than once only at its first
-   place. Two paths name one file when they match once cleaned as
-   text (0007 rule 5.6). A link makes a second name for a file, so the
-   reader reads both.
 
 ### 2. Folding the files
 
@@ -200,15 +190,8 @@ section 4.
 
 1. Layer files on different major versions stop the launch. The
    message names the files and their versions.
-2. Every error in 0007 rule 6.1 about a file applies to each layer file,
-   and stops the launch. The message names the file.
-   A reader judges a value under 0007 rule 6.2 only when it is the
-   value in use after folding. A warning under 0007 rule 5.3 or 6.3
-   names its file. "Once per launch" there means once for each file
-   and each name.
-3. A layer file in a reader's supported major version can differ in
-   minor version from another. A reader reads each with the newest
-   schema it knows of that major version (0007 rule 1.3).
+2. Every rule of 0007 section 6 applies to each layer file. A message
+   about a file names it.
 
 ### 6. Bindings
 
@@ -216,35 +199,13 @@ This section is non-normative. It describes the reference
 implementation.
 
 - In Flox, the reference implementation finds the active environments
-  from `FLOX_ENV_DIRS`. An open pull request, agent-stacks-cli#397,
-  does this. That list starts with the most recently activated
-  environment. That work needs to move to the order of Proposal 0006.
-- `FLOX_ENV_PROJECT` names the project folder of one environment. The
-  reference implementation reads `$FLOX_ENV_PROJECT/stack.json` for
-  that one, when `.flox` is a folder and `$FLOX_ENV` is inside it.
-  It knows of no variable that names an outer environment's project
-  folder, and it reads none today. `FLOX_ENV_PROJECT` belongs to the
-  `FLOX_ENV` environment. That need not be the first entry of the
-  lists below: Flox does not add an environment that is already
-  active when a command activates it again without a shell.
-- The path of an environment does not say whether it is a project's.
-  Flox checks out an environment from `flox activate -r` under its
-  cache, in `<cache>/remote/<owner>/<name>/.flox`. A path inside a
-  `.flox` folder does not make a project.
-- Flox also sets `_FLOX_ACTIVE_ENVIRONMENTS`, a JSON array with one
-  object for each active environment. Like `FLOX_ENV_DIRS`, it lists
-  the most recently activated environment first. So a reader reverses
-  it to get the order of rule 1.1.
-- Each object holds an `environment` object. Older Flox wrote that
-  object as the environment itself, without the object around it.
-  When its `type` is `dot-flox`, its
-  `path` is the `.flox` folder, and the parent of that folder is the
-  project folder. When its `type` is `remote`, the environment gives
-  no layer file (rule 1.3). Any other `type` gives none too.
-- Flox calls the variable an implementation detail that can change.
-  The reference implementation does not use it yet.
-- Neither source says which folder started an outer environment. So a
-  reader cannot give the note of 0007 rule 2.7 for one.
+  from `FLOX_ENV_DIRS`, which starts with the most recently activated
+  one. An open pull request, agent-stacks-cli#397, does this. It needs
+  to move to the order of Proposal 0006.
+- The reference implementation knows of no variable that names an
+  outer environment's project folder, and the path of an environment
+  does not say whether it is a project's. So a reader cannot yet find
+  one, or give the note of 0007 rule 2.7 for an outer environment.
 
 ## Rationale
 
@@ -255,7 +216,7 @@ implementation.
 - `dir` entries come after every environment's share folder because
   they are the author's explicit additions. So a `dir` entry of an
   outer file replaces a plugin of the same name from an inner
-  environment. This is the order of 0007.
+  environment.
 - A file's values that belong together stay with that file because a
   model id names a model at one URL, for one agent client. Taking a
   later file's `agent` with an earlier file's `default-model` made
@@ -272,9 +233,7 @@ implementation.
   rule 4.6 says. Otherwise an earlier file's URL would be spoken to in
   a protocol its author never chose.
 - A layer file that cannot be read stops the launch, as a broken file
-  does in 0007, because skipping it could pick the wrong sandbox. A
-  project folder with no `stack.json`, or that does not exist, is not a
-  failure. Open question 4 asks about outer files.
+  does in 0007, because skipping it could pick the wrong sandbox.
 - Rule 1.6 stays narrow. This proposal keeps the note for the innermost
   environment only, and an outer environment's path does not say which
   folder started it (section 6).
@@ -284,9 +243,7 @@ implementation.
   home file only outside a nested activation, so this widens it.
 - Different major versions stop the launch because the reader has no
   rule to fold a file it cannot read. It names both files so the
-  consumer can see which to change. Today a reader reads only major
-  version 1, and 0007 rule 6.1 already stops on an unsupported
-  version, so no test can reach this stop yet.
+  consumer can see which to change.
 - An environment with no project folder gives no file because there is
   nowhere to read one from. A consumer who wants its plugins gets
   them, as 0006 gives.
@@ -296,7 +253,7 @@ implementation.
 1. The reference implementation folds several files. Launch hands it
    a list of one file until step 2.
 2. The reference implementation finds each active environment's file.
-   Section 6 says how it can find an outer project folder.
+   Section 6 says what is known of finding an outer project folder.
 3. Its `doctor` names the file each value came from. The plugin order
    of rule 3.1 and the model rule of 3.2 follow the layering work in
    agent-stacks-cli#397, an open pull request. It reads every active
@@ -351,8 +308,3 @@ specification.
    move from `[vars]` (ADR 0036) to its `stack.json`. A reader already
    notes a file value that a variable set aside (0007 rule 2.5), but
    not which environment set the variable.
-4. **Unreadable outer files.** Rule 1.7 stops the launch when any layer
-   file cannot be read, and the consumer can only bypass that with
-   `AGENT_STACKS_STACK_FILE`. Should a reader instead warn and skip an
-   outer layer file it cannot read? This proposal
-   gives no recommendation.
