@@ -1222,14 +1222,14 @@ A carried model of several gigabytes needs a package store that takes
 files that large; until one does, borrowing is how most models are
 tried. After the first slice: Linux with NVIDIA accelerators, an
 Ollama gateway, secrets for externally-hosted
-endpoints (Proposal 0003), and a router a stack can name.
+endpoints (Proposal 0009), and a router a stack can name.
 
 ## Open questions
 
 1. **Secrets.** A `model.json`'s `endpoint` holds no credential, so an
    externally-hosted endpoint that requires one has no way to receive
    it. The reference implementation hands the agent client a placeholder
-   token. Proposal 0003, secrets in agent stacks, is where this belongs;
+   token. Proposal 0009, secrets in agent stacks, is where this belongs;
    how a model's endpoint names its secret follows from it.
 2. **`model.json` and the efforts it borrows from.** [§2](#modeljson)
    specifies `model.json`, and the reference gateway packages feed
