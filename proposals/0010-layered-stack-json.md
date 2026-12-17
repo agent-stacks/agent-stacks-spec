@@ -67,11 +67,13 @@ A reader SHOULD follow all of them.
    invocation.
 2. A project environment is one whose definition lives in a project
    folder. It gives the layer file `<project>/stack.json`. This is the
-   file 0007 rule 2.1 finds.
+   file 0007 rule 2.1 finds. A reader gives a layer file only for an
+   environment whose project folder it can find (section 6).
 3. Any other environment gives no layer file. Its definition lives
    elsewhere, as with an environment that a consumer activates from
-   FloxHub with `flox activate -r` or `flox activate -D`. Its plugins
-   still load (rule 3.1).
+   FloxHub with `flox activate -r` or `flox activate -D`. So does an
+   environment whose project folder the reader cannot find. Its share
+   folder still loads (rule 3.1).
 4. A reader trusts each layer file as it trusts its own environment's
    manifest. This extends 0007 rule 2.4 from the innermost environment
    to every layer.
@@ -98,15 +100,15 @@ invocation, not for the files alone. With layer files, rules 2.5 to
 2.8 take the place of 0007 rules 4.7 and 4.8. A reader does not run
 those two rules again on the folded values.
 
-A file that two layers reach folds at each of its places. Its plugins
-keep the place of the first (Proposal 0006).
+A file that two layers reach folds at each of its places. Its `dir`
+entries keep the place of the first (rule 3.1).
 
 1. A single value comes from the last file that sets it. Rules 2.2, 2.3 and
    2.5 to 2.8 give the exceptions.
-2. `dir` entries from all files form one list. The outer file comes
-   first, and each file keeps its own order. A reader resolves each
-   entry against the folder of its own file (0007
-   rule 5.6).
+2. Each file keeps its `dir` entries with its layer, in its own
+   order. A reader does not join the lists of different files. Rule 3.1
+   says where each list goes. A reader resolves each entry against the
+   folder of its own file (0007 rule 5.6).
 3. A reader lays the `sandbox-options` over each other, file by file,
    key by key. Only the files that rule 2.5 keeps take part. A later
    list adds the items an earlier one lacks (0007 rule 4.5).
@@ -151,15 +153,26 @@ keep the place of the first (Proposal 0006).
 | `model-url: U1`, `default-model: m` | none | `launch --model-url B` | `B` with no model; `m` stays with `U1` |
 | `model-url: U1`, `model-api: P1` | `model-url: U2` | `launch` | `U2`; the protocol is found as 0002 says, and is not `P1` |
 | `sandbox: nono`, `sandbox-options: {"a": 1}` | `sandbox: nono`, `sandbox-options: {"b": 2}` | `launch` | `nono` with `a` and `b` |
-| `dir: [x]` | `dir: [y]` | `launch` | folders `x`, then `y`, each against its own file |
+| `dir: [x]` | `dir: [y]` | `launch` | the outer share folder, `x`, the inner share folder, then `y`; each against its own file |
+| `dir: [x]`, and `x` holds `secrets` | none, and the inner share folder holds `secrets` | `launch` | the inner `secrets` wins; `x` is read before it |
 
 ### 3. Plugins and models
 
-1. A reader reads plugins in this order. First the environments'
-   share folders, outer first. Then the `dir` entries of all layer
-   files (rule 2.2). Then the local sources the consumer names, such
-   as `--plugin` folders. All sources join by name under
-   [Proposal 0006](0006-plugin-sources-join-by-name.md).
+1. A reader reads plugins layer by layer, outer first. For each
+   environment, it reads the share folder first. Then it reads the
+   `dir` entries of that environment's layer file (rule 2.2). Last
+   come the local sources the consumer names, such as `--plugin`
+   folders. All sources join by name under
+   [Proposal 0006](0006-plugin-sources-join-by-name.md). So the more
+   specific layer wins, as 0006 says.
+
+   - A file that `AGENT_STACKS_STACK_FILE` names takes the place of
+     the innermost environment's layer file. Its `dir` entries follow
+     that environment's share folder. With no environment active,
+     they come before the local sources.
+   - An environment with no layer file gives its share folder only.
+   - A folder that two layers name is read at its first place only
+     (Proposal 0006).
 2. Models come from the last share folder that holds an
    `agent-models/` folder, as 0007 rule 5.4 says. Without `--dir` and
    its variable, that is the last environment share folder that holds
@@ -206,8 +219,12 @@ keep the place of the first (Proposal 0006).
   another stops the launch."
 - Proposal 0006's rule 1, as 0007 changes it, reads "Then each `dir`
   entry in the `stack.json` the launch reads, in the file's order."
-  It becomes "Then each `dir` entry in each `stack.json` the launch
-  reads, outer file first, in each file's order."
+  It becomes "After each other stack, each `dir` entry in the
+  `stack.json` of that stack's environment, in the file's order."
+- Proposal 0006's §6.5 amendment says that reading each active
+  environment's stack "waits until `flox agent` passes them". That
+  sentence goes. A launcher finds the active environments itself, or
+  gets them from the program that starts it (0007 rule 5.5).
 - Proposal 0006's Out of scope item on the sandbox and secrets when
   stacks combine stays. This proposal answers it for launch defaults
   only.
@@ -226,8 +243,10 @@ implementation.
 
 - In Flox, the reference implementation finds the active environments
   from `FLOX_ENV_DIRS`, which starts with the most recently activated
-  one. An open pull request, agent-stacks-cli#397, does this. It needs
-  to move to the order of Proposal 0006.
+  one. A launcher reads it in reverse, last entry first, so the
+  default environment comes before the project (rule 1.1). An open
+  pull request, agent-stacks-cli#397, does this. It needs to move to
+  the order of Proposal 0006.
 - `_FLOX_ACTIVE_ENVIRONMENTS` holds a JSON array with one object for
   each active environment, innermost first. Each object gives a type
   and a path. A `dot-flox` environment gives its `.flox` folder, and
@@ -245,10 +264,11 @@ implementation.
   home environment's, as the consumer expects, and the invocation beats both.
 - `dir` entries append because each file names folders it needs. A
   later file adds to them, and does not hide the earlier file's.
-- `dir` entries come after every environment's share folder because
-  they are the author's explicit additions. So a `dir` entry of an
-  outer file replaces a plugin of the same name from an inner
-  environment.
+- `dir` entries sit with their layer, after that environment's share
+  folder, because Proposal 0006 lets the more specific source win. So
+  the project's copy of a plugin beats the home environment's, whether
+  the home copy came from its share folder or from its `dir` entry. A
+  home file's `dir` entry does not beat the project's own stack.
 - A file's values that belong together stay with that file because a
   model id names a model at one URL, for one agent client. Taking a
   later file's `agent` with an earlier file's `default-model` made
@@ -292,8 +312,9 @@ implementation.
    of rule 3.1 and the model rule of 3.2 follow the layering work in
    agent-stacks-cli#397, an open pull request. It reads every active
    environment, and the most recently activated copy of a plugin wins,
-   as in 0006. It needs to place `dir` entries and local sources after
-   all the share folders, as rule 3.1 says. It also needs to take
+   as in 0006. It needs to place each environment's `dir` entries
+   after its share folder, and the local sources after all layers, as
+   rule 3.1 says. It also needs to take
    models from the last folder that holds `agent-models/`, as rule 3.2
    says.
 4. The proposal goes into the specification.
