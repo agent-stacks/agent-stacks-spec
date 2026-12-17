@@ -3,7 +3,7 @@
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7.
 - Amends: [Proposal 0007](0007-stack-json-launch-defaults.md) (rules
-  2.1, 2.4, 2.5, 2.7, 4.7, 4.8, 5.1 and 5.2, every rule of its section
+  2.1, 2.4, 2.5, 2.7, 4.7, 4.8, 5.1, 5.2 and 5.5, every rule of its section
   4 that says "the file", its Out of scope item, and its section 7
   text on §5.4, §6.5 and §7 step 1),
   [Proposal 0006](0006-plugin-sources-join-by-name.md) and
@@ -131,9 +131,9 @@ entries keep the place of the first (rule 3.1).
    wins. When the last file's `default-model` is set aside, an earlier
    file's `default-model` that applies comes back.
 9. A reader SHOULD let the consumer see, for each value, the file it
-   came from (0007 rule 2.5). For a value that rules 2.2 and 2.3 lay
-   together, it SHOULD name each file that gave a key or an item. It
-   SHOULD name each value that a later file replaced, and each value
+   came from (0007 rule 2.5). For a value that rule 2.3 lays
+   together, and for a `dir` entry, it SHOULD name each file that gave
+   a key or an item. It SHOULD name each value that a later file replaced, and each value
    that rules 2.5 to 2.8 set aside. With no invocation, as in
    `doctor`, a reader assumes a launch with no flag, variable or
    agent argument. The inputs of rules 2.5 to 2.8 are then the last
@@ -212,6 +212,9 @@ entries keep the place of the first (rule 3.1).
   becomes "it reads the `dir` entries of each file in a set order".
 - 0007 rule 5.2 reads "When the file sets a non-empty `dir`". It
   becomes "When a file it reads sets a non-empty `dir`".
+- 0007 rule 5.5 reads "reads the `dir` entries after those folders".
+  It becomes "reads each file's `dir` entries after the share folder
+  of its environment (rule 3.1 of Proposal 0010)".
 - 0007's "Out of scope" item on layering several stacks points here.
 - The text 0007 adds to §7 step 1 names the consumer's innermost
   active environment. It now names each active environment, outer
@@ -219,8 +222,8 @@ entries keep the place of the first (rule 3.1).
   another stops the launch."
 - Proposal 0006's rule 1, as 0007 changes it, reads "Then each `dir`
   entry in the `stack.json` the launch reads, in the file's order."
-  It becomes "After each other stack, each `dir` entry in the
-  `stack.json` of that stack's environment, in the file's order."
+  It becomes "After that stack's own share folder, each `dir` entry in
+  the `stack.json` of its environment, in the file's order."
 - Proposal 0006's §6.5 amendment says that reading each active
   environment's stack "waits until `flox agent` passes them". That
   sentence goes. A launcher finds the active environments itself, or
@@ -242,14 +245,17 @@ This section is non-normative. It describes the reference
 implementation.
 
 - In Flox, the reference implementation finds the active environments
-  from `FLOX_ENV_DIRS`, which starts with the most recently activated
-  one. A launcher reads it in reverse, last entry first, so the
-  default environment comes before the project (rule 1.1). An open
-  pull request, agent-stacks-cli#397, does this. It needs to move to
-  the order of Proposal 0006.
+  from `FLOX_ENV_DIRS`. It lists the environment activated last first,
+  unless the list already held that environment. Rule 1.1 puts the
+  outer layer first, so a launcher reads the list in reverse, last
+  entry first. The default environment then comes before the project.
+  An open pull request, agent-stacks-cli#397, reads the list in its own
+  order and lets the first copy of a plugin win. That gives the winner
+  that Proposal 0006 gives. It does not place `dir` entries yet
+  (Rollout 3).
 - `_FLOX_ACTIVE_ENVIRONMENTS` holds a JSON array with one object for
-  each active environment, innermost first. Each object gives a type
-  and a path. A `dot-flox` environment gives its `.flox` folder, and
+  each active environment, innermost first. Each object holds an
+  `environment` object, which gives a type and a path. A `dot-flox` environment gives its `.flox` folder, and
   its project folder is the parent of that folder. Flox calls the
   contents of this variable an implementation detail that may change.
   So there is no stable variable for the project folder of an outer
@@ -262,8 +268,8 @@ implementation.
 
 - Files fold from outer to inner so that the project's choice beats the
   home environment's, as the consumer expects, and the invocation beats both.
-- `dir` entries append because each file names folders it needs. A
-  later file adds to them, and does not hide the earlier file's.
+- `dir` entries stay with their file because each file names folders it
+  needs. A later file adds its own, and does not hide the earlier file's.
 - `dir` entries sit with their layer, after that environment's share
   folder, because Proposal 0006 lets the more specific source win. So
   the project's copy of a plugin beats the home environment's, whether
