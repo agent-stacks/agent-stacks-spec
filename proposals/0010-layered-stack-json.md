@@ -64,9 +64,7 @@ A reader SHOULD follow all of them.
 1. The layers are the active environments, outer first, then the
    invocation.
 2. A project environment, one whose `.flox` folder sits in its
-   project folder, gives the layer
-   file `<project>/stack.json`, as 0007 rule 2.1 finds it for one
-   environment.
+   project folder, gives the layer file `<project>/stack.json`. This is the file 0007 rule 2.1 finds.
 3. Any other environment, such as one a consumer activates from
    FloxHub with `flox activate -r`, gives no layer file. Its plugins
    still load (rule 3.1).
@@ -159,6 +157,10 @@ section 4.
 - Where 0007 section 7 names "the `stack.json` the launch reads" or
   "its `stack.json`" (§5.4, §6.5 and the item in Proposal 0006's Out
   of scope), it means the folded values of section 2.
+- Where 0007 section 7 changes Proposal 0002's "Finding the
+  endpoint", "the `stack.json` a launch reads" means the folded values.
+  Its "rules 4.6 and 4.7 of Proposal 0007" also means rules 2.6 to 2.8
+  here.
 - 0007 rule 2.1 reads "from the project folder of the innermost active
   environment". It becomes "from the project folder of each active
   environment".
@@ -242,8 +244,9 @@ implementation.
   environment. This is the order of 0007.
 - A file's values that belong together stay with that file because a
   model id names a model at one URL, for one agent client. Taking a
-  later file's `agent` with an earlier file's `default-model` starts
-  an agent client with a model it cannot run. Rule 2.8 gives the
+  later file's `agent` with an earlier file's `default-model` made
+  for another agent client starts an agent client with a model it
+  cannot run. Rule 2.8 gives the
   earlier model back when the later file's does not apply, so a
   `launch claude` under a project that names codex keeps the default's
   model.
@@ -261,8 +264,8 @@ implementation.
   folder started it (section 6).
 - Each layer file has the trust of its environment's manifest (rule
   1.4). One result is that a `stack.json` in a home environment's
-  project folder applies under every project. ADR 0075 accepts that
-  case.
+  project folder applies under every project. ADR 0075 accepts a
+  home file only outside a nested activation, so this widens it.
 - Different major versions stop the launch because the reader has no
   rule to fold a file it cannot read. It names both files so the
   consumer can see which to change. Today a reader reads only major
