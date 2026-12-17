@@ -25,10 +25,11 @@ proposal does not name stays as written.
 ## Motivation
 
 A consumer's home environment, a project environment in their home
-folder, sets `agent: claude` and `sandbox: nono`. A project environment, activated on top, sets
-`sandbox: srt`. The consumer expects claude in `srt`. Under 0007, the
-launch reads only the project's file, so it starts no agent client by
-default and loses the default environment's choices.
+folder, sets `agent: claude` and `sandbox: nono`. A project
+environment, activated on top, sets `sandbox: srt`. The consumer
+expects claude in `srt`. Under 0007, the launch reads only the
+project's file, so it starts no agent client by default and loses the
+home environment's choices.
 
 [Proposal 0006](0006-plugin-sources-join-by-name.md) already lets a launcher
 join the plugins of every active environment. The launch defaults need
