@@ -74,14 +74,20 @@ A reader SHOULD follow all of them.
    to every layer.
 5. `AGENT_STACKS_STACK_FILE` names one file in place of all layer
    files. `none` reads no file. Both work as 0007 rule 2.2 says.
-6. 0007 rule 2.7 stays as written, for the innermost environment
-   only. A reader cannot tell which project folder started an outer
-   environment, so this proposal adds no note for one.
-7. A project folder with no `stack.json` gives no layer file and no
-   message. Any other failure to read a layer file stops the launch
-   and names the file. `AGENT_STACKS_STACK_FILE` bypasses this.
+6. 0007 rule 2.7 stays for the innermost environment only. A reader
+   SHOULD give its note only when that folder's file is not a layer
+   file it reads. With `none`, the note names the innermost
+   environment's file. A reader cannot tell which project folder
+   started an outer environment, so it gives no note for one.
+7. A project folder that has no `stack.json` gives no layer file and
+   no message. A project folder that does not exist gives no layer
+   file, and a reader SHOULD note it. Any other failure to look at a
+   layer file stops the launch and names the file.
+   `AGENT_STACKS_STACK_FILE` bypasses this.
 8. A reader reads a layer file named more than once only at its first
-   place.
+   place. Two paths name one file when they match once cleaned as
+   text (0007 rule 5.6). A link makes a second name for a file, so the
+   reader reads both.
 
 ### 2. Folding the files
 
@@ -89,8 +95,8 @@ A reader folds the layer files from the outermost to the innermost.
 The result is one set of values, which meets the invocation under 0007
 section 4.
 
-1. A single value comes from the last file that sets it. Rules 2.2 to
-   2.8 give the exceptions.
+1. A single value comes from the last file that sets it. Rules 2.2, 2.3 and
+   2.5 to 2.8 give the exceptions.
 2. `dir` entries from all files form one list, in file order. A reader
    resolves each entry against the folder of its own file (0007
    rule 5.6).
@@ -100,7 +106,8 @@ section 4.
 4. A value stays with its own file when the values belong together
    (ADR 0075). Rules 2.5 to 2.8 say which.
 5. A file's `sandbox-options` take part only when the sandbox in use
-   is that file's own sandbox. A file that names no sandbox has none
+   is that file's own sandbox, and `--sandbox` does not name it. A file
+   that names no sandbox has none
    of its own. A reader sets its `sandbox-options` aside, even when an
    earlier file names the sandbox in use. This applies 0007 rule 4.8
    to each file in turn.
@@ -109,8 +116,8 @@ section 4.
    another file.
 7. A file's `default-model` applies only when two things hold. The
    agent client that launches is that file's agent client, or the file
-   names none. The `model-url` in use is that file's, or the file names
-   none. Otherwise a reader sets it aside (0007 rule 4.7).
+   names none. The `model-url` in use came from that file, or the file
+   names none. Otherwise a reader sets it aside (0007 rule 4.7).
 8. When more than one file's `default-model` applies, the last one
    wins. When the last file's `default-model` is set aside, an earlier
    file's `default-model` that applies comes back.
@@ -118,7 +125,7 @@ section 4.
    came from (0007 rule 2.5). It SHOULD name each value that a later
    file replaced, and each value that rules 2.5 to 2.8 set aside.
 
-| General file | Specific file | Launch | Result |
+| Outer file | Inner file | Launch | Result |
 | --- | --- | --- | --- |
 | `default-model: my-fav` | `agent: codex`, `default-model: gpt-x` | `launch claude` | claude with `my-fav` |
 | `default-model: my-fav` | `agent: codex`, `default-model: gpt-x` | `launch codex` | codex with `gpt-x` |
@@ -148,16 +155,16 @@ section 4.
 
 - Where 0007 section 4 says "the file", it means the folded values of
   section 2 here. Rules 2.5 to 2.8 here say where a rule holds for
-  each file.
+  each file. 0007 rules 4.1 and 4.10 count the folded files as one
+  layer.
 - 0007 rule 2.1 reads "from the project folder of the innermost active
   environment". It becomes "from the project folder of each active
   environment".
 - 0007 rule 2.4 reads "the innermost active environment's own
   manifest". It becomes "its own environment's manifest".
 - 0007 rule 2.5 gains: "and, for each value, the file it came from".
-- 0007 rule 2.7 stays as written (rule 1.6 here). Its Rollout step 3
-  waits for layered files. It no longer waits, since this proposal
-  reads an outer environment's file.
+- 0007 rule 2.7 gains the limit of rule 1.6 here. Its Rollout step 3
+  stays open for an outer environment started from another folder.
 - 0007 rule 4.7 gains: "When several files set `default-model`, rules
   2.7 and 2.8 of Proposal 0010 say which one applies."
 - 0007 rule 5.1 reads "it reads the `dir` entries in a set order". It
@@ -183,6 +190,8 @@ section 4.
    message names both files and both versions.
 2. Every error in 0007 section 6 applies to each layer file, and
    stops the launch as rule 1.7 says. The message names the file.
+   A reader judges a value under 0007 rule 6.2 only when it is the
+   value in use after folding.
 3. A layer file in a reader's supported major version can differ in
    minor version from another. A reader reads each with the newest
    schema it knows of that major version (0007 rule 1.3).
@@ -201,14 +210,19 @@ implementation.
   that one, when `.flox` is a folder and `$FLOX_ENV` is inside it.
   It knows of no variable that names an outer environment's project
   folder, and it reads none today.
-- For an outer environment, a reader can take the project folder from
-  the environment's path, when the path is inside `<project>/.flox`.
-  An environment from `flox activate -r` is outside any such folder,
-  so it gives no layer file (rule 1.3). The reference implementation
-  has not checked this for each kind of environment.
-- An outer environment's path does not say which folder started it. So
-  a reader cannot give the note of 0007 rule 2.7 for an outer
-  environment.
+- The path of an environment does not say whether it is a project's.
+  Flox checks out an environment from `flox activate -r` under its
+  cache, in `<cache>/remote/<owner>/<name>/.flox`. A path inside a
+  `.flox` folder does not make a project.
+- Flox also sets `_FLOX_ACTIVE_ENVIRONMENTS`, a JSON array with one
+  object for each active environment. An object of type `dot-flox`
+  gives the path of its `.flox` folder, and the parent of that folder
+  is the project folder. An object of type `remote` gives no layer
+  file (rule 1.3). Flox calls the variable an implementation detail
+  that can change. The reference implementation does not use it yet.
+  Its order is not checked.
+- Neither source says which folder started an outer environment. So a
+  reader cannot give the note of 0007 rule 2.7 for one.
 
 ## Rationale
 
@@ -219,7 +233,7 @@ implementation.
 - `dir` entries come after every environment's share folder because
   they are the author's explicit additions. So a `dir` entry of a
   general file replaces a plugin of the same name from a more specific
-  environment. This is the order 0007 and the design give.
+  environment. This is the order of 0007.
 - A file's values that belong together stay with that file because a
   model id names a model at one URL, for one agent client. Taking a
   later file's `agent` with an earlier file's `default-model` starts
@@ -234,9 +248,9 @@ implementation.
   a protocol its author never chose.
 - A layer file that cannot be read stops the launch, as a broken file
   does in 0007, because skipping it could pick the wrong sandbox. A
-  project folder with no `stack.json` is not a failure. Open question
-  4 asks about outer files.
-- Rule 1.6 stays narrow. The design keeps the note for the innermost
+  project folder with no `stack.json`, or that does not exist, is not a
+  failure. Open question 4 asks about outer files.
+- Rule 1.6 stays narrow. This proposal keeps the note for the innermost
   environment only, and an outer environment's path does not say which
   folder started it (section 6).
 - Each layer file has the trust of its environment's manifest (rule
@@ -262,13 +276,15 @@ implementation.
    of rule 3.1 and the model rule of 3.2 follow the layering work in
    agent-stacks-cli#397. That work reads every active environment
    today, and the first copy of a plugin wins. It needs to change to
-   0006's order, and to take models from one folder.
+   0006's order, and to take models from the last folder that holds
+   `agent-models/`, as rule 3.2 says.
 4. The proposal goes into the specification.
 
 ## Open questions
 
-The recommendations come from the design this proposal follows. The
-maintainers have not settled them in the specification.
+The recommendations are the author's, from discussion with the
+maintainers. The maintainers have not settled them in the
+specification.
 
 1. **Built launchers (0007 open question 6).** The maintainers
    expected a built stack's launcher, which calls the CLI, to find and
@@ -307,5 +323,5 @@ maintainers have not settled them in the specification.
 4. **Unreadable outer files.** Rule 1.7 stops the launch when any layer
    file cannot be read, and the consumer can only bypass that with
    `AGENT_STACKS_STACK_FILE`. Should a reader instead warn and skip an
-   outer layer file it cannot read? The design gives no
-   recommendation.
+   outer layer file it cannot read? This proposal
+   gives no recommendation.
