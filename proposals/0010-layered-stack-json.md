@@ -133,9 +133,10 @@ entries keep the place of the first (rule 3.1).
 9. A reader SHOULD let the consumer see, for each value, the file it
    came from (0007 rule 2.5). For a value that rule 2.3 lays
    together, and for a `dir` entry, it SHOULD name each file that gave
-   a key or an item. It SHOULD name each value that a later file replaced, and each value
-   that rules 2.5 to 2.8 set aside. With no invocation, as in
-   `doctor`, a reader assumes a launch with no flag, variable or
+   a key or an item. It SHOULD name each value that a later file
+   replaced, and each value that rules 2.5 to 2.8 set aside. With no
+   invocation, as in `doctor`, a reader assumes a launch with no flag,
+   variable or
    agent argument. The inputs of rules 2.5 to 2.8 are then the last
    `agent` and `sandbox` that the files set, and the URL they give.
 
@@ -255,7 +256,8 @@ implementation.
   (Rollout 3).
 - `_FLOX_ACTIVE_ENVIRONMENTS` holds a JSON array with one object for
   each active environment, innermost first. Each object holds an
-  `environment` object, which gives a type and a path. A `dot-flox` environment gives its `.flox` folder, and
+  `environment` object, which gives a type and a path. A `dot-flox`
+  environment gives its `.flox` folder, and
   its project folder is the parent of that folder. Flox calls the
   contents of this variable an implementation detail that may change.
   So there is no stable variable for the project folder of an outer
