@@ -6,7 +6,7 @@
   from every stack on a machine.
 - Depends on: [Proposal 0004](0004-stack-identity.md) (runtime
   identity, the OpenTelemetry resource attributes), and
-  Proposal 0003, still open as
+  Proposal 0009, still open as
   [#8](https://github.com/agent-stacks/agent-stacks-spec/pull/8)
   (secrets for headers). It amends
   [Proposal 0001](0001-host-sandbox.md): the sandbox lets the
@@ -145,7 +145,7 @@ The specification's Appendix A gains one line:
 - §3 gains *operator*, with the meaning this proposal gives it.
 - §7 gains the **Configure telemetry** step, after Proposal 0004's
   **Identify** step.
-- Proposal 0003's **Resolve secrets** also runs when a telemetry policy
+- Proposal 0009's **Resolve secrets** also runs when a telemetry policy
   has `headers` ([Launch](#launch)).
 - §9 gains the launcher recommendations in
   [Where it lives](#where-it-lives).
