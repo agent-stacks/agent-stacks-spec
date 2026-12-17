@@ -3,8 +3,8 @@
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to
   [Proposal 0007](0007-stack-json-launch-defaults.md) rules 2.1, 2.4,
-  2.5, 4.7, 5.1 and 5.2, and to every rule of its section 4 that says
-  "the file". See
+  2.5, 2.7, 4.7, 5.1 and 5.2, and to every rule of its section 4 that
+  says "the file". See
   [Changes to the spec and other proposals](#4-changes-to-the-spec-and-other-proposals).
 - Amends: [Proposal 0006](0006-plugin-sources-join-by-name.md), as the
   same section says.
@@ -14,9 +14,9 @@
 ## Summary
 
 Proposal 0007 reads one `stack.json`, from the innermost active
-environment. This proposal reads one from each active environment, from
-the outermost to the innermost, and folds them into one set of launch
-defaults. The invocation still layers last.
+environment. This proposal reads the one that each active environment
+gives, from the outermost to the innermost, and folds them into one
+set of launch defaults. The invocation still layers last.
 
 It extends 0007. It does not restate it. A rule of 0007 that this
 proposal does not name stays as written.
@@ -301,7 +301,8 @@ specification.
    entries. This differs from 0007 rule 5.5 as merged, which has
    `--dir` and its variable replace them. Rule 3.3 keeps 0007's rule.
    Recommendation: follow the maintainers, and change rule 5.5 and
-   the `--dir` exception in 0007 rule 4.10. A consumer who wants to
+   the `--dir` exception in 0007 rule 4.10. `--dir` would still
+   replace the environment share folders. A consumer who wants to
    read exactly some folders sets `AGENT_STACKS_STACK_FILE=none` and
    passes `--dir`.
 3. **Variables against files (0007 open question 2).** Today
