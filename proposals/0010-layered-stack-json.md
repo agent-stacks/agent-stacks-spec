@@ -204,8 +204,9 @@ implementation.
   to move to the order of Proposal 0006.
 - The reference implementation knows of no variable that names an
   outer environment's project folder, and the path of an environment
-  does not say whether it is a project's. So a reader cannot yet find
-  one, or give the note of 0007 rule 2.7 for an outer environment.
+  does not say whether it is a project's. So a reader cannot tell which
+  folder started an outer environment, find its file, or give the note
+  of 0007 rule 2.7 for it.
 
 ## Rationale
 
