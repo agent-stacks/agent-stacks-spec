@@ -3,11 +3,12 @@
 - Status: Draft
 - Targets: [spec 0.1.0](../spec/0.1.0.md) §7, with changes to
   [Proposal 0007](0007-stack-json-launch-defaults.md) rules 2.1, 2.4,
-  2.5, 2.7, 4.7, 5.1 and 5.2, and to every rule of its section 4 that
-  says "the file". See
+  2.5, 2.7, 4.7, 5.1 and 5.2, to every rule of its section 4 that
+  says "the file", and to the text of its section 7 on §5.4 and §6.5.
+  See
   [Changes to the spec and other proposals](#4-changes-to-the-spec-and-other-proposals).
-- Amends: [Proposal 0006](0006-plugin-sources-join-by-name.md), as the
-  same section says.
+- Amends: [Proposal 0006](0006-plugin-sources-join-by-name.md) and
+  [Proposal 0002](0002-local-models.md), as the same section says.
 - Scope: How a launch reads the `stack.json` of every active
   environment, not only the innermost. Launch defaults only.
 
@@ -23,8 +24,8 @@ proposal does not name stays as written.
 
 ## Motivation
 
-A consumer's default environment sets `agent: claude` and
-`sandbox: nono`. A project environment, activated on top, sets
+A consumer's home environment, a project environment in their home
+folder, sets `agent: claude` and `sandbox: nono`. A project environment, activated on top, sets
 `sandbox: srt`. The consumer expects claude in `srt`. Under 0007, the
 launch reads only the project's file, so it starts no agent client by
 default and loses the default environment's choices.
@@ -64,10 +65,11 @@ A reader SHOULD follow all of them.
 1. The layers are the active environments, outer first, then the
    invocation.
 2. A project environment, one whose `.flox` folder sits in its
-   project folder, gives the layer file `<project>/stack.json`. This is the file 0007 rule 2.1 finds.
+   project folder, gives the layer file `<project>/stack.json`. This
+   is the file 0007 rule 2.1 finds.
 3. Any other environment, such as one a consumer activates from
-   FloxHub with `flox activate -r`, gives no layer file. Its plugins
-   still load (rule 3.1).
+   FloxHub with `flox activate -r` or `flox activate -D`, gives no
+   layer file. Its plugins still load (rule 3.1).
 4. A reader trusts each layer file as it trusts its own environment's
    manifest. This extends 0007 rule 2.4 from the innermost environment
    to every layer.
@@ -77,12 +79,15 @@ A reader SHOULD follow all of them.
    SHOULD give its note only when that folder's file is not a layer
    file it reads. With `none`, the note names the innermost
    environment's file. A reader cannot tell which project folder
-   started an outer environment, so it gives no note for one.
+   started an outer environment, so it gives no note for one. With
+   `none`, a reader skips the files of outer environments with no
+   note.
 7. A project folder that has no `stack.json` gives no layer file and
    no message. A project folder that does not exist gives no layer
    file. A reader SHOULD note it. Any other failure to look at a
-   layer file stops the launch and names the file.
-   `AGENT_STACKS_STACK_FILE` bypasses this.
+   layer file stops the launch. The message names the file, or the
+   folder when the folder cannot be looked at.
+   `AGENT_STACKS_STACK_FILE` bypasses this, and the note too.
 8. A reader reads a layer file named more than once only at its first
    place. Two paths name one file when they match once cleaned as
    text (0007 rule 5.6). A link makes a second name for a file, so the
@@ -120,8 +125,10 @@ section 4.
    wins. When the last file's `default-model` is set aside, an earlier
    file's `default-model` that applies comes back.
 9. A reader SHOULD let the consumer see, for each value, the file it
-   came from (0007 rule 2.5). It SHOULD name each value that a later
-   file replaced, and each value that rules 2.5 to 2.8 set aside.
+   came from (0007 rule 2.5). For a value that rules 2.2 and 2.3 lay
+   together, it SHOULD name each file that gave a key or an item. It
+   SHOULD name each value that a later file replaced, and each value
+   that rules 2.5 to 2.8 set aside.
 
 | Outer file | Inner file | Launch | Result |
 | --- | --- | --- | --- |
@@ -191,11 +198,13 @@ section 4.
 ### 5. Errors
 
 1. Layer files on different major versions stop the launch. The
-   message names both files and both versions.
+   message names the files and their versions.
 2. Every error in 0007 rule 6.1 about a file applies to each layer file,
    and stops the launch. The message names the file.
    A reader judges a value under 0007 rule 6.2 only when it is the
-   value in use after folding.
+   value in use after folding. A warning under 0007 rule 5.3 or 6.3
+   names its file. "Once per launch" there means once for each file
+   and each name.
 3. A layer file in a reader's supported major version can differ in
    minor version from another. A reader reads each with the newest
    schema it knows of that major version (0007 rule 1.3).
@@ -206,14 +215,17 @@ This section is non-normative. It describes the reference
 implementation.
 
 - In Flox, the reference implementation finds the active environments
-  from `FLOX_ENV_DIRS` (agent-stacks-cli#397). That list starts with
-  the most recently activated environment. The layering work there
-  moves to the order of Proposal 0006.
+  from `FLOX_ENV_DIRS`. An open pull request, agent-stacks-cli#397,
+  does this. That list starts with the most recently activated
+  environment. That work needs to move to the order of Proposal 0006.
 - `FLOX_ENV_PROJECT` names the project folder of one environment. The
   reference implementation reads `$FLOX_ENV_PROJECT/stack.json` for
   that one, when `.flox` is a folder and `$FLOX_ENV` is inside it.
   It knows of no variable that names an outer environment's project
-  folder, and it reads none today.
+  folder, and it reads none today. `FLOX_ENV_PROJECT` belongs to the
+  `FLOX_ENV` environment. That need not be the first entry of the
+  lists below: Flox does not add an environment that is already
+  active when a command activates it again without a shell.
 - The path of an environment does not say whether it is a project's.
   Flox checks out an environment from `flox activate -r` under its
   cache, in `<cache>/remote/<owner>/<name>/.flox`. A path inside a
@@ -223,10 +235,11 @@ implementation.
   the most recently activated environment first. So a reader reverses
   it to get the order of rule 1.1.
 - Each object holds an `environment` object. Older Flox wrote that
-  object without the wrapper. When its `type` is `dot-flox`, its
+  object as the environment itself, without the object around it.
+  When its `type` is `dot-flox`, its
   `path` is the `.flox` folder, and the parent of that folder is the
   project folder. When its `type` is `remote`, the environment gives
-  no layer file (rule 1.3).
+  no layer file (rule 1.3). Any other `type` gives none too.
 - Flox calls the variable an implementation detail that can change.
   The reference implementation does not use it yet.
 - Neither source says which folder started an outer environment. So a
@@ -251,7 +264,9 @@ implementation.
   `launch claude` under a project that names codex keeps the default's
   model.
 - `model-url` and `model-api` fold as a pair because a protocol names
-  how to talk to one endpoint (ADR 0075). A file that sets only a
+  how to talk to one endpoint. ADR 0075 keeps this pair together
+  between a flag and a file, and asks that its rules hold between
+  files too. A file that sets only a
   protocol replaces the URL too. The reader then finds the URL as 0007
   rule 4.6 says. Otherwise an earlier file's URL would be spoken to in
   a protocol its author never chose.
@@ -283,10 +298,12 @@ implementation.
    Section 6 says how it can find an outer project folder.
 3. Its `doctor` names the file each value came from. The plugin order
    of rule 3.1 and the model rule of 3.2 follow the layering work in
-   agent-stacks-cli#397. That work reads every active environment
-   today, and the first copy of a plugin wins. It needs to change to
-   0006's order, and to take models from the last folder that holds
-   `agent-models/`, as rule 3.2 says.
+   agent-stacks-cli#397, an open pull request. It reads every active
+   environment, and the most recently activated copy of a plugin wins,
+   as in 0006. It needs to place `dir` entries and local sources after
+   all the share folders, as rule 3.1 says. It also needs to take
+   models from the last folder that holds `agent-models/`, as rule 3.2
+   says.
 4. The proposal goes into the specification.
 
 ## Open questions
@@ -307,7 +324,9 @@ specification.
    entries. This differs from 0007 rule 5.5 as merged, which has
    `--dir` and its variable replace them. Rule 3.3 keeps 0007's rule.
    Recommendation: follow the maintainers, and change rule 5.5 and
-   the `--dir` exception in 0007 rule 4.10. `--dir` would still
+   the `--dir` exception in 0007 rule 4.10. Change with them the
+   `--dir` sentence that 0007 section 7 adds to Proposal 0006's rule 1,
+   and the 0007 Rationale that says the same. `--dir` would still
    replace the environment share folders. A consumer who wants to
    read exactly some folders sets `AGENT_STACKS_STACK_FILE=none` and
    passes `--dir`.
